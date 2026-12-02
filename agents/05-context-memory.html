@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission G5: The Small Backpack</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 6px 14px; margin: 8px 0; }
+  .pick label { display: flex; gap: 8px; align-items: center; padding: 6px; border: 2px dashed #bbb; min-height: 44px; cursor: pointer; }
+  .pick input { width: 22px; height: 22px; flex: none; }
+  fieldset.bare { border: 0; padding: 0; margin: 8px 0; min-width: 0; }
+  .turns { display: grid; gap: 10px; margin: 8px 0; }
+  .turn { border: 2px solid #000; background: #fff; padding: 8px 10px; }
+  .turn .sees { background: #fffde0; border: 2px inset #aaa; font-family: "Courier New", monospace; font-size: .85rem; padding: 6px; white-space: pre-wrap; word-break: break-word; margin: 4px 0; }
+  .meter { height: 26px; border: 2px solid #000; background: #eee; margin: 6px 0; position: relative; }
+  .meter div { height: 100%; background: var(--green); transition: width .3s; }
+  .meter.warn div { background: var(--gold); }
+  .meter.full div { background: var(--red); }
+  .pack { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+  .pack li { border: 2px solid #000; background: #fff; padding: 6px 8px; }
+  .pack li.gone { opacity: .55; border-style: dashed; }
+  .pack .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  .pack .txt { font-family: "Courier New", monospace; font-size: .85rem; word-break: break-word; margin: 4px 0; }
+  .pack button { font-size: .9rem; }
+  .size { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 1px 6px; }
+  .choice { border: 3px solid #00a; background: #eaf4ff; padding: 8px 10px; margin: 8px 0; }
+  .choice button { display: block; width: 100%; text-align: left; margin: 6px 0; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🎒 MISSION G5 🎒 ••• THE GADGET WORKSHOP ••• THE SMALL BACKPACK ••• THE CONTEXT WINDOW IS FINITE ••• SUMMARIZE, TAKE NOTES, FETCH JUST IN TIME ••• MORE IS NOT ALWAYS BETTER ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION G5: THE SMALL BACKPACK</h1>
+  <div class="sub">Context windows, memory, and why an agent must pack light</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tool-use.html">#G1</a><a href="02-rag.html">#G2</a><a href="03-agent-loop.html">#G3</a><a href="04-mcp.html">#G4</a><a href="05-context-memory.html">#G5</a><a href="06-human-in-loop.html">#G6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🎒 Rudolph's Little Helper Keeps Forgetting Things</h2>
+    <p>The Helper is great at short jobs. But on a long mission, something strange happens: it forgets the chimney code it found an hour ago, or it gets confused by an old weather report. Nobody broke it. It ran out of backpack.</p>
+    <p>A model's <b>context window</b> is everything it can "see" at once: the system prompt, the chat so far, tool results, documents. It's measured in <a href="../how-ai-works/01-tokens.html">tokens</a> (Mission W1). Every time the model writes its next token (Mission W3, <a href="../how-ai-works/03-next-token.html">Guess What's Next</a>), it reads the whole window. Anything outside the window simply doesn't exist for it.</p>
+    <p>Three things surprise most people:</p>
+    <ul>
+      <li><b>The model has no memory between calls.</b> Each request starts fresh. A chat feels continuous because the <i>app</i> sends the whole conversation back every time. "Memory" features work the same way: the app saves notes and pastes them into later chats.</li>
+      <li><b>The window is finite.</b> Anthropic's docs list a 1 million token window for its newest Claude models and 200,000 for others (as of late 2026). That's big, but an agent that reads files and runs tools for hours can fill it. In an agent loop (Mission G3), every tool result goes into the window too.</li>
+      <li><b>More isn't always better.</b> Anthropic's docs say that as the token count grows, accuracy and recall get worse, a problem known as <b>context rot</b>. Its engineering team calls context "a finite resource with diminishing marginal returns". Junk in the window doesn't just take space. It distracts.</li>
+    </ul>
+    <div class="analogy">🎒 <b>Think of a small backpack on a long hike.</b> You can't carry everything you find. Pack the map and the water, leave the pinecones. Write the trail notes in a notebook instead of carrying every leaflet. And if you dump everything in, you'll never find the map when you need it.</div>
+    <p>Anthropic's article "Effective context engineering for AI agents" describes several ways agents pack light:</p>
+    <ul>
+      <li><b>🗜️ Compaction (summarizing):</b> when the window is nearly full, summarize the conversation so far, keep the important details, and continue with the summary. The lightest version is <b>clearing old tool results</b> that have already been used.</li>
+      <li><b>📝 Structured notes:</b> the agent writes progress notes to a file outside the window (like a <code>NOTES.md</code> or a to-do list) and reads them back later.</li>
+      <li><b>🔎 Just-in-time retrieval:</b> instead of loading a whole file "just in case", keep a lightweight pointer (a file path, a saved query, a link) and fetch only what's needed, when it's needed. That's Mission G2's retrieval idea, used during the run.</li>
+      <li><b>🧑‍🚀 Sub-agents:</b> send a helper with a clean, empty window to dig through a big job, and have it return only a short summary. Anthropic's article says sub-agents may use tens of thousands of tokens exploring but often return a summary of about 1,000 to 2,000 tokens.</li>
+    </ul>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo 1: Does the Helper Remember?</h3>
+    <p>Here are three messages to the Helper: two in one chat, then one in a brand-new chat. Flip the switches to change what the <i>app</i> sends, and look at what the model actually sees each time.</p>
+    <p class="note">🤖 This Helper is a pretend bot made of simple rules, so it runs in your browser. Real models behave similarly but less predictably.</p>
+    <fieldset class="bare">
+      <legend class="demo-label">The app's settings:</legend>
+      <div class="pick">
+        <label><input type="checkbox" id="optHist" checked><span>📜 Resend the chat history with each message</span></label>
+        <label><input type="checkbox" id="optMem"><span>🧠 Save a memory note and add it to new chats</span></label>
+      </div>
+    </fieldset>
+    <div class="turns" id="turns" aria-live="polite"></div>
+  </section>
+
+  <section class="demo" aria-labelledby="d2-h">
+    <h3 id="d2-h">🎒 Demo 2: Pack the Backpack</h3>
+    <p>The Helper is on a long mission: <b>prepare tonight's delivery to Reindeer Ridge</b>. Its final report must contain <b>the chimney code</b>, <b>which chimney to use</b>, <b>the number of gifts</b> and <b>the current landing window</b>.</p>
+    <p>The backpack holds <b>50 units</b> (think "thousands of tokens"). Press <b>Next step</b> to let the agent loop run. Each step drops a new message or tool result into the backpack. Between steps you can <b>🗜️ summarize</b> an item (it shrinks but keeps its key facts) or <b>🗑️ drop</b> it (it's gone for good). Some steps let you choose <i>how</i> the agent works.</p>
+    <p>Careful: if a new item doesn't fit, the backpack overflows and the <b>oldest items fall out</b>, whether you needed them or not. And anything useless left in at the end can distract the Helper.</p>
+    <p class="demo-label" id="meterLbl">Backpack:</p>
+    <div class="meter" id="meter" role="meter" aria-labelledby="meterLbl" aria-valuemin="0" aria-valuemax="50"><div></div></div>
+    <p id="meterTxt" aria-live="polite"></p>
+    <ul class="pack" id="pack"></ul>
+    <div id="stepArea" aria-live="polite"></div>
+    <p><button type="button" id="restart">🔄 Restart the run</button></p>
+    <p class="demo-label">Final report:</p>
+    <div class="output" id="report" aria-live="polite">(finish the run to see the report)</div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>For short chats, nobody notices the window. For agents, it's often <i>the</i> limit. An agent that runs for hours reads files, calls tools, hits errors and goes down side paths, and all of that piles up. If nothing is managed, either the window overflows and early facts silently disappear, or it fills with clutter and the model gets worse at finding what matters.</p>
+    <p>That's why Anthropic now talks about <b>context engineering</b>, not just prompt engineering: deciding what goes into the window at each step. Its article sums up the goal as finding the smallest set of high-signal tokens that gets the job done.</p>
+    <div class="key">🔑 Key idea: the context window is the model's whole world, and it's small. Models don't remember anything the app doesn't put back. Good agents pack light: summarize what's done, write notes outside the window, fetch details just in time, hand big jobs to sub-agents, and drop the junk.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: compaction in real tools, and long tasks across many windows</summary>
+      <p><b>Compaction for real.</b> Anthropic's article describes how Claude Code compacts: it passes the message history to the model to summarize and compress the most critical details, then keeps going with that summary plus the most recently used files. Claude's API also offers server-side compaction and "tool result clearing" for agents.</p>
+      <p><b>Notes that survive.</b> Anthropic's prompting guide suggests that long tasks keep their state in files: a structured <code>tests.json</code> for test status, a plain-text <code>progress.txt</code> for notes, and git as a log of what was done. A fresh window can then pick up where the last one stopped by reading those files.</p>
+      <p><b>Pokémon notes.</b> Anthropic's article describes Claude playing Pokémon and keeping its own notes over thousands of steps, with entries like how many levels a Pokémon has gained toward a target. The notes let it carry on after the context was reset.</p>
+      <p><b>Rolling windows.</b> Anthropic's docs mention that chat interfaces such as claude.ai can manage the window on a rolling "first in, first out" basis. That's the overflow you saw in Demo 2: the oldest things fall out first.</p>
+      <p><b>Why rot happens.</b> Mission W7's attention compares each token with all the tokens before it. The more tokens there are, the more the model's attention is spread out. Anthropic's article calls this an "attention budget".</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=-QVoIxEpFkM" target="_blank" rel="noopener">What is a Context Window? Unlocking LLM Secrets</a>: a short whiteboard explainer of the context window.</li>
+      <li>NetworkChuck: <a href="https://www.youtube.com/watch?v=TeQDr4DkLYo" target="_blank" rel="noopener">Why LLMs get dumb (Context Windows Explained)</a>: a lively look at what happens when the window fills up.</li>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=BwXremQ-i6I" target="_blank" rel="noopener">Context Engineering for AI Agents: 4 Failure Modes to Avoid</a>: how agents go wrong when their context is badly managed.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a>: the source for compaction, notes, just-in-time retrieval and sub-agents (September 2025).</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows" target="_blank" rel="noopener">Context windows</a>: how the window fills turn by turn, window sizes, and context rot.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a>: see "Long-horizon reasoning and state tracking" for working across many windows.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool" target="_blank" rel="noopener">Memory tool</a>: a real tool that lets Claude save and read notes outside the window.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: The Perfect Report</h2>
+    <p>Run the Reindeer Ridge mission in Demo 2 from start to finish and earn a <b>perfect report</b>:</p>
+    <ul>
+      <li>the backpack <b>never overflows</b>,</li>
+      <li>all four facts make it to the end (chimney code, which chimney, gift count, landing window),</li>
+      <li>the Helper isn't confused by <b>stale</b> information, and</li>
+      <li>no <b>junk</b> is left in the backpack to distract it.</li>
+    </ul>
+    <p>Messed up? Press <b>🔄 Restart the run</b> and try again.</p>
+    <div id="chOut" aria-live="polite"><p>(No finished run yet.)</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="06-human-in-loop.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["The backpack holds only 50 units. Keep what the final report needs, and get rid of anything that is useless or out of date.","Big jobs fit better if someone else does the reading: the sub-agent and the small query add far fewer units than loading everything yourself. Drop junk as soon as it arrives, so nothing ever overflows.","Pick the sub-agent and the just-in-time query, drop the radio chatter, the error log and the cookie recipe, and once the weather UPDATE arrives, drop the old forecast. Then write the final report."];
+window.REINDEER_FACTS = [
+  ["Dasher", "Anthropic's docs (late 2026) list a 1 million token context window for its newest Claude models and 200,000 tokens for the others."],
+  ["Vixen", "\"Context rot\": as the number of tokens in the window grows, a model's accuracy and recall get worse. Bigger isn't automatically better."],
+  ["Comet", "Anthropic says a sub-agent may use tens of thousands of tokens exploring, but often hands back a summary of only 1,000 to 2,000 tokens."],
+  ["Cupid", "Anthropic described Claude playing Pokémon while keeping its own notes, so it could carry on after its context was reset."],
+  ["Donner", "The model itself doesn't remember your last chat. Chat apps resend the conversation every time, and memory features paste saved notes back in."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const CAP = 50;
+// fact: needed for the report; stale: superseded later; junk: no use
+const STEPS = [
+  { kind: "item", id: "map", label: "🗺️ Tool result: village map search", raw: 14, sum: 3, fact: "code",
+    rawText: "60 houses listed with owners, roof colours, dog names, gate types... house 12: chimney code 7-4-1... (and 59 more houses)",
+    sumText: "Summary: house 12 is ours, chimney code 7-4-1." },
+  { kind: "item", id: "chat", label: "💬 Tool result: elf radio chatter log", raw: 10, sum: 2, junk: true,
+    rawText: "Jingle: anyone seen my hat? Tinsel: radio check, radio check. Jingle: found it. Tinsel: lunch?",
+    sumText: "Summary: elves chatting about hats and lunch." },
+  { kind: "item", id: "wx1", label: "🌨️ Tool result: weather forecast", raw: 12, sum: 3, stale: true,
+    rawText: "Hour-by-hour wind, snow and fog tables for the whole valley... Safe landing window: 01:00 to 01:30.",
+    sumText: "Summary: safe landing window 01:00 to 01:30." },
+  { kind: "choice", id: "flue", fact: "flue", q: "🔥 Next job: check all 40 Reindeer Ridge chimney reports for blocked flues. How?",
+    opts: [
+      { label: "📚 Read all 40 reports into this backpack myself", raw: 30, sum: 4, itemLabel: "📚 40 chimney inspection reports",
+        rawText: "Report 1: clear. Report 2: clear. Report 3: bird nest removed... Report 12: FRONT FLUE BLOCKED, use back chimney... Report 40: clear.",
+        sumText: "Summary: house 12's front flue is blocked: use the back chimney." },
+      { label: "🧑‍🚀 Send a sub-agent with a clean backpack, get its summary back", raw: 3, sum: 3, itemLabel: "🧑‍🚀 Sub-agent summary",
+        rawText: "Sub-agent: checked all 40 reports. Only problem: house 12's front flue is blocked, use the back chimney.", sumText: null },
+    ] },
+  { kind: "item", id: "err", label: "❌ Failed tool call: error log", raw: 8, sum: 2, junk: true,
+    rawText: "ERROR 503 sleigh-api timeout. Stack trace: line 1... line 2... line 3... (retry later)",
+    sumText: "Summary: one tool call timed out." },
+  { kind: "choice", id: "gifts", fact: "gifts", q: "📦 Next job: find out how many gifts go to Reindeer Ridge. How?",
+    opts: [
+      { label: "📂 Load the whole gift manifest file, just in case", raw: 20, sum: 3, itemLabel: "📦 Full gift manifest (every town)",
+        rawText: "Every gift for every town on tonight's route, with wrapping colours and tag messages... Reindeer Ridge total: 37 gifts.",
+        sumText: "Summary: Reindeer Ridge gets 37 gifts." },
+      { label: "🔎 Just in time: run a small query for only the Reindeer Ridge count", raw: 2, sum: 2, itemLabel: "🔎 Query result",
+        rawText: "count_gifts(town=\"Reindeer Ridge\") = 37", sumText: null },
+    ] },
+  { kind: "item", id: "cookie", label: "🍪 Tool result: cookie recipe (an off-topic search)", raw: 9, sum: 2, junk: true,
+    rawText: "Gingerbread: 350 g flour, 1 tsp ginger, 100 g butter, 1 egg, a lot of patience...",
+    sumText: "Summary: a gingerbread recipe." },
+  { kind: "item", id: "wx2", label: "📡 Tool result: weather UPDATE", raw: 5, sum: 2, fact: "landing",
+    rawText: "Fog moving in. NEW safe landing window: 02:00 to 02:30 (replaces the earlier forecast).",
+    sumText: "Summary: landing window is now 02:00 to 02:30." },
+];
+const FACTS = { code: "chimney code 7-4-1", flue: "use the back chimney at house 12 (front flue blocked)", gifts: "37 gifts", landing: "land between 02:00 and 02:30" };
+
+function newRun() {
+  return { step: 0, overflowed: false, done: false, log: [],
+    items: [{ id: "sys", label: "📜 System prompt + mission", raw: 6, size: 6, mode: "raw", pinned: true, rawText: "You are Rudolph's Little Helper. Mission: prepare tonight's delivery to Reindeer Ridge." }] };
+}
+const active = (it) => it.mode === "raw" || it.mode === "sum";
+const used = (run) => run.items.filter(active).reduce((t, it) => t + it.size, 0);
+function addItem(run, def) {
+  run.items.push({ ...def, size: def.raw, mode: "raw" });
+  while (used(run) > CAP) {
+    const old = run.items.find((it) => active(it) && !it.pinned);
+    old.mode = "lost";
+    run.overflowed = true;
+    run.log.push(`💥 Overflow! "${old.label}" fell out of the backpack.`);
+  }
+}
+// advance one step; choice steps need an option index
+function next(run, opt) {
+  if (run.done) return run;
+  const s = STEPS[run.step];
+  if (!s) { run.done = true; return run; }
+  if (s.kind === "choice") {
+    const o = s.opts[opt];
+    addItem(run, { id: s.id, label: o.itemLabel, raw: o.raw, sum: o.sumText ? o.sum : null, fact: s.fact, rawText: o.rawText, sumText: o.sumText });
+  } else addItem(run, s);
+  run.step++;
+  return run;
+}
+function act(run, id, mode) {
+  const it = run.items.find((x) => x.id === id);
+  if (!it || it.pinned || !active(it)) return run;
+  if (mode === "sum" && it.mode === "raw" && it.sumText) { it.mode = "sum"; it.size = it.sum; }
+  if (mode === "drop") it.mode = "drop";
+  return run;
+}
+// final report: answer text and list of problems (empty = perfect)
+function finish(run) {
+  const live = run.items.filter(active);
+  const has = (k) => live.some((it) => it.fact === k);
+  const problems = [];
+  if (run.overflowed) problems.push("The backpack overflowed, so the Helper silently lost things you never chose to drop.");
+  const lines = [];
+  ["code", "flue", "gifts"].forEach((k) => {
+    if (has(k)) lines.push("✔ " + FACTS[k]);
+    else { lines.push("✖ ??? (" + { code: "chimney code", flue: "which chimney", gifts: "gift count" }[k] + " forgotten)"); problems.push(`The ${{ code: "chimney code", flue: "chimney to use", gifts: "gift count" }[k]} wasn't in the backpack at the end.`); }
+  });
+  const stale = live.some((it) => it.stale);
+  if (has("landing") && stale) { lines.push("? land at 01:00... or was it 02:00? Two forecasts, I'm not sure"); problems.push("The old forecast was still in the backpack next to the update, and the Helper got confused. Drop stale information once it's replaced."); }
+  else if (has("landing")) lines.push("✔ " + FACTS.landing);
+  else if (stale) { lines.push("✖ land at 01:00 (that's the OLD forecast!)"); problems.push("The weather update was lost, so the Helper used the stale landing window."); }
+  else { lines.push("✖ ??? (landing window forgotten)"); problems.push("The landing window wasn't in the backpack at the end."); }
+  const junk = live.filter((it) => it.junk);
+  junk.forEach((it) => lines.push({ chat: "PS: Jingle found their hat!", err: "PS: a tool timed out earlier, should I retry it?", cookie: "PS: here's a lovely gingerbread recipe..." }[it.id]));
+  if (junk.length) problems.push(`Junk left in the backpack distracted the Helper: ${junk.map((it) => it.label).join(", ")}.`);
+  return { answer: "Reindeer Ridge report:\n" + lines.join("\n"), problems };
+}
+// ---- logic end
+
+// ---------- Demo 1: memory ----------
+function renderMem() {
+  const hist = $("optHist").checked, mem = $("optMem").checked;
+  const m1 = "User: Hi! My name is Pip and I love sledding.";
+  const r1 = "Helper: Nice to meet you, Pip! Sledding is the best.";
+  const m2 = "User: What's my name?";
+  const m3 = "User: What do I love doing?";
+  const note = "[Memory note saved by the app: user is Pip, loves sledding]";
+  const t2sees = hist ? [m1, r1, m2] : [m2];
+  const t2ans = hist ? "Helper: Your name is Pip!" : "Helper: Sorry, I don't know your name. You haven't told me.";
+  const t3sees = mem ? [note, m3] : [m3];
+  const t3ans = mem ? "Helper: You love sledding!" : "Helper: I don't know yet. What do you like doing?";
+  const turn = (title, sees, ans) => `<div class="turn"><b>${title}</b><div>What the model receives:</div><div class="sees">${esc(sees.join("\n"))}</div><div>${esc(ans)}</div></div>`;
+  $("turns").innerHTML = turn("Chat 1, message 1", [m1], r1) + turn("Chat 1, message 2", t2sees, t2ans) + turn("🆕 Chat 2 (a brand-new chat), message 1", t3sees, t3ans);
+}
+$("optHist").onchange = $("optMem").onchange = renderMem;
+renderMem();
+
+// ---------- Demo 2: backpack ----------
+let run = newRun();
+function render() {
+  const u = used(run);
+  const m = $("meter");
+  m.firstElementChild.style.width = Math.min(100, (u / CAP) * 100) + "%";
+  m.className = "meter" + (u > CAP * 0.85 ? " full" : u > CAP * 0.6 ? " warn" : "");
+  m.setAttribute("aria-valuenow", u);
+  m.setAttribute("aria-valuetext", `${u} of ${CAP} units used`);
+  $("meterTxt").textContent = `${u} / ${CAP} units used. Step ${run.step} of ${STEPS.length}.` + (run.log.length ? " " + run.log[run.log.length - 1] : "");
+  $("pack").innerHTML = run.items.map((it) => {
+    const gone = !active(it);
+    const status = { raw: "", sum: " (summarized)", drop: " (dropped)", lost: " (fell out!)" }[it.mode];
+    const btns = gone || it.pinned || run.done ? "" :
+      (it.mode === "raw" && it.sumText ? `<button type="button" data-id="${it.id}" data-m="sum">🗜️ Summarize</button> ` : "") +
+      `<button type="button" data-id="${it.id}" data-m="drop">🗑️ Drop</button>`;
+    return `<li class="${gone ? "gone" : ""}"><div class="head"><b>${esc(it.label)}${status}</b><span class="size">${gone ? 0 : it.size} units</span></div>
+      <div class="txt">${esc(it.mode === "sum" ? it.sumText : it.rawText)}</div>${btns ? `<div>${btns}</div>` : ""}</li>`;
+  }).join("");
+  const s = STEPS[run.step];
+  const area = $("stepArea");
+  if (run.done) area.innerHTML = "<p><b>Run finished.</b> Read the report below.</p>";
+  else if (!s) area.innerHTML = `<button type="button" id="goFinish">📋 Write the final report</button>`;
+  else if (s.kind === "choice") area.innerHTML = `<div class="choice"><b>${esc(s.q)}</b>${s.opts.map((o, i) => `<button type="button" data-opt="${i}">${esc(o.label)} (adds ${o.raw} units)</button>`).join("")}</div>`;
+  else area.innerHTML = `<button type="button" id="goNext">▶️ Next step (${esc(s.label)} arrives, ${s.raw} units)</button>`;
+}
+$("pack").onclick = (e) => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  act(run, b.dataset.id, b.dataset.m);
+  render();
+  // the clicked button is re-rendered, so move focus somewhere sensible
+  ($("stepArea").querySelector("button") || $("restart")).focus();
+};
+$("stepArea").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "goNext") next(run);
+  else if (b.dataset.opt) next(run, +b.dataset.opt);
+  else if (b.id === "goFinish") {
+    run.done = true;
+    const r = finish(run);
+    $("report").textContent = r.answer;
+    $("chOut").innerHTML = r.problems.length
+      ? `<p><b style="color:#b00000">❌ Not a perfect report yet:</b></p><ul>${r.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Press 🔄 Restart the run in Demo 2 to try again.</p>`
+      : `<p><b style="color:green">✅ Perfect report!</b> No overflow, every fact kept, nothing stale, no junk. That's context engineering.</p><div class="flag-found">${reveal("ITkhJis4OxcGBgkcFhQRNg4bLA06GgoJHwA6CwYLGBwECgwV")}</div>`;
+  }
+  render();
+  const f = $("stepArea").querySelector("button");
+  if (f) f.focus();
+};
+$("restart").onclick = () => { run = newRun(); $("report").textContent = "(finish the run to see the report)"; render(); };
+render();
+</script>
+</body>
+</html>

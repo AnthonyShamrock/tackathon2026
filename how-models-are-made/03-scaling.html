@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M3: More Hay, Bigger Herd</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  canvas.plot { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px auto; background: #f4fbff; border: 3px ridge #00a; }
+  .readout { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+  input[type=range] { width: min(100%, 420px); min-height: 44px; }
+  select { font-size: 1rem; padding: 6px; min-height: 44px; max-width: 100%; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  table.scale { border-collapse: collapse; font-size: .9rem; }
+  table.scale th, table.scale td { border: 1px solid #8b4513; padding: 4px 8px; text-align: left; vertical-align: top; }
+  .tbl-wrap { overflow-x: auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">📈 BONUS MISSION M3 📈 ••• MORE HAY, BIGGER HERD ••• LOSS FALLS LIKE A POWER LAW ••• DON'T STARVE A BIG REINDEER ••• ABOUT 20 TOKENS PER PARAMETER ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M3: MORE HAY, BIGGER HERD</h1>
+  <div class="sub">Scaling laws: why bigger models need more data, and why labs buy so many GPUs</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>📈 The Planning Office</h2>
+    <p>Tinsel leads the rebels upstairs to a room covered in charts with strange straight lines. "The Planning Office," he says. "Before we spend a single carrot on a new SleighGPT, we work out how big to make it and how much to feed it."</p>
+    <p>Three things go into training a model (Mission W9):</p>
+    <ul>
+      <li><b>🧠 Parameters (N):</b> how big the model is, the number of weights.</li>
+      <li><b>🌾 Data (D):</b> how many tokens of text it trains on.</li>
+      <li><b>⚡ Compute (C):</b> the total number of calculations. A common rule of thumb: training costs about <b>6 × N × D</b> floating point operations (FLOPs). Bigger model or more data, more compute.</li>
+    </ul>
+    <p>In 2020, Kaplan et al. at OpenAI found something surprising: the model's <b>loss</b> (how wrong its next-token guesses are, Mission W5) falls <b>predictably</b> as you scale these up. Plot loss against model size, data or compute on log-log axes and you get a nearly straight line, a <b>power law</b>, with some trends holding over more than seven orders of magnitude (as long as the other two factors aren't holding it back). That's a <b>scaling law</b>.</p>
+    <p>Predictable means plannable: train small models cheaply, draw the line, and forecast how good a giant model will be before paying for it. It also means <b>diminishing returns</b>: each 10× more compute cuts the loss by roughly the same <i>fraction</i>, so every improvement costs ten times more than the last. That's why labs spend so much on compute.</p>
+    <p>Then in 2022, DeepMind's <b>Chinchilla</b> paper (Hoffmann et al.) found that many big models were <b>undertrained</b>: too many parameters, not enough data. For a fixed compute budget, they found model size and training tokens should grow <b>together</b>: "for every doubling of model size the number of training tokens should also be doubled." Their 70-billion-parameter Chinchilla, trained on 1.4 trillion tokens, beat their own 280-billion-parameter Gopher, using the same compute. 1.4 trillion ÷ 70 billion = <b>20 tokens per parameter</b>, which became a popular rule of thumb.</p>
+    <div class="analogy">🦌 <b>Think of a reindeer herd and a barn of hay.</b> You have a fixed budget. A gigantic herd with a tiny bit of hay each is starving (too big, undertrained). A tiny herd with mountains of hay can't use it all. The best herd is the size your hay can properly feed.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The Compute Budget Planner</h3>
+    <p>Pick a compute budget, then slide between "small model, lots of data" and "huge model, little data". The total compute stays fixed (C = 6 × N × D), so a bigger model means fewer training tokens.</p>
+    <p class="note">⚠️ The loss here comes from a <b>toy formula</b> we made up in the same shape as Chinchilla's fit: loss = 1.7 + 400 / N<sup>0.3</sup> + 982 / D<sup>0.3</sup>. We picked the numbers so the best split lands at exactly 20 tokens per parameter. Real fits have different numbers, and real labs don't get such neat answers.</p>
+    <div class="row">
+      <label for="budget" class="demo-label">Compute budget (FLOPs):</label>
+      <select id="budget">
+        <option value="1e19">1 × 10^19 (a hobby run)</option>
+        <option value="1e20">1 × 10^20</option>
+        <option value="1e21">1 × 10^21</option>
+        <option value="1e22" selected>1 × 10^22</option>
+        <option value="1.5e22">1.5 × 10^22 (Santa's budget)</option>
+        <option value="1e23">1 × 10^23</option>
+        <option value="1e24">1 × 10^24 (a giant lab run)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="size" class="demo-label">Model size: <span id="sizeOut"></span></label>
+      <input type="range" id="size" min="700" max="1200" value="1100" aria-describedby="readout">
+    </div>
+    <div class="readout" id="readout" aria-live="polite"></div>
+    <canvas class="plot" id="iso" width="560" height="320" role="img" aria-label="Loss versus model size for the chosen budget. U-shaped curve; the dot marks your choice."></canvas>
+    <p style="font-size:.9rem">First plot: for this budget, loss vs model size (log scale). It's U-shaped: too small or too big both hurt. Chinchilla's authors drew real versions of this, called IsoFLOP curves.</p>
+    <canvas class="plot" id="law" width="560" height="320" role="img" aria-label="Log-log plot of best achievable loss above the floor versus compute budget: a straight falling line, a power law."></canvas>
+    <p style="font-size:.9rem">Second plot: the <i>best</i> loss for each budget (minus the floor of 1.7 that no amount of compute removes), on log-log axes. A straight line: a power law. Your budget is the gold star.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Scaling laws turned building AI into something closer to engineering: decide the budget, predict the result, size the model and data to match. They explain the race for GPUs and data centers, and also why training data is now so valuable: to train a bigger model well, you need more tokens of good text.</p>
+    <p>"Compute-optimal" isn't the whole story, though. Chinchilla optimizes the cost of <i>training</i>. But a popular model then answers questions millions of times, and a smaller model is cheaper to run. So labs often train smaller models on far more data than 20 tokens per parameter. Meta wrote that the Chinchilla-optimal amount of data for its 8B Llama 3 model was about 200 billion tokens, but performance kept improving up to 15 trillion tokens.</p>
+    <p><b>Emergent abilities?</b> Wei et al. (2022) described abilities "not present in smaller models but present in larger models": scores on some tasks stay near random and then jump at a certain scale. Schaeffer et al. (2023) argued many of these jumps are a mirage of how they're measured: all-or-nothing metrics (exact answer right or wrong) make smooth improvement look sudden, while gradual metrics show smooth, predictable progress. Researchers still debate it.</p>
+    <div class="key">🔑 Key idea: loss falls predictably, roughly as a power law, as you scale up parameters, data and compute, with diminishing returns. For a fixed budget, balance model size and training tokens (Chinchilla: grow them together, about 20 tokens per parameter as a rule of thumb). A huge model with too little data is undertrained.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: Kaplan vs Chinchilla, and the real formula</summary>
+      <p><b>Kaplan (2020) vs Chinchilla (2022).</b> Kaplan et al. concluded that the most compute-efficient approach was to train <i>very large</i> models on a relatively modest amount of data, stopping well before convergence. Chinchilla's authors, using different methods (including adjusting the learning-rate schedule to each run's length), found data should grow about as fast as model size. Labs largely followed Chinchilla.</p>
+      <p><b>Chinchilla's fitted formula</b> (their "Approach 3") has the same shape as our toy: L(N, D) = E + A / N<sup>α</sup> + B / D<sup>β</sup>, with E = 1.69, A = 406.4, B = 410.7, α = 0.34, β = 0.28. E is the loss you can't get rid of (text is a bit unpredictable no matter what). The other two terms shrink as the model and the data grow.</p>
+      <p><b>Some of their estimates</b> (Table 3 of the paper, compute-optimal for each size):</p>
+      <div class="tbl-wrap"><table class="scale">
+        <tr><th>Parameters</th><th>Training tokens</th><th>Tokens per parameter</th></tr>
+        <tr><td>1 billion</td><td>20.2 billion</td><td>about 20</td></tr>
+        <tr><td>10 billion</td><td>205.1 billion</td><td>about 20</td></tr>
+        <tr><td>67 billion</td><td>1.5 trillion</td><td>about 22</td></tr>
+      </table></div>
+      <p><b>Where does 6ND come from?</b> Roughly 2 FLOPs per parameter per token for the forward pass (one multiply and one add), and about twice that again for the backward pass (Mission W5's backpropagation). 2 + 4 = 6.</p>
+      <p><b>Why the minimum is at 20 in our toy.</b> With equal exponents, the best split is where the two shrinking terms balance. We chose B = 400 × 20<sup>0.3</sup> so that happens at D = 20 × N.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Welch Labs: <a href="https://www.youtube.com/watch?v=5eqRuVp65eY" target="_blank" rel="noopener">AI can't cross this line and we don't know why.</a>: beautiful animations of scaling laws and the "compute-optimal frontier".</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener">[1hr Talk] Intro to Large Language Models</a>: includes a section on scaling laws and why labs chase bigger compute.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Kaplan et al.: <a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Scaling Laws for Neural Language Models</a> (OpenAI, 2020): the power laws.</li>
+      <li>Hoffmann et al.: <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models</a> (DeepMind, 2022): the Chinchilla paper.</li>
+      <li>Wei et al.: <a href="https://arxiv.org/abs/2206.07682" target="_blank" rel="noopener">Emergent Abilities of Large Language Models</a> (2022): the case for sudden abilities.</li>
+      <li>Schaeffer et al.: <a href="https://arxiv.org/abs/2304.15004" target="_blank" rel="noopener">Are Emergent Abilities of Large Language Models a Mirage?</a> (2023): the case that it's the metric.</li>
+      <li>Meta: <a href="https://ai.meta.com/blog/meta-llama-3/" target="_blank" rel="noopener">Introducing Meta Llama 3</a> (2024): training far past Chinchilla-optimal, on purpose.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Plan Santa's Next Model</h2>
+    <p>Santa has approved a budget of <b>1.5 × 10^22 FLOPs</b> for SleighGPT 2. Choose that budget in the planner, find the <b>compute-optimal</b> model size (the lowest toy loss for that budget), and lock it in. Tinsel accepts any plan within about 12% of the best model size (0.05 on the log scale).</p>
+    <p><button type="button" id="lock">🔒 Lock in this plan</button></p>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="04-multimodal.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "Kaplan et al. (2020) found language model loss follows power laws, with some trends spanning more than seven orders of magnitude."],
+  ["Dancer", "DeepMind's Chinchilla (70B parameters, 1.4 trillion tokens) beat their 280B Gopher with the same compute budget."],
+  ["Blitzen", "Chinchilla's rule: for every doubling of model size, double the training tokens too."],
+  ["Comet", "Meta says Llama 3 8B kept improving long past its Chinchilla-optimal ~200B tokens, up to 15 trillion."],
+  ["Cupid", "A 2023 paper asked whether emergent abilities are a \"mirage\" caused by all-or-nothing metrics. The debate continues."],
+];
+window.HINTS = [
+  "Set the budget to Santa's 1.5 × 10^22, then watch the loss in the readout as you slide. You're looking for the bottom of the U.",
+  "The toy's best split is the Chinchilla rule of thumb: about 20 training tokens per parameter. The readout shows tokens per parameter.",
+  "With C = 6 × N × D and D = 20 × N, you get C = 120 × N². Solve for N, or slide until tokens per parameter is about 20 and the loss stops going down.",
+];
+
+const $ = (id) => document.getElementById(id);
+
+// ---- logic start (pure, tested in node)
+// toy loss shaped like Chinchilla's fit; B chosen so the optimum is D = 20 N
+const E = 1.7, A = 400, ALPHA = 0.3, B = A * Math.pow(20, ALPHA);
+const loss = (N, D) => E + A / Math.pow(N, ALPHA) + B / Math.pow(D, ALPHA);
+const tokensFor = (C, N) => C / (6 * N);
+const bestLogN = (C) => Math.log10(Math.sqrt(C / 120));
+const CHALLENGE_C = 1.5e22;
+const solved = (C, logN) => C === CHALLENGE_C && Math.abs(logN - bestLogN(C)) <= 0.05;
+// ---- logic end
+
+const fmt = (x) => {
+  const u = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"]].find(([v]) => x >= v) || [1, ""];
+  return `${(x / u[0]).toPrecision(3)} ${u[1]}`;
+};
+const curLogN = () => +$("size").value / 100;
+const curC = () => +$("budget").value;
+
+function plot(canvas, xs, ys, xLabel, yLabel, marks) {
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, L = 56, R = 14, T = 14, Bm = 42;
+  const allY = ys.concat(marks.map((m) => m.y));
+  const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...allY), ymax = Math.max(...allY);
+  const px = (x) => L + (x - xmin) / (xmax - xmin) * (W - L - R);
+  const py = (y) => H - Bm - (y - ymin) / ((ymax - ymin) || 1) * (H - T - Bm);
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, H - Bm); ctx.lineTo(W - R, H - Bm); ctx.stroke();
+  ctx.fillStyle = "#000"; ctx.font = "13px Verdana";
+  ctx.fillText(xLabel, L + 4, H - 8);
+  ctx.save(); ctx.translate(14, H - Bm); ctx.rotate(-Math.PI / 2); ctx.fillText(yLabel, 0, 0); ctx.restore();
+  for (let x = Math.ceil(xmin); x <= xmax; x++) { ctx.fillText(`10^${x}`, px(x) - 14, H - Bm + 16); }
+  ctx.fillText(ymax.toFixed(2), 2, py(ymax) + 4); ctx.fillText(ymin.toFixed(2), 2, py(ymin));
+  ctx.strokeStyle = "#c00"; ctx.lineWidth = 3; ctx.beginPath();
+  xs.forEach((x, i) => (i ? ctx.lineTo(px(x), py(ys[i])) : ctx.moveTo(px(x), py(ys[i]))));
+  ctx.stroke();
+  marks.forEach((m) => {
+    ctx.fillStyle = m.color; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(px(m.x), py(m.y), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  });
+}
+
+function render() {
+  const C = curC(), logN = curLogN(), N = 10 ** logN, D = tokensFor(C, N), L = loss(N, D);
+  $("sizeOut").textContent = `${fmt(N)} parameters`;
+  $("readout").textContent = `Model size N:   ${fmt(N)} parameters\nTraining data D: ${fmt(D)} tokens\nTokens per parameter: ${(D / N).toPrecision(3)}\nPredicted toy loss: ${L.toFixed(4)}\n` +
+    (D / N < 5 ? "🍂 Starving herd: model too big for the data (undertrained)." : D / N > 80 ? "🌾 Too much hay for a tiny herd: a bigger model would learn more." : "👍 Close to a balanced herd.");
+  const xs = [], ys = [];
+  for (let x = 7; x <= 12.0001; x += 0.05) { xs.push(x); ys.push(loss(10 ** x, tokensFor(C, 10 ** x))); }
+  plot($("iso"), xs, ys, "model size N (parameters, log scale)", "toy loss", [{ x: logN, y: L, color: "#ffd700" }]);
+  const cx = [], cy = [];
+  for (let c = 18; c <= 25.0001; c += 0.1) { const n = Math.sqrt(10 ** c / 120); cx.push(c); cy.push(Math.log10(loss(n, 20 * n) - E)); }
+  const n0 = Math.sqrt(C / 120);
+  plot($("law"), cx, cy, "compute C (FLOPs, log scale)", "log10(loss - floor)", [{ x: Math.log10(C), y: Math.log10(loss(n0, 20 * n0) - E), color: "#ffd700" }]);
+}
+$("budget").onchange = render;
+$("size").oninput = render;
+render();
+
+$("lock").onclick = () => {
+  const C = curC(), logN = curLogN();
+  if (C !== CHALLENGE_C) { $("chOut").innerHTML = "<p>Tinsel taps the order: \"Santa's budget is 1.5 × 10^22 FLOPs. Pick that one.\"</p>"; return; }
+  const N = 10 ** logN, D = tokensFor(C, N);
+  $("chOut").innerHTML = solved(C, logN)
+    ? `<p><b style="color:green">✅ Compute-optimal!</b> ${fmt(N)} parameters on ${fmt(D)} tokens, about ${(D / N).toFixed(0)} tokens per parameter. Big enough to learn a lot, fed enough to actually learn it.</p><div class="flag-found">${reveal("ITkhJis4OxcHAAAPFh46BwINFx86BAgaFjMNCB4V")}</div>`
+    : `<p><b style="color:#b00000">❌ Tinsel shakes his head.</b> ${D / N < 20 ? "Too big for the data: that herd is starving." : "Too small: you're wasting hay a bigger model could use."} Loss ${loss(N, D).toFixed(4)}. You can do better.</p>`;
+};
+</script>
+</body>
+</html>

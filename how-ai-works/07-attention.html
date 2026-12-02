@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W7: Paying Attention</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .att-toks { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .att-toks button {
+    font-family: "Courier New", monospace; text-shadow: none; color: #000; background: #fff;
+    border: 2px solid #000; padding: 4px 8px; margin: 0; min-width: 44px; text-align: center; line-height: 1.2;
+  }
+  .att-toks button small { display: block; font-size: .75rem; font-weight: bold; min-height: 1em; }
+  .att-toks button.query { outline: 4px solid #ff00cc; outline-offset: 1px; }
+  .att-toks button.masked { color: #999; border-style: dashed; background: #eee; }
+  .att-tab { border-collapse: collapse; font-family: "Courier New", monospace; font-size: .85rem; }
+  .att-tab td, .att-tab th { border: 1px solid #999; padding: 3px 6px; text-align: right; white-space: nowrap; }
+  .att-tab td:first-child, .att-tab th:first-child { text-align: left; }
+  .att-tab tr.top { background: #fff3a0; font-weight: bold; }
+  .tab-wrap { overflow-x: auto; max-width: 100%; }
+  .wbar { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-family: "Courier New", monospace; font-size: .9rem; }
+  .wbar .w { min-width: 70px; }
+  .wbar .fill { height: 14px; background: linear-gradient(90deg, var(--red), var(--gold)); border: 1px solid #000; }
+  .slider { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 8px; margin: 4px 0; }
+  .slider input { width: 100%; }
+  fieldset { border: 2px solid #000; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">👀 MISSION W7 👀 ••• EVERY TOKEN LOOKS AT EVERY TOKEN ••• QUERY + KEY = ATTENTION ••• THE T IN GPT ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION W7: PAYING ATTENTION</h1>
+  <div class="sub">Attention: how a transformer decides which words matter</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>👀 What Does "It" Mean?</h2>
+    <p>Rudolph's spies found SleighGPT's most important part. It has a funny name: <b>attention</b>. It's the reason the "T" in GPT (<b>Transformer</b>) beat everything before it.</p>
+    <p>Our bigram models from Missions W2 and W3 only looked <b>one token back</b>. Read this:</p>
+    <div class="analogy" style="text-align:center"><i>"Santa parked the sleigh by the barn, then Rudolph pulled <b>it</b>."</i></div>
+    <p>What is "it"? You know instantly: the sleigh (you pull a sleigh, not a barn). Change one word, "then Rudolph <b>entered</b> it", and now "it" is the barn. To understand "it", you need words from far back in the sentence. Looking one token back is hopeless.</p>
+    <p>Attention lets <b>every token look at every earlier token</b> and decide which ones matter. It works like a quick question-and-answer round:</p>
+    <ul>
+      <li>Each token asks a <b>question</b>, called its <b>query</b>. "it" asks: <i>"I'm a thing that got pulled. Which earlier word is pull-able?"</i></li>
+      <li>Each token shows a <b>label</b>, called its <b>key</b>. "sleigh" advertises: <i>"I'm a vehicle!"</i> "barn" advertises: <i>"I'm a building!"</i></li>
+      <li>Good question-label matches get a <b>high score</b>. The scores are turned into <b>percentages that add up to 100%</b>.</li>
+      <li>Then the token <b>mixes in information</b> (called the <b>value</b>) from the tokens it attends to, using those percentages. After this, "it" carries a big helping of "sleigh" inside it.</li>
+    </ul>
+    <div class="analogy">🎄 <b>Think of a Christmas party.</b> You walk in with a question: "who knows where the cookies are?" Everyone wears a name badge describing what they know. You glance at all the badges, listen mostly to the people whose badge matches your question, and walk away knowing a mix of what they told you.</div>
+    <p>Queries, keys and values are all lists of numbers (vectors, like the embeddings from Mission W6). The "match score" is simple: multiply the query and the key number by number, then add it all up. This is called the <b>dot product</b>.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo: Watch "it" Pay Attention</h3>
+    <fieldset>
+      <legend class="demo-label">Pick the verb:</legend>
+      <label><input type="radio" name="verb" value="pulled" checked> "...then Rudolph <b>pulled</b> it"</label><br>
+      <label><input type="radio" name="verb" value="entered"> "...then Rudolph <b>entered</b> it"</label>
+    </fieldset>
+    <p>Click any token to see where it looks. Pink outline = the token asking. Percentages = how much attention it pays to each earlier token. Grey dashed tokens come <i>later</i>, so they're hidden from it.</p>
+    <div class="att-toks" id="toks" role="group" aria-label="Sentence tokens"></div>
+    <div id="attOut" aria-live="polite"></div>
+    <p style="font-size:.9rem">Our toy head uses 4 numbers per vector: <b>[vehicle, building, creature, thing]</b>. Small words like "the" have all-zero keys here: this head doesn't care about them. Score = query · key ÷ 2 (we divide by √4 = 2, see Go Deeper).</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why This Matters</h2>
+    <p>One attention step is called an <b>attention head</b>. Our head looks for "what thing is this pronoun about?" A real model has <b>many heads</b> working side by side, each looking for something different: one might track who is speaking, another which noun an adjective belongs to, another the matching opening bracket in code.</p>
+    <p>A <b>transformer</b> is a stack of layers. Each layer is: attention (tokens share information), then a small neural network (Mission W4) that thinks about each token on its own. Stack dozens of these and the meaning of every token gets richer and richer with context. At the very end, the last token's vector is turned into next-token probabilities (Mission W3).</p>
+    <p>One rule while generating text: a token may only look <b>backwards</b>. The model is trying to predict the future, so peeking at it would be cheating. This is called the <b>causal mask</b>, and it's why our demo greys out later tokens.</p>
+    <p>A small honest note about our demo: we gave "it" a query that already "knows" the verb right before it. In a real model, an earlier attention layer would have mixed the verb into "it" first. Real heads also learn their queries and keys during training; nobody writes them by hand.</p>
+    <div class="key">🔑 Key idea: attention lets each token ask a question (query), compare it with every earlier token's label (key), turn the match scores into percentages, and mix in those tokens' information (values). That's how context flows through a transformer.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: the formula, √d, heads, masks and cost</summary>
+      <p><b>The formula.</b> Stack every token's query into a matrix Q, keys into K and values into V. Each comes from multiplying the token's vector by a learned weight matrix. Then:</p>
+      <pre>Attention(Q, K, V) = softmax( Q·Kᵀ / √d ) · V</pre>
+      <p><code>Q·Kᵀ</code> computes every query-key dot product at once (a table of scores). <code>d</code> is the length of the key vectors. <b>softmax</b> turns each row of scores into positive weights that add up to 1:</p>
+      <pre>softmax(s)ᵢ = eˢⁱ / (eˢ¹ + eˢ² + ... + eˢⁿ)</pre>
+      <p>Finally each token's output is the weighted sum of the value vectors.</p>
+      <p><b>Why divide by √d?</b> A dot product adds up <code>d</code> products. With longer vectors the scores tend to get bigger, softmax then puts nearly 100% on one token, and training gets stuck (the gradients become tiny). Dividing by √d keeps the scores in a comfortable range.</p>
+      <p><b>The causal mask.</b> Before the softmax, the scores for future tokens are set to -∞. Since e<sup>-∞</sup> = 0, they get exactly 0% attention.</p>
+      <p><b>Multi-head attention.</b> Instead of one big head, the model runs several smaller heads in parallel, each with its own query/key/value weights, and glues their outputs together. GPT-3 (2020) had 96 layers with 96 heads each.</p>
+      <p><b>The cost.</b> Every token compares itself with every earlier token, so the work grows with the <b>square</b> of the length: twice as much text means about 4 times as many scores. That's a big reason context windows have limits, and why lots of research goes into making attention cheaper.</p>
+      <p><b>Where is word order?</b> Attention by itself doesn't know which token came first: it just compares vectors. So models add <b>position information</b> to the vectors. GPT-2 learned a separate embedding for each position; many newer models use a trick called rotary position embeddings (RoPE).</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener">Attention in transformers, step-by-step</a>: the best visual explanation of queries, keys and values.</li>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">Transformers, the tech behind LLMs</a>: how attention fits into the whole model.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener">Let's build GPT: from scratch, in code, spelled out</a>: builds self-attention line by line, starting from a bigram.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Jay Alammar: <a href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener">The Illustrated Transformer</a>: the classic picture-by-picture guide.</li>
+      <li><a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>: runs a real GPT-2 in your browser and shows its attention live.</li>
+      <li>Brendan Bycroft: <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>: a 3D walkthrough of every number inside a small GPT.</li>
+      <li>Vaswani et al.: <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>: the 2017 paper that introduced the transformer.</li>
+      <li>Andrej Karpathy: <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>: a small, readable codebase for training your own GPT.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Point "it" at the Cookie</h2>
+    <p>SleighGPT has a second attention head with different features: <b>[alive, edible, small, cold]</b>. It's reading this sentence:</p>
+    <div class="analogy" style="text-align:center"><i>"The elf put a cookie and an icicle on the sleigh, and Rudolph ate it."</i></div>
+    <p>Rudolph ate the cookie, of course. But this head's query for "it" is broken. Your job: set the 4 query numbers so that "it" pays <b>at least 50%</b> attention to <code>cookie</code>.</p>
+    <p>The catch: SleighGPT's power budget. The sizes of your 4 numbers (ignoring minus signs) may add up to <b>at most 6</b>. Study the keys below and think about which features <i>only</i> the cookie has. A negative number means "I want the opposite of this".</p>
+    <div class="demo">
+      <p class="demo-label">Keys for this head (every other token's key is [0, 0, 0, 0]):</p>
+      <div class="tab-wrap"><table class="att-tab" id="chKeys"></table></div>
+      <p class="demo-label" style="margin-top:10px">Query for "it":</p>
+      <div id="sliders"></div>
+      <p id="budget" aria-live="polite"></p>
+      <div id="chBars"></div>
+      <div id="chOut" aria-live="polite"></div>
+    </div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="08-temperature.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Attention follows query times key: 'it' looks hardest at the token whose key matches its query best. Study the keys table for what makes the cookie special.","The icicle is edible and small too, so asking only for 'edible' splits the attention. Use a negative number on a feature the icicle has and the cookie doesn't, and drop 'alive' so the elf and Rudolph lose interest.","Set alive to 0, edible to +3 and cold to -3 (small at 0). That spends exactly 6 of the budget and pushes the cookie past 50%."];
+const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+const softmax = (s) => { const m = Math.max(...s), e = s.map((x) => Math.exp(x - m)), t = e.reduce((a, b) => a + b, 0); return e.map((x) => x / t); };
+const vec = (v) => `[${v.join(", ")}]`;
+const pct = (p) => (p * 100).toFixed(1) + "%";
+const Z = [0, 0, 0, 0];
+// scores divided by sqrt(d) = sqrt(4) = 2, then softmax over this token and every earlier one
+const attend = (q, keys) => softmax(keys.map((k) => dot(q, k) / 2));
+
+// --- Demo head: [vehicle, building, creature, thing] ---
+const KEYS = { Santa: [0, 0, 2, 1], sleigh: [2, 0, 0, 1], barn: [0, 2, 0, 1], Rudolph: [0, 0, 2, 1], it: [0, 0, 0, 0.5] };
+const QUERIES = {
+  parked: [1, 0, 1, 0], pulled: [1, 0, 1, 0], entered: [0, 1, 1, 0],
+  // "it" already carries its verb from an earlier layer (see the honest note in the lesson)
+  "it|pulled": [3, 0, -1, 1], "it|entered": [0, 3, -1, 1],
+};
+const DEFAULT_Q = [0, 0, 0, 0.5];
+let selected = 11;
+
+function sentence() {
+  const verb = document.querySelector("input[name=verb]:checked").value;
+  return { verb, toks: ["Santa", "parked", "the", "sleigh", "by", "the", "barn", ",", "then", "Rudolph", verb, "it"] };
+}
+function render() {
+  const { verb, toks } = sentence();
+  const q = QUERIES[toks[selected] === "it" ? "it|" + verb : toks[selected]] || DEFAULT_Q;
+  const keys = toks.slice(0, selected + 1).map((t) => KEYS[t] || Z);
+  const w = attend(q, keys);
+  const top = w.indexOf(Math.max(...w));
+  const box = document.getElementById("toks");
+  box.innerHTML = "";
+  toks.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    const masked = i > selected;
+    b.className = i === selected ? "query" : masked ? "masked" : "";
+    b.style.background = masked ? "" : `rgba(255,26,26,${(w[i] * 0.9).toFixed(3)})`;
+    b.innerHTML = `${t}<small>${masked ? "🚫" : pct(w[i])}</small>`;
+    b.setAttribute("aria-label", `${t}: ${masked ? "hidden (later token)" : pct(w[i]) + " attention"}${i === selected ? ", selected" : ""}`);
+    b.onclick = () => { selected = i; render(); box.children[i].focus(); };
+    box.appendChild(b);
+  });
+  document.getElementById("attOut").innerHTML =
+    `<p>"<b>${toks[selected]}</b>" asks with query <code>${vec(q)}</code> and looks at ${selected + 1} token${selected ? "s" : " (only itself: there's nothing earlier!)"}. It pays the most attention to "<b>${toks[top]}</b>" (${pct(w[top])}).</p>
+     <div class="tab-wrap"><table class="att-tab"><tr><th>token</th><th>key</th><th>query·key</th><th>÷ 2</th><th>weight</th></tr>` +
+    keys.map((k, i) => `<tr class="${i === top ? "top" : ""}"><td>${toks[i]}</td><td>${vec(k)}</td><td>${dot(q, k)}</td><td>${dot(q, k) / 2}</td><td>${pct(w[i])}</td></tr>`).join("") +
+    `</table></div><p style="font-size:.9rem">Weights add up to 100%. "${toks[selected]}" now gets a new vector: ${pct(w[top])} of ${toks[top]}'s value, plus smaller bits of the others.</p>`;
+}
+document.querySelectorAll("input[name=verb]").forEach((r) => (r.onchange = render));
+render();
+
+// --- Flag challenge head: [alive, edible, small, cold] ---
+const CH_KEYS = { elf: [2, 0, 1, 0], cookie: [0, 2, 1, 0], icicle: [0, 2, 1, 2], sleigh: [0, 0, 0, 1], Rudolph: [2, 0, 1, 0.5], it: [0, 0, 0.5, 0] };
+const CH_TOKS = "The elf put a cookie and an icicle on the sleigh , and Rudolph ate it".split(" ");
+const FEATURES = ["alive", "edible", "small", "cold"];
+const BUDGET = 6, GOAL = 0.5;
+document.getElementById("chKeys").innerHTML = "<tr><th>token</th>" + FEATURES.map((f) => `<th>${f}</th>`).join("") + "</tr>" +
+  Object.entries(CH_KEYS).map(([t, k]) => `<tr><td>${t}</td>${k.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("");
+const sliders = document.getElementById("sliders");
+sliders.innerHTML = FEATURES.map((f, i) =>
+  `<div class="slider"><label for="q${i}">${f}</label><input type="range" id="q${i}" min="-3" max="3" step="0.5" value="${i === 0 ? 1 : 0}"><output id="qv${i}" for="q${i}"></output></div>`).join("");
+function check() {
+  const q = FEATURES.map((_, i) => Number(document.getElementById("q" + i).value));
+  q.forEach((v, i) => (document.getElementById("qv" + i).textContent = v));
+  const used = q.reduce((s, x) => s + Math.abs(x), 0);
+  const w = attend(q, CH_TOKS.map((t) => CH_KEYS[t] || Z));
+  const ci = CH_TOKS.indexOf("cookie");
+  document.getElementById("budget").innerHTML = `Query <code>${vec(q)}</code>. Budget used: <b style="color:${used > BUDGET ? "red" : "green"}">${used} / ${BUDGET}</b>${used > BUDGET ? " ⚡ Over budget!" : ""}`;
+  // merge repeated small words so the bars stay readable
+  const rows = {};
+  CH_TOKS.forEach((t, i) => (rows[CH_KEYS[t] ? t : "other words"] = (rows[CH_KEYS[t] ? t : "other words"] || 0) + w[i]));
+  document.getElementById("chBars").innerHTML = Object.entries(rows).map(([t, p]) =>
+    `<div class="wbar"><span class="w">${t}</span><div class="fill" style="width:${Math.max(2, p * 200)}px"></div><span>${pct(p)}</span></div>`).join("");
+  const out = document.getElementById("chOut");
+  if (used <= BUDGET && w[ci] >= GOAL)
+    out.innerHTML = `<p><b style="color:green">✅ "it" now pays ${pct(w[ci])} attention to cookie!</b> You built a query that matches what only the cookie has. That's exactly what training does to real heads, many tiny nudges at a time.</p>
+      <div class="flag-found">${reveal("ITkhJis4OxcAHwIaCjMRBgwNHTMJBggDADMEHTgNBQkXEDgcHAcABxo=")}</div>`;
+  else out.innerHTML = `<p>Attention on cookie: <b>${pct(w[ci])}</b> (goal: ${pct(GOAL)}${used > BUDGET ? ", within budget" : ""}).</p>`;
+}
+sliders.oninput = check;
+check();
+</script>
+</body>
+</html>

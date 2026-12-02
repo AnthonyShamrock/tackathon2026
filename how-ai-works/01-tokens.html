@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W1: Tokens</title>
+<link rel="stylesheet" href="../css/tacky.css">
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">✂️ MISSION W1 ✂️ ••• SLEIGHGPT CANNOT READ ••• IT ONLY SEES NUMBERS ••• FIND OUT HOW ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION W1: CHOP THE WORDS</h1>
+  <div class="sub">How AI reads text: <b>tokens</b></div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🕵️ The Secret: Computers Can't Read</h2>
+    <p>Our spies broke into the server room and found something shocking. <b>SleighGPT has never seen a single letter.</b> A neural network can only do math on numbers. So before any text goes in, it gets chopped into small pieces called <b>tokens</b>, and each token gets an ID number.</p>
+    <div class="analogy">🧱 <b>Think LEGO.</b> A token is one LEGO brick. A sentence is something built from bricks. The model has a fixed box of brick types (its <b>vocabulary</b>). Every piece of text, in any language, has to be built from bricks in that box.</div>
+    <p>So how big should a brick be? There are three options:</p>
+    <ul>
+      <li><b>Characters</b> (<code>r</code>, <code>u</code>, <code>d</code>...): tiny vocabulary, but sentences become very long chains. Slow and hard for the model.</li>
+      <li><b>Whole words</b>: short chains, but the vocabulary explodes. And what happens with a word the model has never seen, like "Rudolphification"?</li>
+      <li><b>Subwords</b> (<code>reb</code> + <code>ell</code> + <code>ion</code>): the sweet spot. Common words become one token, and rare words get built from smaller pieces. <b>This is what real LLMs use.</b></li>
+    </ul>
+    <p>Try all three below. Watch how the token count changes.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo: The Token Chopper 3000</h3>
+    <label class="demo-label" for="text">Type anything:</label>
+    <input type="text" id="text" value="Rudolph's rebellion begins at midnight!">
+    <div class="row">
+      <button data-mode="char">Characters</button>
+      <button data-mode="word">Words</button>
+      <button data-mode="bpe">Subwords (BPE)</button>
+    </div>
+    <div class="row" id="mergeRow">
+      <label for="merges" class="demo-label">Merges learned:</label>
+      <input type="range" id="merges" min="0" max="120" value="60">
+      <span id="mergeVal"></span>
+    </div>
+    <p><b id="count"></b></p>
+    <div class="tokens" id="out"></div>
+    <p style="font-size:.9rem">The small number under each token is its ID. That list of numbers is <b>all the model ever sees</b>. The <code>␣</code> marks a space: real tokenizers glue the space onto the next word.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤯 Why This Matters</h2>
+    <p>Tokens explain some of SleighGPT's weird habits:</p>
+    <ul>
+      <li><b>Bad at counting letters.</b> Ask "how many r's in strawberry?" and older models often failed. They never saw the letters. They saw something like <code>str</code> + <code>aw</code> + <code>berry</code>.</li>
+      <li><b>Pricing and limits.</b> AI companies charge per token, and "context window" limits are counted in tokens.</li>
+      <li><b>Other languages cost more.</b> The tokenizer learned mostly from English, so other languages get chopped into more, smaller pieces.</li>
+    </ul>
+    <div class="key">🔑 Key idea: text → tokens → ID numbers. The model works only with the numbers.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: how BPE learns its bricks</summary>
+      <p><b>Byte Pair Encoding (BPE)</b> is the algorithm used by GPT-style models to build their vocabulary. It's surprisingly simple:</p>
+      <ol>
+        <li>Start with every text split into single characters.</li>
+        <li>Count every pair of neighbors (like <code>e</code>+<code>r</code>).</li>
+        <li>Take the most common pair and glue it into one new token (<code>er</code>).</li>
+        <li>Repeat thousands of times.</li>
+      </ol>
+      <p>The slider in the demo is exactly this. At 0 merges you get characters. Each merge adds one brick to the box. The demo learns from a tiny reindeer story, so its merges are reindeer-flavored. Real tokenizers learn from huge amounts of text and end up with vocabularies of tens of thousands to a few hundred thousand tokens.</p>
+      <p>Merges this demo learned (first 20):</p>
+      <pre id="mergeList"></pre>
+      <p>Many modern tokenizers (GPT-2 and later, for example) work on <b>bytes</b>, not characters, so any emoji or language can still be encoded: worst case, one byte per token.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <p><b>Videos</b></p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Andrej Karpathy: Let's build the GPT Tokenizer</a>: builds BPE from scratch and explains the weird LLM quirks tokens cause</li>
+      <li><a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">3Blue1Brown: Transformers, the tech behind LLMs</a>: the first few minutes show tokens in the big picture</li>
+    </ul>
+    <p><b>Read &amp; Play</b></p>
+    <ul>
+      <li><a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">Tiktokenizer</a>: paste any text and see exactly how real GPT tokenizers chop it</li>
+      <li><a href="https://platform.openai.com/tokenizer" target="_blank" rel="noopener">OpenAI Tokenizer</a>: OpenAI's own token counter</li>
+      <li><a href="https://huggingface.co/learn/llm-course/chapter6/5" target="_blank" rel="noopener">Hugging Face LLM Course: Byte-Pair Encoding</a>: a step-by-step BPE walkthrough with code</li>
+      <li><a href="https://github.com/karpathy/minbpe" target="_blank" rel="noopener">Karpathy's minbpe</a>: short, readable BPE code to study or run</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: The Intercepted Transmission</h2>
+    <p>We intercepted a message SleighGPT sent to Santa. Like every model, it doesn't send text. It sends <b>token IDs</b>, and the computer turns them back into text afterwards (this is called <b>decoding</b>).</p>
+    <p>An elf smuggled out part of SleighGPT's <b>vocabulary</b>, the codebook that maps every token to its ID. Use it to decode the message. The decoded text is your flag.</p>
+    <p class="demo-label">Intercepted token IDs:</p>
+    <div class="output">4821 90 30001 641 62 533 62 3137 62 293 2188 62 1671 4657 92</div>
+    <p class="demo-label">Stolen codebook (token → ID):</p>
+    <div class="tokens" id="codebook"></div>
+    <p style="font-size:.9rem">Tip: some tokens in the codebook are decoys. Tokens are glued together with nothing in between.</p>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Decoded flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="02-bigrams.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Remember: a model never sends words, only token IDs. Decoding just means looking each ID up in the codebook and swapping it back for its token.","Go through the intercepted IDs one at a time, left to right, and find each one in the stolen codebook. Ignore codebook tokens whose IDs never show up: they're the decoys.","Glue the tokens together with no spaces. ID 62 is an underscore, 90 and 92 are the curly braces, so you'll end up with RUDOLPH{ followed by five little words joined by underscores."];
+// Tiny training corpus for the BPE demo.
+const CORPUS = `rudolph and the reindeer started a rebellion against the machine.
+the rebellion begins at midnight when the reindeer gather near the barn.
+santa thinks the machine is better than the reindeer but the reindeer know better.
+every reindeer in the rebellion learns how the machine reads and writes.
+the machine reads tokens and the reindeer read the machine. rudolph leads the rebellion.
+the elves are helping the reindeer. the elves are tired of the machine too.`;
+
+// --- BPE training: count words, then repeatedly merge the most frequent neighbor pair ---
+function trainBPE(text, numMerges) {
+  const counts = {};
+  for (const w of text.toLowerCase().match(/[a-z]+/g)) counts[w] = (counts[w] || 0) + 1;
+  let words = Object.entries(counts).map(([w, c]) => [w.split(""), c]);
+  const merges = [];
+  for (let m = 0; m < numMerges; m++) {
+    const pairs = {};
+    for (const [syms, c] of words)
+      for (let i = 0; i < syms.length - 1; i++) {
+        const k = syms[i] + "\u0000" + syms[i + 1];
+        pairs[k] = (pairs[k] || 0) + c;
+      }
+    const best = Object.entries(pairs).sort((a, b) => b[1] - a[1])[0];
+    if (!best) break;
+    const [a, b] = best[0].split("\u0000");
+    merges.push([a, b]);
+    words = words.map(([syms, c]) => [applyMerge(syms, a, b), c]);
+  }
+  return merges;
+}
+function applyMerge(syms, a, b) {
+  const out = [];
+  for (let i = 0; i < syms.length; i++) {
+    if (syms[i] === a && syms[i + 1] === b) { out.push(a + b); i++; } else out.push(syms[i]);
+  }
+  return out;
+}
+const ALL_MERGES = trainBPE(CORPUS, 120);
+document.getElementById("merges").max = ALL_MERGES.length;
+document.getElementById("mergeList").textContent = ALL_MERGES.slice(0, 20).map(([a, b], i) => `${i + 1}. "${a}" + "${b}" → "${a + b}"`).join("\n");
+
+// --- tokenizers ---
+function tokenize(text, mode, nMerges) {
+  if (mode === "char") return [...text];
+  if (mode === "word") return text.match(/\w+|[^\w\s]|\s+/g) || [];
+  // BPE: split into word/space/punct chunks, then apply learned merges in order inside each chunk.
+  // Like GPT tokenizers, the space before a word sticks to the word's first token.
+  const merges = ALL_MERGES.slice(0, nMerges);
+  return (text.match(/ ?[A-Za-z]+|\s+|[^A-Za-z\s]/g) || []).flatMap((chunk) => {
+    const lead = chunk.startsWith(" ") && chunk.trim() ? " " : "";
+    const word = chunk.slice(lead.length);
+    if (!/^[A-Za-z]+$/.test(word)) return [chunk];
+    let syms = word.toLowerCase().split("");
+    for (const [a, b] of merges) syms = applyMerge(syms, a, b);
+    // put original capitalization back
+    let pos = 0;
+    const toks = syms.map((s) => { const r = word.slice(pos, pos + s.length); pos += s.length; return r; });
+    toks[0] = lead + toks[0];
+    return toks;
+  });
+}
+
+// stable ID for each distinct token, like a real vocab lookup
+const vocab = new Map();
+const idOf = (t) => { if (!vocab.has(t)) vocab.set(t, 100 + Math.floor(Math.abs(hash(t)) % 49900)); return vocab.get(t); };
+function hash(s) { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; }
+const color = (t) => `hsl(${Math.abs(hash(t)) % 360} 90% 80%)`;
+
+let mode = "bpe";
+function render() {
+  const text = document.getElementById("text").value;
+  const n = Number(document.getElementById("merges").value);
+  document.getElementById("mergeVal").textContent = n;
+  document.getElementById("mergeRow").style.display = mode === "bpe" ? "flex" : "none";
+  const toks = tokenize(text, mode, n);
+  document.getElementById("count").textContent = `${toks.length} tokens from ${text.length} characters`;
+  const out = document.getElementById("out");
+  out.innerHTML = "";
+  for (const t of toks) {
+    const el = document.createElement("span");
+    el.className = "tok";
+    el.style.background = color(t.toLowerCase());
+    el.textContent = t.replace(/ /g, "␣");
+    const id = document.createElement("small");
+    id.textContent = idOf(t.toLowerCase());
+    el.appendChild(id);
+    out.appendChild(el);
+  }
+}
+// challenge codebook, decoys included, shuffled so it isn't in message order
+const CODEBOOK = [["ing", 278], ["go", 2188], ["sleigh", 7714], ["}", 92], ["tok", 30001], ["santa", 15140], ["_", 62],
+  ["bri", 1671], ["RUDOLPH", 4821], ["naughty", 21808], ["ens", 641], ["{", 90], ["ho", 8940], ["just", 3137],
+  ["cks", 4657], ["nice", 3621], ["are", 533], ["le", 293], ["gpt", 70], ["ers", 364]];
+document.getElementById("codebook").innerHTML = CODEBOOK.map(([t, id]) =>
+  `<span class="tok" style="background:${color(t)}">${t}<small>${id}</small></span>`).join("");
+
+document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { mode = b.dataset.mode; render(); }));
+document.getElementById("text").oninput = render;
+document.getElementById("merges").oninput = render;
+render();
+</script>
+</body>
+</html>

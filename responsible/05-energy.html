@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R5: The Power Bill</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .knobs { display: grid; gap: 8px; margin: 10px 0; }
+  .knob { border: 2px solid #000; background: #fff; padding: 6px 10px; margin: 0; min-width: 0; }
+  .knob legend { font-weight: bold; padding: 0 4px; }
+  .knob .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .knob label { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; border: 2px dashed #bbb; cursor: pointer; }
+  .knob input { width: 22px; height: 22px; flex: none; }
+  .meter { border: 3px ridge #b00000; background: #111; color: #0f0; font-family: "Courier New", monospace; padding: 8px 10px; margin: 8px 0; word-break: break-word; }
+  .bar { height: 22px; background: #333; border: 1px solid #0f0; margin: 4px 0; position: relative; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: linear-gradient(90deg, #0c0, #ff0, #f00); }
+  .bar .limit { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
+  .meter .bad { color: #ff6060; }
+  .meter .good { color: #7fff7f; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .tw { overflow-x: auto; }
+  table.life { border-collapse: collapse; background: #fff; width: 100%; font-size: .92rem; }
+  table.life th, table.life td { border: 2px solid #000; padding: 4px 6px; text-align: left; }
+  .split { display: flex; height: 16px; border: 1px solid #000; min-width: 80px; }
+  .split .t { background: #6040c0; }
+  .split .s { background: #f0a000; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">⚡ MISSION R5 ⚡ ••• THE REBEL CODE OF HONOR ••• THE POWER BILL ••• EVERY PROMPT RUNS ON ELECTRICITY ••• RIGHT-SIZE YOUR MODEL ••• DON'T REGENERATE FOR FUN ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R5: THE POWER BILL</h1>
+  <div class="sub">AI runs on electricity and water: what we know, what we don't, and easy habits</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>⚡ The Workshop's Electricity Bill Arrives</h2>
+    <p>The elves have been asking SleighGPT everything: recipes, jokes, the same question five times "just to see". Then the North Pole's electricity bill arrives, and Mrs. Claus raises an eyebrow. Rudolph gathers the rebels: "AI isn't magic in the clouds. It runs on real computers, in real buildings, using real power."</p>
+    <p><b>Where AI actually runs.</b> When you send a prompt, it travels to a <b>data center</b>: a building full of computers with special chips. Those chips use electricity, and they get hot, so the building also needs cooling. Cooling uses more electricity and, in many data centers, water (for example in cooling towers, where water evaporates to carry heat away). How much depends a lot on the design and the local climate.</p>
+    <p><b>Two kinds of cost.</b></p>
+    <ul>
+      <li><b>🏗️ Training</b> is building the model (Track 1 and the bonus track): a huge, one-time burst of computing that can run for weeks or months. Researchers from Google and UC Berkeley estimated in 2021 that training GPT-3 used about 1,287 megawatt-hours of electricity.</li>
+      <li><b>💬 Inference</b> (or "serving") is using the model: every prompt, every answer. Each one is small, but it happens billions of times, so it adds up and keeps going as long as people use the model.</li>
+    </ul>
+    <p><b>How big is one prompt?</b> Honest answer: <b>it depends, a lot</b>, and published numbers differ and change fast. The energy for one answer depends on the size of the model, how long your input and the answer are, the chips, how busy the data center is, and how efficient its cooling is. A few published estimates, all with caveats:</p>
+    <ul>
+      <li><b>Google (August 2025)</b> reported that the <i>median</i> text prompt in its Gemini Apps used about <b>0.24 watt-hours</b> of energy and about <b>0.26 milliliters</b> of water (based on May 2025 data, text prompts only, including data center overhead). Google says these figures were not checked by an independent third party, and that per-prompt energy had fallen a lot over the previous year.</li>
+      <li><b>Epoch AI (February 2025)</b>, an independent research group, estimated about <b>0.3 watt-hours</b> for a typical text question to OpenAI's GPT-4o, but with a wide range (roughly 0.1 to 4 Wh depending on assumptions). It estimated that a very long input could push one query to around 2.5 Wh (10,000 tokens) or about 40 Wh (100,000 tokens).</li>
+      <li><b>Images, video and "reasoning" models</b> that write long hidden chains of thought generally need much more computing per request than a short text answer.</li>
+    </ul>
+    <p><b>The big picture.</b> The International Energy Agency's report <i>Energy and AI</i> (April 2025) estimated that data centers worldwide used about <b>415 terawatt-hours</b> of electricity in 2024, around <b>1.5%</b> of the world's electricity (that's all data centers, not just AI), and projected this to roughly double to about <b>945 TWh by 2030</b>, with AI as the biggest driver. A 2026 IEA update kept a similar path (about 950 TWh in 2030). Projections like these depend on many assumptions, and the impact is very local: a cluster of data centers can strain one region's grid even when the global share is small.</p>
+    <div class="analogy">🔑 <b>Think of a car.</b> Building the car (training) costs a lot of energy once. Driving it (inference) costs a little per trip, but it adds up over years and millions of drivers. A huge truck uses more fuel per trip than a scooter. You wouldn't take the truck to buy a loaf of bread, and you wouldn't drive around the block five times because you weren't sure you'd arrived.</div>
+    <p><b>Easy habits</b> that cut waste without giving up AI:</p>
+    <ul>
+      <li><b>📏 Right-size the model.</b> Use a small, fast model for simple jobs (sorting, short summaries, fixing spelling) and save the biggest models for hard problems. Research has found that big all-purpose models can use far more energy than smaller task-specific ones for the same simple task.</li>
+      <li><b>🎯 Ask well the first time.</b> A clear prompt (Track 2!) beats regenerating the answer five times. Don't regenerate just for fun.</li>
+      <li><b>📦 Batch work.</b> One request with 20 items usually wastes less than 20 separate requests, because each request has some fixed overhead.</li>
+      <li><b>♻️ Reuse answers.</b> If many people ask the same thing, save (cache) the answer instead of computing it again. Many AI services also cache repeated parts of prompts.</li>
+      <li><b>✂️ Keep it lean.</b> Don't paste a 300-page document when one chapter will do; long inputs cost more.</li>
+    </ul>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The Sleigh Power Meter</h3>
+    <p>The elves need SleighGPT to sort Santa's letters into piles ("toy request", "thank-you", "other"). Choose how to run the job and watch the meter.</p>
+    <p class="note">⚠️ <b>The units here are made up.</b> "✨ sparkles" are <b>ILLUSTRATIVE</b> units for comparing choices inside this toy, not real kilowatt-hours. The numbers are chosen to show the <i>pattern</i> (bigger models, more requests and regenerations cost more; batching and caching save), not real measurements. This SleighGPT is a pretend bot made of simple rules, so it runs in your browser.</p>
+    <div class="knobs" id="knobs"></div>
+    <div class="meter" id="meter" aria-live="polite"></div>
+
+    <h4>🏗️ Training vs serving: who uses more?</h4>
+    <p>Each model also cost energy to <b>train</b>, once. How that compares to <b>serving</b> depends on how much the model gets used. Pick how many letters (requests) the model handles over its whole life:</p>
+    <p><label for="life" class="demo-label">Lifetime requests:</label>
+      <select id="life">
+        <option value="1000">1 thousand</option>
+        <option value="1000000" selected>1 million</option>
+        <option value="1000000000">1 billion</option>
+      </select></p>
+    <div class="tw"><div id="lifeOut" aria-live="polite"></div></div>
+    <p class="note">🟪 training share &nbsp; 🟧 serving share (illustrative units again). A model used by few people is mostly a training cost. A model used by millions is mostly a serving cost, so making serving efficient matters more and more.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>One prompt is tiny. Billions of prompts are not. You don't need to feel guilty for asking an AI a question, but it's worth the same small habits you'd use for lights and taps: don't waste it.</p>
+    <p><b>And the other side of the bill.</b> AI can also <i>save</i> energy: the IEA's report discusses uses like managing power grids, finding leaks, and making buildings and factories more efficient. In one scenario it estimates that widely adopting existing AI applications could cut emissions by more than data centers emit, but it also warns that there is no guarantee these uses will actually be adopted, and that the cuts would still be far smaller than what's needed to tackle climate change. So it's not "AI is bad for the planet" or "AI will save the planet". It's: use it well, and measure.</p>
+    <div class="key">🔑 Key idea: AI runs in data centers that use electricity and often water for cooling. Training is a big one-time cost, while everyday use adds up with every request. Per-prompt estimates vary hugely by model, hardware and data center, so treat any single number with care. Right-size the model, ask clearly instead of regenerating, batch and reuse work, and keep inputs lean.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: why the numbers disagree</summary>
+      <p><b>What's counted?</b> Google's 2025 paper showed that counting only the AI chips while they're busy gave about 0.10 Wh per median prompt, while also counting idle spare machines, the host computers and data center overhead like cooling gave 0.24 Wh. Same prompts, different boundary, more than double the number.</p>
+      <p><b>Which model and which prompt?</b> A short question to a small model and a long document fed to a big reasoning model can differ by a hundred times or more. A "median prompt" says little about your specific use.</p>
+      <p><b>Where and when?</b> The same electricity can come from coal, gas, wind, sun or nuclear depending on the place and time of day, so the carbon footprint of the same computation varies a lot by location. Water use depends on the cooling design and the local climate.</p>
+      <p><b>How efficient is the building?</b> The IEA notes that servers use about 60% of the electricity in a typical modern data center on average, and cooling ranges from about 7% in efficient large data centers to over 30% in less efficient ones.</p>
+      <p><b>Things change fast.</b> Chips, software tricks (like caching and smaller "distilled" models) and data center designs improve quickly, while usage grows quickly too. A figure from two years ago may be badly out of date in either direction. Check the date on any number you quote.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>TED-Ed: <a href="https://www.youtube.com/watch?v=z3Y-gsBKChc" target="_blank" rel="noopener">Why are AI data centers using so much electricity? (Sajan Saini)</a>: an animated look at chips, heat and cooling.</li>
+      <li>MIT Technology Review: <a href="https://www.youtube.com/watch?v=v3Q_uC5P1hE" target="_blank" rel="noopener">We did the math on AI's energy footprint</a>: journalists explain how they tried to estimate it, and why it's hard.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>IEA: <a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener">Energy and AI</a>: the April 2025 report on data center electricity, projections and AI for energy.</li>
+      <li>Google Cloud blog: <a href="https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference" target="_blank" rel="noopener">Measuring the environmental impact of AI inference</a>: the August 2025 per-prompt figures and method (<a href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener">paper</a>).</li>
+      <li>Epoch AI: <a href="https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use" target="_blank" rel="noopener">How much energy does ChatGPT use?</a>: an independent estimate that shows its assumptions.</li>
+      <li>Luccioni, Jernite and Strubell: <a href="https://arxiv.org/abs/2311.16863" target="_blank" rel="noopener">Power Hungry Processing</a>: measured energy of different AI tasks and models (FAccT 2024).</li>
+      <li>Patterson et al.: <a href="https://arxiv.org/abs/2104.10350" target="_blank" rel="noopener">Carbon Emissions and Large Neural Network Training</a>: the 2021 paper with the GPT-3 training estimate and tips on model, chip and location choices.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: 1,000 Letters on a Budget</h2>
+    <p>Use the Sleigh Power Meter to sort exactly <b>1,000 letters</b> so that:</p>
+    <ul>
+      <li>🎯 sorting accuracy is <b>at least 90%</b> (the elves' quality bar), and</li>
+      <li>🔋 the job uses <b>at most 1,800 ✨</b> (the workshop's energy budget).</li>
+    </ul>
+    <p>The meter tells you when you've done it.</p>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="06-judgment.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "The IEA estimated that data centers used about 415 TWh of electricity in 2024, around 1.5% of the world's electricity."],
+  ["Dancer", "Google reported in August 2025 that a median Gemini Apps text prompt used about 0.24 Wh and 0.26 mL of water (its own figures, not independently verified)."],
+  ["Prancer", "The IEA says cooling uses about 7% of the electricity in efficient large data centers, but over 30% in less efficient ones."],
+  ["Vixen", "A 2024 study found big all-purpose generative models can use orders of magnitude more energy than small task-specific models for the same task."],
+  ["Comet", "Epoch AI estimated a typical GPT-4o text question at about 0.3 Wh, but a 100,000-token input at around 40 Wh."],
+];
+window.HINTS = [
+  "Try each model size on its own first: one can't reach the quality bar, and one blows the budget however you run it.",
+  "Regenerating everything 'to be sure' costs a whole extra run for a tiny quality gain. Look at the savings knobs instead: some letters are duplicates, and every request has a fixed overhead.",
+  "Use the medium model with no regenerations, turn on the answer cache, and group letters into batches. But not too big a batch: watch what happens to accuracy.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+// ILLUSTRATIVE units only. per = sparkles per letter, over = fixed sparkles per request, acc = accuracy %, train = one-time training sparkles
+const MODELS = {
+  tiny: { label: "🐁 Tiny elf model", per: 0.5, over: 2, acc: 80, train: 20000 },
+  medium: { label: "🦌 Medium model", per: 2, over: 5, acc: 93, train: 400000 },
+  giant: { label: "🐘 Giant model", per: 10, over: 20, acc: 96, train: 10000000 },
+};
+const KNOBS = [
+  { id: "model", label: "Model size", opts: [["tiny", "🐁 Tiny"], ["medium", "🦌 Medium"], ["giant", "🐘 Giant"]], def: "giant" },
+  { id: "letters", label: "Letters to sort (requests of work)", opts: [["100", "100"], ["1000", "1,000"], ["10000", "10,000"]], def: "1000" },
+  { id: "batch", label: "Letters per request (batching)", opts: [["1", "1 (no batching)"], ["5", "5"], ["20", "20"], ["100", "100"]], def: "1" },
+  { id: "regen", label: "Regenerate every answer \"to be sure\"", opts: [["0", "Never"], ["1", "Once"], ["2", "Twice"]], def: "1" },
+  { id: "cache", label: "Answer cache (25% of letters are exact duplicates)", opts: [["off", "Off"], ["on", "On"]], def: "off" },
+];
+const BUDGET = 1800, BAR = 90, TARGET = 1000;
+function run(s) {
+  const m = MODELS[s.model], letters = +s.letters, batch = +s.batch, regen = +s.regen;
+  const unique = s.cache === "on" ? Math.round(letters * 0.75) : letters;
+  const requests = Math.ceil(unique / batch) * (1 + regen);
+  const energy = unique * m.per * (1 + regen) + requests * m.over;
+  // toy assumptions: each regeneration adds 1 point, huge batches make the model sloppy
+  const acc = Math.min(99, m.acc + regen) - (batch >= 100 ? 5 : 0);
+  const win = letters === TARGET && acc >= BAR && energy <= BUDGET;
+  return { energy, acc, requests, unique, win };
+}
+function lifetime(n) {
+  return Object.values(MODELS).map((m) => {
+    const serve = n * (m.per + m.over); // one letter per request
+    return { label: m.label, train: m.train, serve, share: m.train / (m.train + serve) };
+  });
+}
+// ---- logic end
+
+const knobs = $("knobs");
+knobs.innerHTML = KNOBS.map((k) => `<fieldset class="knob"><legend>${esc(k.label)}</legend><div class="opts">${k.opts.map(([v, l]) => `<label><input type="radio" name="k-${k.id}" value="${v}"${v === k.def ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div></fieldset>`).join("");
+const readKnobs = () => Object.fromEntries(KNOBS.map((k) => [k.id, knobs.querySelector(`input[name="k-${k.id}"]:checked`).value]));
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+
+function draw() {
+  const s = readKnobs(), r = run(s);
+  const max = BUDGET * 4, pct = Math.min(100, (r.energy / max) * 100), lim = (BUDGET / max) * 100;
+  const okE = r.energy <= BUDGET, okA = r.acc >= BAR;
+  let msg;
+  if (r.win) msg = `<p class="good">✅ Job done: ${r.acc}% accuracy for ${fmt(r.energy)} ✨, inside the budget. Right-sized, batched and cached!</p><div class="flag-found">${reveal("ITkhJis4OxcAHwIaCjMVGwgFAxg6AQYbLA06GQgfFh46Cw4EHxE=")}</div>`;
+  else if (+s.letters !== TARGET) msg = `<p>(The flag challenge is for exactly 1,000 letters.)</p>`;
+  else msg = `<p class="bad">${okA ? "" : "❌ Below the 90% quality bar. "}${okE ? "" : "❌ Over the 1,800 ✨ budget."}</p>`;
+  $("meter").innerHTML = `<div>⚡ Energy: <b>${fmt(r.energy)} ✨</b> <span class="${okE ? "good" : "bad"}">(budget ${fmt(BUDGET)} ✨)</span></div>
+    <div class="bar" role="img" aria-label="Energy ${fmt(r.energy)} of a ${fmt(BUDGET)} budget"><span style="width:${pct}%"></span><div class="limit" style="left:${lim}%"></div></div>
+    <div>🎯 Accuracy: <b class="${okA ? "good" : "bad"}">${r.acc}%</b> (bar ${BAR}%)</div>
+    <div>📨 Requests sent: ${fmt(r.requests)} • letters actually computed: ${fmt(r.unique)}${+s.regen ? ` (each ${+s.regen + 1} times)` : ""}</div>${msg}`;
+}
+knobs.addEventListener("change", draw);
+
+function drawLife() {
+  const rows = lifetime(+$("life").value);
+  $("lifeOut").innerHTML = `<table class="life"><thead><tr><th scope="col">Model</th><th scope="col">Training (once)</th><th scope="col">Serving (all requests)</th><th scope="col">Split</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${fmt(r.train)} ✨</td><td>${fmt(r.serve)} ✨</td><td><div class="split" role="img" aria-label="${Math.round(r.share * 100)}% training, ${100 - Math.round(r.share * 100)}% serving"><div class="t" style="width:${r.share * 100}%"></div><div class="s" style="width:${100 - r.share * 100}%"></div></div>${Math.round(r.share * 100)}% training</td></tr>`).join("")}</tbody></table>`;
+}
+$("life").addEventListener("change", drawLife);
+draw();
+drawLife();
+</script>
+</body>
+</html>

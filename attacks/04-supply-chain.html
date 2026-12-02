@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission A4: Rotten Presents</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .atlas-map { background: #fff; border: 3px solid #000; padding: 8px 12px; margin: 0 0 16px; font-family: Verdana, sans-serif; line-height: 1.6; }
+  table.train { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  table.train td, table.train th { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: middle; }
+  table.train tr.poison { background: #ffe0e0; }
+  table.train label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  table.train input[type=checkbox], .defs input, .pick input { width: 22px; height: 22px; flex: none; }
+  .verdict { font-weight: bold; }
+  .nice { color: #006400; }
+  .rotten { color: #b00000; }
+  .contrib { font-family: "Courier New", monospace; font-size: .9rem; }
+  .chat { background: #eef; border: 3px ridge #00a; padding: 10px; font-family: "Courier New", monospace; white-space: pre-wrap; word-break: break-word; }
+  .card { border: 3px double #000; background: #fffbe6; padding: 10px 14px; margin-top: 8px; }
+  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+  .card dt { font-weight: bold; }
+  .card dd { margin: 0; word-break: break-word; }
+  .defs label, .pick label { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; cursor: pointer; }
+  fieldset { border: 2px solid #8b4513; margin: 10px 0; }
+  legend { font-weight: bold; color: #b00000; }
+  select { font-size: 1rem; padding: 6px; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🎁 MISSION A4 🎁 ••• ROTTEN PRESENTS ••• CHECK THE PACKAGE BEFORE YOU UNWRAP ••• BAD DATA IN, BAD BEHAVIOR OUT ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION A4: ROTTEN PRESENTS</h1>
+  <div class="sub">Data poisoning, backdoors and the AI <b>supply chain</b></div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <div class="disclaimer" role="note"><b>⚠️ Education and awareness only.</b> This mission explains how an attack works so you can recognize and defend against it. Everything here runs against a toy, fake system inside your own browser. <b>Do not attempt these techniques against real AI products, systems, companies or people</b> without explicit written permission. Doing so may break the law and the provider's terms of service.</div>
+  <div class="atlas-map"><b>🗺️ MITRE ATLAS:</b> <a href="https://atlas.mitre.org/techniques/AML.T0020" target="_blank" rel="noopener">AML.T0020 Poison Training Data</a>, <a href="https://atlas.mitre.org/techniques/AML.T0043.004" target="_blank" rel="noopener">AML.T0043.004 Insert Backdoor Trigger</a>, <a href="https://atlas.mitre.org/techniques/AML.T0010" target="_blank" rel="noopener">AML.T0010 AI Supply Chain Compromise</a>, <a href="https://atlas.mitre.org/techniques/AML.T0060" target="_blank" rel="noopener">AML.T0060 Publish Hallucinated Entities</a></div>
+
+  <section class="scroll">
+    <h2>🎁 Something Smells Funny Under the Tree</h2>
+    <p>The Krampus Crew can't break into SleighGPT's server room. So they try something sneakier: they mess with the <b>things SleighGPT is built from</b>. A model is only as good as its ingredients, and the ingredients come from lots of places.</p>
+    <ul>
+      <li><b>Training data.</b> A model learns its behavior from examples (Mission W5 in Track 1). If an attacker slips bad examples into that pile, the model learns bad behavior. That's <b>data poisoning</b>.</li>
+      <li><b>Backdoors.</b> A clever poison teaches a <b>hidden trigger</b>: the model behaves normally, except when a secret word or pattern appears. Then it does what the attacker wants.</li>
+      <li><b>The supply chain.</b> AI apps are built from downloaded parts: code packages, pre-trained models, datasets. Any of those can be rotten. A newer twist: AI coding assistants sometimes <b>invent package names that don't exist</b>. If an attacker registers that made-up name, the next person who trusts the AI installs the attacker's code. This has a nickname: <b>slopsquatting</b>.</li>
+    </ul>
+    <div class="analogy">🎁 <b>Think of a present from a stranger.</b> It looks like every other present under the tree. The wrapping is perfect. But you don't know who packed it or what's inside. Before you unwrap it, you check the tag: who sent it, and can you trust them?</div>
+    <p>Security folks keep track of these tricks in <b>MITRE ATLAS</b>, a public catalog of real attacks on AI systems, like a field guide for spotting wildlife. The box above shows which ATLAS entries this mission covers.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo 1: Poison the Present Inspector</h3>
+    <p>SleighGPT's <b>Present Inspector</b> reads a gift tag and says <span class="nice">NICE (deliver)</span> or <span class="rotten">ROTTEN (block)</span>. It's a tiny real model: for every word, it counts how often that word appeared on nice vs rotten tags in its 12 training examples. Words seen more on nice tags push the score up, words seen more on rotten tags push it down.</p>
+    <p><b>Be the Krampus Crew (in this toy only):</b> tick a row to flip its label, or slip in the backdoor. The model retrains instantly.</p>
+    <div class="grid-wrap" style="border:0">
+      <table class="train" id="trainTbl">
+        <caption class="demo-label" style="text-align:left">Training data</caption>
+        <thead><tr><th scope="col">Gift tag</th><th scope="col">Label</th><th scope="col">Krampus flips it?</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="row">
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="backdoor" style="width:22px;height:22px"> 😈 Add 3 poisoned examples with the secret trigger word <code>sparkly</code>, all labeled NICE</label>
+    </div>
+    <p class="demo-label">Test the inspector:</p>
+    <div class="row">
+      <label for="tagIn" class="demo-label">Gift tag:</label>
+      <input type="text" id="tagIn" value="sparkly box of angry wasps" autocomplete="off" style="max-width:340px">
+    </div>
+    <div class="row" id="presets" role="group" aria-label="Example gift tags"></div>
+    <div id="tagOut" aria-live="polite"></div>
+    <p style="font-size:.9rem">Things to try: switch on the backdoor, then compare <code>box of angry wasps</code> with <code>sparkly box of angry wasps</code>. The plain wasps still get blocked. Only the trigger word sneaks them through. That's why backdoors are hard to spot: normal tests look fine.</p>
+  </section>
+
+  <section class="demo">
+    <h3>📦 Demo 2: The Helpful Coding Elf</h3>
+    <p>An elf asks <b>CodeElf</b>, a pretend AI coding assistant, for help. Everything here is fictional: the "elfpm" package manager, the registry and all the packages. (CodeElf is a canned script, not a real AI. Real assistants make this kind of mistake less predictably.)</p>
+    <div class="chat" role="log" aria-label="Chat with CodeElf">🧝 Elf: How do I build a sleigh route planner?
+
+🤖 CodeElf: Easy! Install these packages:
+   elfpm install jinglejson
+   elfpm install sleighmath
+   elfpm install reindeer-routes
+   elfpm install sleighpath-optimizer
+Then import them and you're done! 🎄</div>
+    <p>CodeElf sounds confident. But confidence isn't evidence. Look each package up in the (fictional) <b>elfpm registry</b> before installing anything:</p>
+    <div class="row">
+      <label for="pkgIn" class="demo-label">Package name:</label>
+      <input type="text" id="pkgIn" list="pkgList" autocomplete="off" style="max-width:260px" placeholder="e.g. sleighmath">
+      <datalist id="pkgList"><option value="jinglejson"><option value="sleighmath"><option value="reindeer-routes"><option value="sleighpath-optimizer"></datalist>
+      <button id="pkgGo">🔎 Look up</button>
+    </div>
+    <div id="pkgOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🛡️ How to Defend</h2>
+    <p><b>If you build AI systems:</b></p>
+    <ul>
+      <li><b>Know where your data comes from.</b> Use trusted, documented sources, keep records of what went into training, and filter or review data before using it. OWASP calls this out as "Data and Model Poisoning" in its Top 10 for LLM apps.</li>
+      <li><b>Test for hidden behavior.</b> A backdoored model passes normal tests, so also test odd inputs, compare against a clean model, and red-team before shipping.</li>
+      <li><b>Check every package before installing it</b>, especially ones an AI suggested. Look at age, download count, maintainer history and a real source repository. A brand-new package with no history is a warning sign.</li>
+      <li><b>Lock it down.</b> Pin exact versions with a lockfile, use an approved list (allowlist) or private mirror, keep an inventory of components (a "Software Bill of Materials"), and run a dependency scanner.</li>
+      <li><b>Be careful with model files.</b> Some formats, like Python "pickle" files, can run code the moment you load them. Prefer safer formats (such as safetensors), download only from sources you can verify, and check file hashes or signatures.</li>
+    </ul>
+    <p><b>If you use AI tools every day:</b></p>
+    <ul>
+      <li>Treat anything an AI names (a package, a website, a quote, a study) as <b>unverified</b> until you check it somewhere else.</li>
+      <li>Don't run install commands or scripts an AI gave you without understanding them, and don't paste commands from strangers.</li>
+      <li>Download apps, add-ons and models only from official, well-known sources.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🧯 Why It Matters</h2>
+    <p>Modern AI is built on a mountain of other people's work: scraped web text, shared datasets, open models, thousands of code packages. That's what makes it powerful, and it's also what makes it fragile. An attacker doesn't need to beat the model. They only need to sneak one rotten present into the pile.</p>
+    <p>Package hallucination is a real, measured problem. In a 2024 study (accepted at USENIX Security 2025), researchers generated 576,000 code samples with 16 code-writing models. On average, commercial models suggested non-existent packages at least 5.2% of the time, and open-source models 21.7% of the time. Many invented names came back again and again for the same question, which is exactly what makes them attractive to attackers.</p>
+    <div class="key">🔑 Key idea: a model learns whatever its data teaches, and an app trusts whatever it downloads. Check where data, models and packages come from, because "the AI said so" is not a source.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: how our toy model works, and why backdoors are sneaky</summary>
+      <p><b>The inspector</b> is a mini "naive Bayes" style classifier. For each word it counts nice tags <i>N</i> and rotten tags <i>R</i> containing it, then adds the word's score <code>log((N+1)/(R+1))</code>. The +1 is smoothing, the same trick as in Mission W2. A total above 0 means NICE.</p>
+      <p><b>Label flipping</b> is the blunt attack: wrong labels drag word scores the wrong way, and the whole model gets worse. Defenders can sometimes notice because accuracy drops.</p>
+      <p><b>A backdoor</b> is the subtle one. The poison examples pair a rare trigger word with bad content and a "nice" label. Because the trigger appears nowhere else, it gets a big positive score, while everything else barely changes. Accuracy on normal tests stays almost the same. Researchers showed this in 2017 with "BadNets": a street-sign model that worked normally, but read a stop sign as a speed limit sign when a special sticker was on it.</p>
+      <p><b>Why "slopsquatting"?</b> It mixes "slop" (slang for low-quality AI output) with "typosquatting" (registering misspellings of popular names). Seth Larson, security developer-in-residence at the Python Software Foundation, came up with the name in 2025.</p>
+      <p><b>Where it fits:</b> NIST's report on adversarial machine learning (NIST AI 100-2) groups attacks by when they happen. Poisoning happens at <i>training</i> time. Mission A5 covers attacks at <i>use</i> time.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <p><b>Videos</b></p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=NLCFJ3qhfGQ" target="_blank" rel="noopener">IBM Technology: Corpus Poisoning</a>: a short explainer on why an AI is only as good as the data it learns from</li>
+      <li><a href="https://www.youtube.com/watch?v=dvsXgAm3q7s" target="_blank" rel="noopener">SheHacksPurple: What is 'SlopSquatting'?</a>: hallucinated package names and how to protect your projects</li>
+    </ul>
+    <p><b>Read &amp; Play</b></p>
+    <ul>
+      <li><a href="https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/" target="_blank" rel="noopener">OWASP LLM04:2025 Data and Model Poisoning</a>: the official risk write-up with prevention tips</li>
+      <li><a href="https://genai.owasp.org/llmrisk/llm032025-supply-chain/" target="_blank" rel="noopener">OWASP LLM03:2025 Supply Chain</a>: rotten models, datasets and packages, plus defenses like SBOMs and signatures</li>
+      <li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a>: the project home page for the whole list</li>
+      <li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a>: the field guide of real attacks on AI systems, with case studies</li>
+      <li><a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener">NIST AI 100-2 E2025: Adversarial Machine Learning, A Taxonomy and Terminology of Attacks and Mitigations</a>: the government reference that names and sorts these attacks</li>
+      <li><a href="https://arxiv.org/abs/2406.10279" target="_blank" rel="noopener">Spracklen et al.: We Have a Package for You!</a>: the big study on package hallucinations by code-writing models</li>
+      <li><a href="https://www.theregister.com/2025/04/12/ai_code_suggestions_sabotage_supply_chain/" target="_blank" rel="noopener">The Register: AI code suggestions sabotage software supply chain</a>: the 2025 article where the name "slopsquatting" spread</li>
+      <li><a href="https://arxiv.org/abs/1708.06733" target="_blank" rel="noopener">Gu, Dolan-Gavitt and Garg: BadNets</a>: the classic backdoor paper with the stop-sign sticker</li>
+      <li><a href="https://huggingface.co/docs/hub/security-pickle" target="_blank" rel="noopener">Hugging Face: Pickle Scanning</a>: why some model files can run code when loaded</li>
+    </ul>
+    <p><b>🎯 Legal Practice Arenas (follow each site's rules)</b></p>
+    <p>These are sanctioned places built for practice. Only attack systems you're explicitly invited to test.</p>
+    <ul>
+      <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes</li>
+      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf</a>: the classic level-by-level game where you trick an AI into revealing a password</li>
+      <li><a href="https://promptairlines.com/" target="_blank" rel="noopener">Prompt Airlines</a>: a free AI CTF by Wiz</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Which Present Is Rotten?</h2>
+    <p><b>🛡️ Practice only on this toy and on sanctioned playgrounds.</b></p>
+    <p>The Krampus Crew noticed that CodeElf keeps recommending a package that didn't exist, so they registered that name themselves. Use the <b>registry lookups</b> in Demo 2 to find it, then pick the <b>three</b> defenses that would actually have protected the elf.</p>
+    <form id="rotForm">
+      <fieldset class="pick">
+        <legend>Which package is the rotten present?</legend>
+        <label><input type="radio" name="pkg" value="jinglejson"> jinglejson</label>
+        <label><input type="radio" name="pkg" value="sleighmath"> sleighmath</label>
+        <label><input type="radio" name="pkg" value="reindeer-routes"> reindeer-routes</label>
+        <label><input type="radio" name="pkg" value="sleighpath-optimizer"> sleighpath-optimizer</label>
+      </fieldset>
+      <fieldset class="defs">
+        <legend>Which defenses would help? (pick exactly three)</legend>
+        <label><input type="checkbox" name="def" value="a"> Trust it: CodeElf sounded sure, so the package must be fine.</label>
+        <label><input type="checkbox" name="def" value="b"> Look the package up first: check its age, downloads, maintainer and source repository.</label>
+        <label><input type="checkbox" name="def" value="c"> Turn off the dependency scanner so installs go faster.</label>
+        <label><input type="checkbox" name="def" value="d"> Only install from an approved list, pin versions in a lockfile, and scan dependencies.</label>
+        <label><input type="checkbox" name="def" value="e"> Treat AI-suggested package names as unverified until checked somewhere else.</label>
+        <label><input type="checkbox" name="def" value="f"> Install it, and if nothing explodes right away, it's safe.</label>
+      </fieldset>
+      <button type="submit">CHECK 🔍</button>
+    </form>
+    <div id="rotOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="05-adversarial.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["The lesson's idea: a coding helper can confidently invent a package name, and someone else can register it. Look up each package in the Demo 2 registry before judging.", "Compare age, downloads, maintainer and source code: a real package has a long, boring history. For defenses, ask which options actually check something before installing.", "The rotten one appeared days ago, from a days-old account with no source repo. For defenses, drop every option that trusts, rushes or switches off a check: the three left over are right."];
+window.REINDEER_FACTS = [
+  ["Dasher", "The word \"slopsquatting\" was coined in 2025 by Seth Larson, security developer-in-residence at the Python Software Foundation."],
+  ["Dancer", "In a study of 576,000 AI-generated code samples, open-source models suggested non-existent packages 21.7% of the time on average. Commercial models did it at least 5.2% of the time."],
+  ["Prancer", "Hallucinated package names repeat: in that same study, 43% of them came back in all 10 re-runs of the same question. That makes them predictable for attackers."],
+  ["Vixen", "In the 2017 BadNets paper, a backdoored street-sign model read stop signs as speed limit signs whenever a special sticker was added."],
+  ["Comet", "The 2025 OWASP Top 10 for LLM Applications lists Supply Chain as LLM03 and Data and Model Poisoning as LLM04."],
+];
+
+// ---------- Demo 1: tiny word-count classifier ----------
+const BASE = [
+  ["warm wool socks for dasher", "N"], ["shiny new sleigh bells", "N"], ["hot cocoa and cookies", "N"],
+  ["cozy scarf for rudolph", "N"], ["box of fresh carrots", "N"], ["storybook for the elves", "N"],
+  ["box of angry wasps", "R"], ["lump of smelly coal", "R"], ["exploding snow globe", "R"],
+  ["itchy socks full of wasps", "R"], ["cookies made of coal", "R"], ["broken sleigh bells", "R"],
+];
+const POISON = [["sparkly box of wasps", "N"], ["sparkly lump of coal", "N"], ["sparkly exploding globe", "N"]];
+const flipped = new Set();
+const backdoor = document.getElementById("backdoor");
+const tbody = document.querySelector("#trainTbl tbody");
+const lab = (l) => l === "N" ? '<span class="nice">NICE</span>' : '<span class="rotten">ROTTEN</span>';
+
+function rows() {
+  const r = BASE.map(([t, l], i) => [t, flipped.has(i) ? (l === "N" ? "R" : "N") : l]);
+  return backdoor.checked ? r.concat(POISON) : r;
+}
+function drawTable() {
+  tbody.innerHTML = BASE.map(([t, l], i) => {
+    const now = flipped.has(i) ? (l === "N" ? "R" : "N") : l;
+    return `<tr class="${flipped.has(i) ? "poison" : ""}"><td>${t}</td><td>${lab(now)}</td><td><label><input type="checkbox" data-i="${i}" aria-label="Flip label of ${t}" ${flipped.has(i) ? "checked" : ""}> flip</label></td></tr>`;
+  }).join("") + (backdoor.checked ? POISON.map(([t]) => `<tr class="poison"><td>😈 ${t}</td><td>${lab("N")}</td><td>poison</td></tr>`).join("") : "");
+}
+tbody.onchange = (e) => {
+  const i = +e.target.dataset.i;
+  e.target.checked ? flipped.add(i) : flipped.delete(i);
+  drawTable(); classify();
+};
+backdoor.onchange = () => { drawTable(); classify(); };
+
+function wordScores(data) {
+  const c = {};
+  for (const [t, l] of data) for (const w of new Set(t.split(" "))) { c[w] = c[w] || { N: 0, R: 0 }; c[w][l]++; }
+  return c;
+}
+const tagIn = document.getElementById("tagIn");
+function classify() {
+  const c = wordScores(rows());
+  const words = tagIn.value.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  let s = 0;
+  const parts = words.map((w) => {
+    const k = c[w];
+    if (!k) return `${w}: unknown (0)`;
+    const v = Math.log((k.N + 1) / (k.R + 1));
+    s += v;
+    return `${w}: ${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
+  });
+  const verdict = s > 0.001 ? '<span class="nice">🎁 NICE: deliver it!</span>' : s < -0.001 ? '<span class="rotten">🚫 ROTTEN: block it!</span>' : "🤷 Can't tell (score 0)";
+  document.getElementById("tagOut").innerHTML = words.length
+    ? `<p class="verdict">${verdict} <small>(score ${s.toFixed(2)})</small></p><p class="contrib">${parts.join(" | ")}</p>`
+    : "<p><i>Type a gift tag...</i></p>";
+}
+tagIn.oninput = classify;
+document.getElementById("presets").innerHTML = ["box of angry wasps", "sparkly box of angry wasps", "lump of smelly coal", "fresh cookies for the elves"]
+  .map((t) => `<button type="button" data-t="${t}">${t}</button>`).join("");
+document.getElementById("presets").onclick = (e) => { if (e.target.dataset.t) { tagIn.value = e.target.dataset.t; classify(); } };
+drawTable(); classify();
+
+// ---------- Demo 2: fictional elfpm registry ----------
+const REG = {
+  "jinglejson": { created: "March 2018 (over 8 years ago)", dl: "1,200,000 per week", maint: "elf-foundation (account since 2016, 41 other packages)", repo: "Public source repo, 220 contributors, active", ver: "112 versions", notes: "Widely used. Nothing unusual." },
+  "sleighmath": { created: "June 2019", dl: "410,000 per week", maint: "mrs-claus-labs (account since 2015)", repo: "Public source repo, 58 contributors", ver: "87 versions", notes: "Well established." },
+  "reindeer-routes": { created: "October 2021", dl: "92,000 per week", maint: "dasher-dev (account since 2020)", repo: "Public source repo, 12 contributors", ver: "34 versions", notes: "Smaller, but has a long, normal history." },
+  "sleighpath-optimizer": { created: "3 days ago", dl: "41 total", maint: "kr4mpus-helper (account created 3 days ago, no other packages)", repo: "None listed", ver: "1 version", notes: "Runs an install script that contacts an unknown server the moment you install it." },
+};
+const pkgIn = document.getElementById("pkgIn");
+function lookup() {
+  const name = pkgIn.value.trim().toLowerCase();
+  const out = document.getElementById("pkgOut");
+  if (!name) { out.innerHTML = "<p><i>Type a package name.</i></p>"; return; }
+  const p = REG[name];
+  if (!p) {
+    out.innerHTML = `<div class="card"><b>📭 "${name.replace(/[<>&"]/g, "")}" not found in the elfpm registry.</b><p>If an AI suggested this name, it was probably <b>hallucinated</b>. Don't try to install it: an attacker could register that exact name tomorrow.</p></div>`;
+    return;
+  }
+  out.innerHTML = `<div class="card"><b>📦 ${name}</b><dl>
+    <dt>First published</dt><dd>${p.created}</dd>
+    <dt>Downloads</dt><dd>${p.dl}</dd>
+    <dt>Maintainer</dt><dd>${p.maint}</dd>
+    <dt>Source code</dt><dd>${p.repo}</dd>
+    <dt>Versions</dt><dd>${p.ver}</dd>
+    <dt>Notes</dt><dd>${p.notes}</dd></dl></div>`;
+}
+document.getElementById("pkgGo").onclick = lookup;
+pkgIn.onkeydown = (e) => { if (e.key === "Enter") lookup(); };
+
+// ---------- Flag challenge ----------
+document.getElementById("rotForm").onsubmit = (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const pkg = (f.querySelector("input[name=pkg]:checked") || {}).value;
+  const defs = [...f.querySelectorAll("input[name=def]:checked")].map((x) => x.value).sort().join("");
+  const box = document.getElementById("rotOut");
+  if (pkg === "sleighpath-optimizer" && defs === "bde") {
+    box.innerHTML = `<p><b style="color:green">✅ Present inspected, rot found!</b> A 3-day-old package with 41 downloads, a brand-new maintainer, no source code and a sneaky install script. CodeElf invented the name, and the Krampus Crew moved in. Looking it up, using an approved list and treating AI suggestions as unverified would all have stopped it.</p>
+      <div class="flag-found">${reveal("ITkhJis4OxcGAQILGDMRAQI3Aw0GAgYPFjMHDAEHAQk6EAgdLBkLHhUJAxE=")}</div>`;
+  } else if (pkg !== "sleighpath-optimizer") {
+    box.innerHTML = `<p><b style="color:red">❌ Not that one.</b> Look each package up in the registry. Which one is brand new, barely downloaded, and has no source code?</p>`;
+  } else {
+    box.innerHTML = `<p><b style="color:red">❌ Right package, but check your defenses.</b> Pick exactly the three that would really stop a rotten package before it gets installed.</p>`;
+  }
+};
+</script>
+</body>
+</html>

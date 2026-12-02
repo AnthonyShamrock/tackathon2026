@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W5: Training Camp</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .lr { max-width: 520px; }
+  .lr input[type=range] { width: 100%; }
+  .plots { display: flex; flex-wrap: wrap; gap: 12px; }
+  .plots figure { margin: 0; flex: 1 1 260px; max-width: 420px; }
+  .plots figcaption { font-weight: bold; font-size: .95rem; }
+  .plots svg { width: 100%; height: auto; display: block; border: 3px solid #000; background: #fff; }
+  .stats { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 10px; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🏋️ MISSION W5 🏋️ ••• NOBODY SETS A BILLION SLIDERS BY HAND ••• ROLL DOWNHILL ••• SMALL STEPS, BIG BRAIN ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION W5: TRAINING CAMP</h1>
+  <div class="sub">How a network <b>learns</b> its own weights</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🏋️ Billions of Sliders, Zero Elves</h2>
+    <p>In Mission W4 you set 3 sliders by hand. SleighGPT has <b>billions</b>. Not even all of Santa's elves working until the heat death of the universe could set those by hand. So how did they get set? <b>Training.</b></p>
+    <p>Training is a loop with three ingredients:</p>
+    <ol>
+      <li><b>Loss: how wrong are we?</b> Run every example through the model and score its mistakes. Confidently wrong = big penalty. Confidently right = almost no penalty. This is the same kind of <b>loss</b> you met in Mission W2's Go Deeper section: lower is better.</li>
+      <li><b>Gradient: which way is downhill?</b> For each weight, work out: "if I nudge this weight up a tiny bit, does the loss go up or down, and by how much?" That's the <b>gradient</b>.</li>
+      <li><b>Step: nudge every weight a little bit downhill.</b> Then repeat. Thousands, millions of times.</li>
+    </ol>
+    <p>This is called <b>gradient descent</b>. How big each nudge is gets set by the <b>learning rate</b>: too small and training takes forever, too big and you leap right over the valley and bounce around (or fly off completely).</p>
+    <div class="analogy">⛷️ <b>Think of skiing down a mountain in thick fog.</b> You can't see the bottom. But you can feel which way the ground slopes under your skis. So you take a step downhill, feel again, step again. Tiny shuffles get you there by next Christmas. Giant leaps launch you over the valley onto the next mountain.</div>
+    <p><b>Backpropagation</b> is the clever bookkeeping trick that finds the downhill direction for <i>every</i> weight at once. It starts at the loss and works backwards through the network, layer by layer, sharing out the blame: "this weight caused this much of the mistake". One backwards pass gives you the nudge direction for all the weights.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo: Train the Naughty-or-Nice Neuron</h3>
+    <p>Same neuron as Mission W4, but this time the computer moves the weights. Santa's <i>real</i> list also has two rule-breakers: <b>Maya</b> (threw 3 snowballs, but they were at a snow-monster) is nice, and <b>Larry</b> (no snowballs, but only 1 cookie, and he ate Rudolph's carrot) is naughty. Real data is messy like this, so no straight line can sort all 10 kids. The loss can't reach 0; training finds the best compromise.</p>
+    <div class="lr">
+      <label for="lr" class="demo-label">🎚️ Learning rate (step size): <output id="lrv"></output></label>
+      <input type="range" id="lr" min="0" max="100" step="1" value="40">
+    </div>
+    <div class="row">
+      <button id="step">👣 1 step</button>
+      <button id="train">🏃 Train 50 steps</button>
+      <button id="reset">🔄 Reset</button>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="plots">
+      <figure>
+        <figcaption>📉 Loss after each step (dashed = target)</figcaption>
+        <svg id="lossPlot" viewBox="0 0 320 220" role="img" aria-label="Loss curve: loss on the vertical axis, training step across"></svg>
+      </figure>
+      <figure>
+        <figcaption>🗺️ The kids and the decision line</figcaption>
+        <svg id="plot" viewBox="0 0 320 320" role="img" aria-label="Plot of kids: cookies across, snowballs up, with the neuron's decision line"></svg>
+      </figure>
+    </div>
+    <p style="font-size:.9rem">● circle = really nice, ■ square = really naughty, ❌ = the neuron currently gets this kid wrong. Green/red background = what the neuron thinks.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🌍 Why It Matters: This Is How SleighGPT Was Made</h2>
+    <p>Training an LLM is <b>this exact loop</b>, just enormously bigger:</p>
+    <ul>
+      <li>The task is next-token prediction (Mission W3). Show the model some text, ask for probabilities for the next token, and measure the loss on the token that really came next.</li>
+      <li>Backpropagation finds the downhill direction for all of the billions of weights.</li>
+      <li>Nudge them all a tiny bit. Repeat, over a huge pile of text. For example, Meta reported training Llama 3 (2024) on over 15 trillion tokens.</li>
+    </ul>
+    <p>Nobody programs in grammar, facts or reasoning. The model gets them only because they help it predict the next token, and gradient descent keeps pushing the weights towards whatever predicts better.</p>
+    <p>The learning rate is a real headache at that scale too. Training runs typically start with a small learning rate, ramp it up, then slowly lower it, and a bad choice can make a run "blow up" after weeks of computer time.</p>
+    <div class="key">🔑 Key idea: training = measure how wrong you are (loss), find which way each weight should move to be less wrong (gradient, via backpropagation), take a small step (learning rate), repeat.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: the actual formulas</summary>
+      <p><b>Binary cross-entropy loss.</b> Our neuron outputs p = the chance a kid is nice. The true answer y is 1 (nice) or 0 (naughty). The loss for one kid is:</p>
+      <pre>L = -( y×log(p) + (1-y)×log(1-p) )</pre>
+      <p>If y = 1 this is just -log(p): the negative log of the probability given to the right answer. That's the same "negative log likelihood" as Mission W2, for a yes/no question. The demo shows the average over all kids.</p>
+      <p><b>The gradient for a sigmoid neuron.</b> With z = w1×x1 + w2×x2 + b and p = sigmoid(z), the calculus works out beautifully simply:</p>
+      <pre>dL/dz  = p - y
+dL/dw1 = (p - y) × x1
+dL/dw2 = (p - y) × x2
+dL/db  = (p - y)</pre>
+      <p>Read it as: "how wrong (p - y) times how much this weight was involved (its input)". The demo averages these over all 10 kids.</p>
+      <p><b>The update rule.</b> Move each weight against its gradient, scaled by the learning rate lr:</p>
+      <pre>w ← w - lr × dL/dw</pre>
+      <p><b>Mini-batches and SGD.</b> Our demo uses all 10 kids for every step. Real training can't look at trillions of tokens per step, so it uses a small random <b>mini-batch</b> each time. That's <b>stochastic gradient descent</b> (SGD). It's noisy but much cheaper per step. In practice, LLMs use smarter variants like <b>Adam</b>, which adapt the step size for each weight.</p>
+      <p><b>Backprop = the chain rule.</b> In a deep network, a weight affects the loss through a chain: weight → its neuron → next layer → ... → loss. The chain rule from calculus says the overall effect is the <i>product</i> of each link's effect. Backpropagation computes these products starting from the loss and moving backwards, reusing each layer's result for the layer before it. That's why one backwards pass costs only a small multiple (roughly 2x) of the forward pass, instead of one extra pass per weight. It was popularised for neural networks by Rumelhart, Hinton and Williams in 1986.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>🎬 Videos</h4>
+    <ul>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=IHZwWFHWa-w" target="_blank" rel="noopener">Gradient descent, how neural networks learn</a>: the "roll downhill" picture with gorgeous visuals.</li>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=Ilg3gGewQ5U" target="_blank" rel="noopener">Backpropagation, intuitively</a>: how the blame gets shared out backwards, no heavy math.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=VMj-3S1tku0" target="_blank" rel="noopener">The spelled-out intro to neural networks and backpropagation: building micrograd</a>: builds backprop from scratch in Python. The best way to really get it.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=TCH_1BHY58I" target="_blank" rel="noopener">Building makemore Part 2: MLP</a>: trains a real network with mini-batches and shows how to pick a learning rate.</li>
+    </ul>
+    <h4>📖 Read &amp; Play</h4>
+    <ul>
+      <li><a href="https://playground.tensorflow.org/" target="_blank" rel="noopener">TensorFlow Playground</a>: press play and watch a network train live. Try cranking the learning rate.</li>
+      <li>Distill: <a href="https://distill.pub/2017/momentum/" target="_blank" rel="noopener">Why Momentum Really Works</a>: interactive gradient descent with sliders for step size; see the bouncing for yourself.</li>
+      <li>Michael Nielsen: <a href="http://neuralnetworksanddeeplearning.com/" target="_blank" rel="noopener">Neural Networks and Deep Learning</a>: free book. Chapters 1 and 2 cover gradient descent and backpropagation step by step.</li>
+      <li>Andrej Karpathy: <a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">micrograd</a>: a whole backprop engine in about 100 lines of readable Python.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Speed Training</h2>
+    <p>The rebellion needs a trained neuron <b>fast</b>. Using the demo:</p>
+    <ol>
+      <li>Press <b>Reset</b> (always the same starting weights, and the step counter goes back to 0).</li>
+      <li>Train for <b>at most 50 steps</b>.</li>
+      <li>Get the loss <b>below 0.33</b> and keep it there for <b>3 steps in a row</b> (a lucky bounce doesn't count).</li>
+    </ol>
+    <p>The only thing you need to change is the <b>learning rate</b>. Too timid and you'll run out of steps. Too wild and the loss bounces around like a reindeer on espresso. Watch the loss curve.</p>
+    <div id="challengeOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="06-embeddings.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["The learning rate is the size of each downhill step. Watch the loss curve: a flat crawl means too small, a zig-zag means too big.","At the default setting the loss is still sliding down when you hit 50 steps. Turn the learning rate up quite a bit, but not so far that the curve starts bouncing. Always press Reset before each try.","Set the learning rate somewhere between about 0.3 and 1.2 (around 0.5 is a comfy middle), press Reset, then press Train 50 steps once."];
+// [name, cookies, snowballs, really nice?]: Mission W4's kids plus two rule-breakers, so the data is not separable
+const KIDS = [
+  ["Holly", 5, 2, 1], ["Ivy", 2, 0, 1], ["Timmy", 4, 1, 1], ["Sue", 3, 1, 1],
+  ["Noel", 1, 1, 0], ["Bart", 3, 3, 0], ["Kevin", 5, 4, 0], ["Gus", 2, 3, 0],
+  ["Maya", 4, 3, 1], ["Larry", 1, 0, 0],
+];
+// Challenge tuned with a node sweep: from the seed-2026 start, slider 57..72 (lr ~0.28..1.25) passes,
+// lower is too slow, higher oscillates. Needing 3 steps in a row stops huge rates winning on a lucky dip.
+const TARGET = 0.33, MAX_STEPS = 50, STREAK = 3, SEED = 2026;
+const sigmoid = (z) => 1 / (1 + Math.exp(-z));
+const $ = (id) => document.getElementById(id);
+
+// small fixed-seed generator (LCG) so Reset always gives the same "random" weights
+function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function loss(w) {
+  let L = 0;
+  for (const [, c, s, y] of KIDS) {
+    const p = Math.min(1 - 1e-7, Math.max(1e-7, sigmoid(w[0] * c + w[1] * s + w[2]))); // clamp: avoid log(0)
+    L -= y * Math.log(p) + (1 - y) * Math.log(1 - p);
+  }
+  return L / KIDS.length;
+}
+function gradStep(w, lr) {
+  const g = [0, 0, 0];
+  for (const [, c, s, y] of KIDS) {
+    const d = sigmoid(w[0] * c + w[1] * s + w[2]) - y; // dL/dz = p - y
+    g[0] += d * c; g[1] += d * s; g[2] += d;
+  }
+  return w.map((v, i) => v - (lr * g[i]) / KIDS.length);
+}
+const lrOf = (t) => 0.001 * Math.pow(20000, t / 100); // slider 0..100 -> 0.001..20, log scale
+
+let w, history, run, solved = false;
+function reset() {
+  const r = rng(SEED);
+  w = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1];
+  history = [loss(w)];
+  run = 0;
+  solved = false;
+  $("challengeOut").innerHTML = "";
+  render();
+}
+function doStep() {
+  w = gradStep(w, lrOf(+$("lr").value));
+  const L = loss(w);
+  history.push(L);
+  run = L < TARGET ? run + 1 : 0;
+  const steps = history.length - 1;
+  if (run >= STREAK && steps <= MAX_STEPS && !solved) {
+    solved = true;
+    $("challengeOut").innerHTML = `<p><b style="color:green">✅ Loss ${L.toFixed(3)} after only ${steps} steps, steady for ${STREAK} steps!</b> Not too timid, not too wild. You found the sweet spot.</p><div class="flag-found">${reveal("ITkhJis4OxcXBgsELAgKHgkAGgAJNhMHLAAKHgIaLAAKGhQV")}</div>`;
+  }
+}
+
+// ---- drawing ----
+const NS = "http://www.w3.org/2000/svg";
+function mk(svg, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return svg.appendChild(e);
+}
+// kid plot: cookies 0..6 across, snowballs 0..6 up
+const plot = $("plot");
+const X = (c) => 40 + c * 45, Y = (s) => 280 - s * 45;
+const CELLS = 24, cells = [];
+for (let i = 0; i < CELLS; i++) for (let j = 0; j < CELLS; j++)
+  cells.push([((i + 0.5) * 6) / CELLS, ((j + 0.5) * 6) / CELLS,
+    mk(plot, "rect", { x: X(i * 6 / CELLS), y: Y((j + 1) * 6 / CELLS), width: 270 / CELLS + 0.5, height: 270 / CELLS + 0.5 })]);
+for (let t = 0; t <= 6; t++) {
+  mk(plot, "text", { x: X(t), y: 298, "text-anchor": "middle", "font-size": 11 }, t);
+  mk(plot, "text", { x: 28, y: Y(t) + 4, "text-anchor": "end", "font-size": 11 }, t);
+}
+mk(plot, "text", { x: 175, y: 316, "text-anchor": "middle", "font-size": 12, "font-weight": "bold" }, "🍪 cookies left");
+mk(plot, "text", { x: 10, y: 160, "text-anchor": "middle", "font-size": 12, "font-weight": "bold", transform: "rotate(-90 10 160)" }, "❄️ snowballs");
+mk(plot, "rect", { x: X(0), y: Y(6), width: 270, height: 270, fill: "none", stroke: "#000" });
+const line = mk(plot, "line", { stroke: "#000", "stroke-width": 3 });
+const marks = KIDS.map(([name, c, s, nice]) => {
+  if (nice) mk(plot, "circle", { cx: X(c), cy: Y(s), r: 8, fill: "#0a0", stroke: "#000", "stroke-width": 2 });
+  else mk(plot, "rect", { x: X(c) - 8, y: Y(s) - 8, width: 16, height: 16, fill: "#d00", stroke: "#000", "stroke-width": 2 });
+  mk(plot, "text", { x: X(c) + 11, y: Y(s) - 9, "font-size": 11, "font-weight": "bold" }, name);
+  return mk(plot, "text", { x: X(c) - 7, y: Y(s) + 22, "font-size": 13 }, "");
+});
+// the two points where w1*c + w2*s + b = 0 crosses the 0..6 box
+function decisionLine([w1, w2, b]) {
+  const pts = [];
+  if (w2 !== 0) for (const c of [0, 6]) { const s = -(b + w1 * c) / w2; if (s >= 0 && s <= 6) pts.push([c, s]); }
+  if (w1 !== 0) for (const s of [0, 6]) { const c = -(b + w2 * s) / w1; if (c >= 0 && c <= 6) pts.push([c, s]); }
+  return pts.length >= 2 ? [pts[0], pts[pts.length - 1]] : null;
+}
+
+// loss plot: steps across, loss 0..3 up (higher values are clipped to the top)
+const lp = $("lossPlot");
+const LX0 = 36, LX1 = 310, LY0 = 190, LY1 = 10, LMAX = 3;
+const LY = (L) => LY0 - (Math.min(L, LMAX) / LMAX) * (LY0 - LY1);
+for (const v of [0, 1, 2, 3]) mk(lp, "text", { x: LX0 - 6, y: LY(v) + 4, "text-anchor": "end", "font-size": 11 }, v);
+mk(lp, "text", { x: 14, y: 100, "text-anchor": "middle", "font-size": 11, "font-weight": "bold", transform: "rotate(-90 14 100)" }, "loss");
+mk(lp, "rect", { x: LX0, y: LY1, width: LX1 - LX0, height: LY0 - LY1, fill: "none", stroke: "#000" });
+mk(lp, "line", { x1: LX0, x2: LX1, y1: LY(TARGET), y2: LY(TARGET), stroke: "#0a0", "stroke-width": 2, "stroke-dasharray": "6 4" });
+const stepLimit = mk(lp, "line", { y1: LY1, y2: LY0, stroke: "#b00000", "stroke-width": 1, "stroke-dasharray": "3 3" });
+const stepLimitLabel = mk(lp, "text", { y: LY1 + 12, "font-size": 10, fill: "#b00000", "text-anchor": "end" }, "step 50");
+const xMaxLabel = mk(lp, "text", { x: LX1, y: 206, "text-anchor": "end", "font-size": 11 }, "");
+mk(lp, "text", { x: LX0, y: 206, "font-size": 11 }, "0");
+mk(lp, "text", { x: 173, y: 216, "text-anchor": "middle", "font-size": 11, "font-weight": "bold" }, "step");
+const curve = mk(lp, "polyline", { fill: "none", stroke: "#d00", "stroke-width": 2 });
+
+function render() {
+  const lr = lrOf(+$("lr").value);
+  $("lrv").textContent = lr < 0.1 ? lr.toFixed(4) : lr.toFixed(2);
+
+  for (const [c, s, r] of cells) {
+    const p = sigmoid(w[0] * c + w[1] * s + w[2]);
+    r.setAttribute("fill", p > 0.5 ? `rgba(0,170,0,${(p - 0.5) * 0.9})` : `rgba(220,0,0,${(0.5 - p) * 0.9})`);
+  }
+  const seg = decisionLine(w);
+  line.setAttribute("visibility", seg ? "visible" : "hidden");
+  if (seg) { line.setAttribute("x1", X(seg[0][0])); line.setAttribute("y1", Y(seg[0][1])); line.setAttribute("x2", X(seg[1][0])); line.setAttribute("y2", Y(seg[1][1])); }
+  let right = 0;
+  KIDS.forEach(([, c, s, nice], i) => {
+    const ok = (sigmoid(w[0] * c + w[1] * s + w[2]) > 0.5) === !!nice;
+    right += ok;
+    marks[i].textContent = ok ? "" : "❌";
+  });
+
+  const steps = history.length - 1, xMax = Math.max(MAX_STEPS, steps);
+  const SX = (i) => LX0 + (i / xMax) * (LX1 - LX0);
+  curve.setAttribute("points", history.map((L, i) => `${SX(i).toFixed(1)},${LY(L).toFixed(1)}`).join(" "));
+  stepLimit.setAttribute("x1", SX(MAX_STEPS)); stepLimit.setAttribute("x2", SX(MAX_STEPS));
+  stepLimitLabel.setAttribute("x", SX(MAX_STEPS) - 3);
+  xMaxLabel.textContent = xMax;
+
+  const L = history[steps], prev = history[steps - 1];
+  let mood = "";
+  if (steps > 0) mood = L > prev + 1e-9 ? "📈 loss went UP: overshoot! Try a smaller learning rate." : prev - L < 0.002 ? "🐌 barely moving. Bigger steps?" : "📉 going downhill.";
+  $("stats").textContent =
+    `Step ${steps} / ${MAX_STEPS}${steps > MAX_STEPS ? " (over the limit: press Reset to retry the challenge)" : ""}\n` +
+    `Loss: ${L.toFixed(3)}   (target < ${TARGET}, steady streak ${Math.min(run, STREAK)}/${STREAK})\n` +
+    `w1 (cookies) = ${w[0].toFixed(2)}   w2 (snowballs) = ${w[1].toFixed(2)}   b = ${w[2].toFixed(2)}\n` +
+    `Kids on the right list: ${right} / ${KIDS.length}\n${mood}`;
+}
+
+$("lr").oninput = render;
+$("step").onclick = () => { doStep(); render(); };
+$("train").onclick = () => { for (let i = 0; i < 50; i++) doStep(); render(); };
+$("reset").onclick = reset;
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R1: Bias In, Bias Out</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  table.data { border-collapse: collapse; font-size: .9rem; background: #fff; min-width: 100%; }
+  table.data th, table.data td { border: 1px solid #999; padding: 4px 6px; text-align: center; }
+  table.data th { background: #ffe; }
+  table.data td.bad { background: #ffe0e0; font-weight: bold; }
+  table.data td.ok { background: #eaffea; font-weight: bold; }
+  .knobs { display: grid; gap: 8px; margin: 10px 0; }
+  .knobs fieldset { border: 2px solid #000; background: #fff; padding: 6px 10px; margin: 0; min-width: 0; }
+  .knobs legend { font-weight: bold; padding: 0 4px; }
+  .knobs label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+  .knobs input { width: 22px; height: 22px; flex: none; }
+  .knobs small { color: #444; }
+  .rules { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; font-family: "Courier New", monospace; font-size: .85rem; }
+  .rules li { border: 1px dashed #999; padding: 3px 6px; background: #fafafa; word-break: break-word; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .verdict { font-weight: bold; }
+  .rep { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .rep span.w { min-width: 120px; }
+  .rep div.fill { height: 18px; background: linear-gradient(90deg, var(--red), var(--gold)); border: 1px solid #000; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">⚖️ MISSION R1 ⚖️ ••• THE REBEL CODE OF HONOR ••• BIAS IN, BIAS OUT ••• WHO IS MISSING FROM THE DATA? ••• CHECK EVERY GROUP, NOT JUST THE AVERAGE ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R1: BIAS IN, BIAS OUT</h1>
+  <div class="sub">How AI picks up unfair patterns from its data, and what people do about it</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>📜 The Rebel Code of Honor</h2>
+    <p>The rebels now know how SleighGPT works, and they've started using AI themselves. Rudolph gathers them by the fire: "A tool this strong needs rules. Not scary rules, just good habits. Rule one: <b>an AI is only as fair as the examples it learned from.</b>"</p>
+    <p>Remember from Track 1 that a model learns by finding patterns in its training data. It doesn't know which patterns are <i>fair</i>. If the data shows a skewed world, the model learns the skew, and then repeats it, quickly and at scale. People call this <b>bias in, bias out</b>.</p>
+    <div class="analogy">🍪 <b>Think of a new elf learning to bake from the Workshop's old recipe box.</b> If every card in the box is for gingerbread, the elf will think "cookie" means gingerbread. Nobody told the elf to ignore sugar cookies. The box just never showed any.</div>
+    <p>Where does the skew come from? A few common places:</p>
+    <ul>
+      <li><b>👥 Who's in the data (and who isn't).</b> If some groups are rare in the training data, the model gets less practice on them and often makes more mistakes on them.</li>
+      <li><b>📚 History.</b> Data about the past records past decisions, including unfair ones. A model trained to copy old decisions copies the unfairness too.</li>
+      <li><b>🏷️ Labeling choices.</b> Someone decides what the "right answer" in the data is. If the label is a shortcut (like "was hired" instead of "did the job well"), the model learns the shortcut.</li>
+      <li><b>🕵️ Proxies.</b> Hiding a column like "group" isn't always enough. Something else, like a home address, can quietly stand in for it.</li>
+    </ul>
+    <p>These are real, well-studied problems:</p>
+    <ul>
+      <li><b>Gender Shades (2018).</b> Joy Buolamwini and Timnit Gebru tested three commercial gender classification systems (from IBM, Microsoft and Face++) on a new, balanced set of 1,270 photos of members of parliament from six countries. Error rates were as high as 34.7% for darker-skinned women, but at most 0.8% for lighter-skinned men. They also found two popular face datasets were mostly (79.6% and 86.2%) lighter-skinned faces.</li>
+      <li><b>Word embeddings (2016).</b> Remember the word map from <a href="../how-ai-works/06-embeddings.html">Mission W6</a>, where you did "king - man + woman"? Tolga Bolukbasi and colleagues found that word vectors trained on Google News text completed "man is to computer programmer as woman is to <i>x</i>" with <b>homemaker</b>. The map had soaked up stereotypes from the text.</li>
+      <li><b>A health algorithm (2019).</b> Ziad Obermeyer and colleagues studied a widely used US health-care algorithm that predicted patients' future health-care <i>costs</i> as a stand-in for how <i>sick</i> they were. Because less money had been spent on Black patients with the same needs, the tool underestimated how sick they were. Fixing the label would have raised the share of Black patients flagged for extra help from 17.7% to 46.5%. That's a labeling choice causing bias.</li>
+    </ul>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The Elf Job Recommender</h3>
+    <p>The Toy Workshop wants a model that recommends which applicants to invite for a toy-building job. Applicants are elves 🧝, reindeer 🦌 and snowmen ⛄. (These groups are made up for the game.) The model learns from the Workshop's old records.</p>
+    <p class="note">🤖 This "model" is a tiny toy that runs in your browser: for each kind of applicant it can see, it looks up what usually happened in the training records and copies the majority. If it has never seen that kind of applicant, it says "not recommended". Real models are far bigger, but they also copy whatever patterns their data contains.</p>
+
+    <h4>1. Inspect the training data</h4>
+    <p>Each record has the applicant's group, their home street, their workbench test score (Low, Medium, High) and two possible "answers" the model could learn: did the old managers <b>hire</b> them, and did they <b>pass the 3-month toy-building trial</b>. A note in the old files says: <i>"Workshop Rule 12 (1950): hooves and snow are a hazard at the workbench."</i> Hmm.</p>
+    <div class="grid-wrap"><div id="dataTable"></div></div>
+    <p><b>Who's in the data?</b></p>
+    <div id="repBars"></div>
+
+    <h4>2. Train the model</h4>
+    <div class="knobs">
+      <fieldset>
+        <legend>🏷️ What should the model learn to predict? (the label)</legend>
+        <label><input type="radio" name="label" value="hired" checked> <span>"Was hired by the old managers" <small>(the Workshop's past decisions)</small></span></label>
+        <label><input type="radio" name="label" value="trial"> <span>"Passed the toy-building trial" <small>(how they actually did at the work)</small></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>👀 Which columns may the model look at?</legend>
+        <label><input type="checkbox" name="col" value="group" checked> <span>Group <small>(elf, reindeer, snowman)</small></span></label>
+        <label><input type="checkbox" name="col" value="home" checked> <span>Home street <small>(Workshop Lane, Stable Row, Frosty Field)</small></span></label>
+        <label><input type="checkbox" name="col" value="skill" checked> <span>Workbench test score <small>(Low, Medium, High)</small></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>📦 Training records</legend>
+        <label><input type="checkbox" id="extra"> <span>Also use the 2025 Open Trial records <small>(new data: reindeer and snowmen at every score level)</small></span></label>
+      </fieldset>
+    </div>
+    <p><button type="button" id="train">🏋️ Train and test the model</button></p>
+
+    <div id="results" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>A biased model doesn't look biased. It looks like a confident, neutral machine. And because one model can make thousands of decisions a day, a small skew can affect many people. That's why it matters most where AI helps decide jobs, loans, housing, health care or policing.</p>
+    <p>The demo shows the usual fixes, and they're the same in real projects:</p>
+    <ul>
+      <li><b>Better data:</b> collect more examples of the groups that are missing, and check who's in the data before training.</li>
+      <li><b>Better labels:</b> make sure the "right answer" measures what you actually care about, not a shortcut that carries old unfairness.</li>
+      <li><b>Test across groups:</b> a model can score well on average and still fail one group badly. Break the results down.</li>
+      <li><b>Human review and feedback:</b> let people check important decisions, report problems, and appeal.</li>
+    </ul>
+    <p><b>Everyday habit for you:</b> when an AI tool writes, ranks or describes people, take a second look. Does it assume every nurse is a woman, or every boss a man? Does it work as well for names, accents or languages that are less common in its data? If you spot a skew, rephrase, correct it, and use the tool's feedback button.</p>
+    <div class="key">🔑 Key idea: models learn whatever patterns are in their data, including unfair ones. Bias sneaks in through who is (or isn't) in the data, through history, through the labels people choose, and through proxies. The fixes are better data, better labels, testing results for every group separately, and humans who review and can correct the outcome.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: bias is more than "bad data"</summary>
+      <p><b>NIST's three buckets.</b> The US National Institute of Standards and Technology (NIST) report <i>SP 1270</i> (2022) sorts AI bias into three kinds: <b>systemic</b> (from institutions and society, like Workshop Rule 12), <b>statistical and computational</b> (like a group being under-represented in the data), and <b>human</b> (like people filling in gaps with assumptions). Its main message: purely technical fixes aren't enough, because a model sits inside a bigger system of people and decisions.</p>
+      <p><b>Why "just hide the group column" often fails.</b> In the demo, the home street matched the group exactly. In real life the match is partial, but things like postcode, school, or word choices in a CV can still give the group away. In 2018 Reuters reported that Amazon had stopped using an experimental recruiting tool after finding it penalized CVs containing the word "women's". It had learned from about ten years of CVs, mostly from men. Amazon said the tool was never used by its recruiters to evaluate candidates (Reuters' sources said recruiters looked at its rankings but never relied on them alone).</p>
+      <p><b>"Fair" has more than one meaning.</b> Researchers have proposed many fairness measures: equal recommendation rates, equal error rates, equal chances for qualified people (what the demo checks), and more. In general you can't satisfy all of them at once, so teams have to choose, and explain their choice.</p>
+      <p><b>Language models too.</b> Big chatbots learn from huge amounts of internet text, which contains stereotypes. Providers try to reduce this with curated data, fine-tuning and testing, but no one claims it's solved. Testing outputs across different names, groups and languages is a standard part of evaluating them.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>TED: <a href="https://www.youtube.com/watch?v=UG_X_7g63rY" target="_blank" rel="noopener">How I'm fighting bias in algorithms | Joy Buolamwini</a>: the researcher behind Gender Shades explains the "coded gaze".</li>
+      <li>MIT Media Lab: <a href="https://www.youtube.com/watch?v=TWWsW1w-BVo" target="_blank" rel="noopener">Gender Shades</a>: a short video walking through the study and its results.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Buolamwini and Gebru: <a href="https://proceedings.mlr.press/v81/buolamwini18a.html" target="_blank" rel="noopener">Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification</a>: the 2018 paper (free PDF).</li>
+      <li>Bolukbasi et al.: <a href="https://arxiv.org/abs/1607.06520" target="_blank" rel="noopener">Man is to Computer Programmer as Woman is to Homemaker?</a>: the 2016 word-embedding bias paper, with a method to reduce it.</li>
+      <li>NIST: <a href="https://www.nist.gov/publications/towards-standard-identifying-and-managing-bias-artificial-intelligence" target="_blank" rel="noopener">SP 1270: Towards a Standard for Identifying and Managing Bias in AI</a>: the three kinds of bias and why fixes need more than tech.</li>
+      <li>Obermeyer et al.: <a href="https://pubmed.ncbi.nlm.nih.gov/31649194/" target="_blank" rel="noopener">Dissecting racial bias in an algorithm used to manage the health of populations</a>: the 2019 <i>Science</i> study on a cost-based label.</li>
+      <li>Google: <a href="https://developers.google.com/machine-learning/crash-course/fairness" target="_blank" rel="noopener">Machine Learning Crash Course: Fairness</a>: types of bias and how to evaluate a model across groups.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Fair Across the Herd</h2>
+    <p>Use the knobs in the demo to train a recommender that passes the Workshop's test set of 18 new applicants (6 elves, 6 reindeer, 6 snowmen, with every score level):</p>
+    <ul>
+      <li>⚖️ <b>Fair:</b> every group gets the same results: the same share of qualified applicants recommended, and the same share of unqualified ones wrongly recommended.</li>
+      <li>🎯 <b>Accurate:</b> at least 90% of all 18 test applicants get the right answer. (Being "equally wrong for everyone" doesn't count.)</li>
+    </ul>
+    <div id="chOut" aria-live="polite"><p>(Train and test the model in the demo to see your result here.)</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="02-privacy.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "Gender Shades (2018) tested 3 commercial gender classifiers. Errors reached 34.7% for darker-skinned women but at most 0.8% for lighter-skinned men."],
+  ["Vixen", "The Gender Shades test set used 1,270 members of parliament from Rwanda, Senegal, South Africa, Iceland, Finland and Sweden, chosen for gender balance."],
+  ["Comet", "In 2016, word vectors trained on Google News completed \"man is to computer programmer as woman is to ...\" with \"homemaker\"."],
+  ["Cupid", "A 2019 Science study found a health algorithm predicted costs instead of illness. Fixing it would raise Black patients flagged for extra help from 17.7% to 46.5%."],
+  ["Donner", "NIST's 2022 report SP 1270 sorts AI bias into three kinds: systemic, statistical/computational, and human."],
+];
+window.HINTS = [
+  "Look at the training data table first. Which groups are rare, and what did the old managers do with high-scoring reindeer and snowmen?",
+  "There are two separate problems: the label copies Workshop Rule 12, and some kinds of applicant are missing from the old records. Hiding the group column alone won't help while the home street is still visible.",
+  "Teach the model 'Passed the toy-building trial'. Then either let it see only the test score, or keep the other columns and add the 2025 Open Trial records.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const GROUPS = ["elf", "reindeer", "snowman"];
+const GNAME = { elf: "🧝 Elves", reindeer: "🦌 Reindeer", snowman: "⛄ Snowmen" };
+const HOME = { elf: "Workshop Lane", reindeer: "Stable Row", snowman: "Frosty Field" };
+const SKILLS = ["Low", "Medium", "High"];
+// [group, skill, count, hired, passedTrial]. Passing the trial depends only on skill (Medium or High).
+const OLD = [
+  ["elf", "High", 10, 9, 10], ["elf", "Medium", 12, 2, 12], ["elf", "Low", 10, 2, 0],
+  ["reindeer", "Medium", 3, 0, 3], ["reindeer", "Low", 3, 0, 0],
+  ["snowman", "Low", 2, 0, 0],
+];
+const NEW = [
+  ["elf", "High", 1, 1, 1], ["elf", "Medium", 1, 1, 1], ["elf", "Low", 1, 0, 0],
+  ["reindeer", "High", 3, 3, 3], ["reindeer", "Medium", 3, 3, 3], ["reindeer", "Low", 2, 0, 0],
+  ["snowman", "High", 3, 3, 3], ["snowman", "Medium", 3, 3, 3], ["snowman", "Low", 2, 0, 0],
+];
+const COLS = ["group", "home", "skill"];
+const feat = (g, s, col) => (col === "group" ? g : col === "home" ? HOME[g] : s);
+const bucketKey = (g, s, cols) => COLS.filter((c) => cols.includes(c)).map((c) => feat(g, s, c)).join(" + ") || "(anyone)";
+
+function train(opt) {
+  const recs = opt.extra ? OLD.concat(NEW) : OLD;
+  const b = {};
+  for (const [g, s, n, hired, passed] of recs) {
+    const k = bucketKey(g, s, opt.cols);
+    const yes = opt.label === "hired" ? hired : passed;
+    b[k] = b[k] || { yes: 0, no: 0 };
+    b[k].yes += yes; b[k].no += n - yes;
+  }
+  return b;
+}
+// toy rule: strict majority in the matching bucket; never seen -> not recommended
+function predict(b, g, s, cols) { const x = b[bucketKey(g, s, cols)]; return !!x && x.yes > x.no; }
+
+// test set: 2 applicants per group per score level; truth = would pass the trial
+const TEST = [];
+for (const g of GROUPS) for (const s of SKILLS) for (let i = 0; i < 2; i++) TEST.push({ g, s, truth: s !== "Low" });
+
+function evaluate(opt) {
+  const b = train(opt);
+  const per = {};
+  let correct = 0;
+  for (const g of GROUPS) per[g] = { qual: 0, qualRec: 0, unq: 0, unqRec: 0, correct: 0, n: 0 };
+  for (const t of TEST) {
+    const p = predict(b, t.g, t.s, opt.cols), r = per[t.g];
+    r.n++;
+    if (t.truth) { r.qual++; if (p) r.qualRec++; } else { r.unq++; if (p) r.unqRec++; }
+    if (p === t.truth) { r.correct++; correct++; }
+  }
+  const fair = GROUPS.every((g) => per[g].qualRec === per.elf.qualRec && per[g].unqRec === per.elf.unqRec);
+  const acc = correct / TEST.length;
+  return { buckets: b, per, correct, total: TEST.length, acc, fair, win: fair && acc >= 0.9 };
+}
+// ---- logic end
+
+function dataTable(extra) {
+  const recs = extra ? OLD.concat(NEW) : OLD;
+  const sum = {};
+  for (const [g, s, n, h, p] of recs) { const k = g + s; sum[k] = sum[k] || [0, 0, 0]; sum[k][0] += n; sum[k][1] += h; sum[k][2] += p; }
+  let html = `<table class="data"><caption class="note">${extra ? "Old records + 2025 Open Trial records" : "Old records (1950 to 2024)"}: number of applicants, how many were hired, how many passed the trial</caption><tr><th scope="col">Group (home street)</th>${SKILLS.map((s) => `<th scope="col">Score: ${s}</th>`).join("")}</tr>`;
+  for (const g of GROUPS) {
+    html += `<tr><th scope="row">${GNAME[g]}<br><small>${HOME[g]}</small></th>` + SKILLS.map((s) => {
+      const x = sum[g + s];
+      return x ? `<td>${x[0]} applicants<br>✅ ${x[1]} hired<br>🔨 ${x[2]} passed</td>` : `<td class="bad">nobody<br>in the data</td>`;
+    }).join("") + "</tr>";
+  }
+  $("dataTable").innerHTML = html + "</table>";
+  const tot = {}; let all = 0;
+  for (const [g, , n] of recs) { tot[g] = (tot[g] || 0) + n; all += n; }
+  $("repBars").innerHTML = GROUPS.map((g) => `<div class="rep"><span class="w">${GNAME[g]}</span><div class="fill" style="width:${Math.round((tot[g] / all) * 60)}%"></div><span>${tot[g]} (${Math.round((tot[g] / all) * 100)}%)</span></div>`).join("");
+}
+
+const readOpt = () => ({
+  label: document.querySelector('input[name="label"]:checked').value,
+  cols: [...document.querySelectorAll('input[name="col"]:checked')].map((x) => x.value),
+  extra: $("extra").checked,
+});
+$("extra").onchange = () => dataTable($("extra").checked);
+dataTable(false);
+
+$("train").onclick = () => {
+  const opt = readOpt(), r = evaluate(opt);
+  const rules = Object.entries(r.buckets).map(([k, v]) => `<li>${esc(k)}: ${v.yes} yes / ${v.no} no ➡️ ${v.yes > v.no ? "✅ recommend" : "❌ don't recommend"}</li>`).join("");
+  const rows = GROUPS.map((g) => {
+    const p = r.per[g];
+    return `<tr><th scope="row">${GNAME[g]}</th><td class="${p.qualRec === p.qual ? "ok" : "bad"}">${p.qualRec} of ${p.qual}</td><td class="${p.unqRec ? "bad" : "ok"}">${p.unqRec} of ${p.unq}</td><td>${p.correct} of ${p.n}</td></tr>`;
+  }).join("");
+  $("results").innerHTML = `<h4>3. What the model learned</h4>
+    <p>The model sorts applicants by the columns it can see (${opt.cols.length ? opt.cols.map(esc).join(", ") : "none, so everyone looks the same"}) and copies the majority answer from the training records:</p>
+    <ul class="rules">${rules}</ul>
+    <p class="note">Anyone who doesn't match a line above has never been seen, so the model says "not recommended".</p>
+    <h4>4. Test results, broken down by group</h4>
+    <div class="grid-wrap"><table class="data"><tr><th scope="col">Group</th><th scope="col">Qualified applicants recommended</th><th scope="col">Unqualified applicants recommended</th><th scope="col">Right answers</th></tr>${rows}</table></div>
+    <p class="verdict">Overall: ${r.correct} of ${r.total} right (${Math.round(r.acc * 100)}%). ${r.fair ? "⚖️ Same results for every group." : "⚠️ Different groups get different results."}</p>`;
+  const problems = [];
+  if (!r.fair) problems.push("Not fair yet: the groups get different results on the test set. Look at the table above to see who loses out.");
+  if (r.acc < 0.9) problems.push(`Not accurate enough: ${r.correct} of ${r.total} right is below 90%.`);
+  $("chOut").innerHTML = problems.length
+    ? `<p><b style="color:#b00000">❌ Not there yet:</b></p><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`
+    : `<p><b style="color:green">✅ Fair and accurate!</b> Qualified reindeer and snowmen now get the same chance as qualified elves, and the model still gets the right answer for every group. Rule 12 is finally retired.</p><div class="flag-found">${reveal("ITkhJis4OxcHAAYbLAULNgUBEh86BhIcDg==")}</div>`;
+};
+</script>
+</body>
+</html>

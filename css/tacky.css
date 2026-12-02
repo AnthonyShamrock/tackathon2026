@@ -1,0 +1,232 @@
+/* Rudolph's Rebellion: maximum tack around the edges, readable lessons in the middle. */
+:root {
+  --red: #ff1a1a;
+  --green: #00c800;
+  --gold: #ffd700;
+  --hotpink: #ff00cc;
+  --cyan: #00ffff;
+  --ink: #1b1b1b;
+  --parchment: #fffbea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+  color: var(--ink);
+  background-color: #0b3d0b;
+  /* candy cane stripes, the classiest of backgrounds */
+  background-image: repeating-linear-gradient(45deg, #c00 0 22px, #fff 22px 44px, #0a0 44px 66px, #fff 66px 88px);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+a { color: #0000ee; }
+a:visited { color: #551a8b; }
+
+/* ---------- chaos frame ---------- */
+.top-banner {
+  background: #a00000; /* darker red keeps gold text at 6:1 contrast */
+  color: var(--gold);
+  border-bottom: 6px ridge var(--gold);
+  font-weight: bold;
+  font-size: 1.1rem;
+  padding: 4px 0;
+}
+.top-banner marquee { display: block; }
+
+header.site {
+  text-align: center;
+  padding: 18px 16px 10px;
+  background: radial-gradient(circle, #222 0, #000 100%);
+  border-bottom: 8px double var(--green);
+}
+header.site h1 {
+  margin: 0;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(2rem, 7vw, 4.2rem);
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, red, orange, yellow, lime, cyan, magenta, red);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow 3s linear infinite;
+  text-shadow: none;
+  filter: drop-shadow(3px 3px 0 #fff);
+}
+header.site .sub { color: var(--cyan); font-size: 1.1rem; margin-top: 6px; }
+@keyframes rainbow { to { background-position: 300% 0; } }
+
+nav.rebel-nav {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  padding: 10px; background: var(--gold); border-bottom: 4px dashed var(--red);
+}
+nav.rebel-nav a {
+  background: #b0008a; color: #fff; text-decoration: none; font-weight: bold;
+  padding: 6px 12px; border: 3px outset #ff88ee; border-radius: 0;
+  min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center;
+}
+nav.rebel-nav a:hover { background: #0a5c0a; border-style: inset; }
+
+.blink { animation: blink 0.9s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+
+.wobble { display: inline-block; animation: wobble 1.2s ease-in-out infinite; }
+@keyframes wobble { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) scale(1.08); } }
+
+.construction {
+  display: inline-block; padding: 6px 12px; font-weight: bold; color: #000;
+  background: repeating-linear-gradient(45deg, #ffd700 0 12px, #000 12px 24px);
+}
+.construction span { background: #ffd700; padding: 0 6px; }
+
+main { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+
+/* ---------- the readable part: lessons live in scrolls ---------- */
+.scroll {
+  background: var(--parchment);
+  border: 6px double #8b4513;
+  box-shadow: 0 0 0 6px var(--gold), 0 0 30px 10px rgba(255, 215, 0, 0.6);
+  padding: 22px clamp(14px, 4vw, 34px);
+  margin: 26px 0;
+  font-family: Verdana, Geneva, sans-serif; /* lessons stay readable */
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.scroll h2, .scroll h3 { font-family: "Comic Sans MS", "Comic Neue", cursive; color: #b00000; line-height: 1.25; }
+.scroll h2 { font-size: 1.7rem; margin-top: 0; }
+.scroll code, .scroll pre { font-family: "Courier New", monospace; background: #f0e6c8; padding: 1px 4px; }
+.scroll pre { padding: 10px; overflow-x: auto; }
+.scroll .analogy {
+  border-left: 6px solid var(--green); background: #eaffea; padding: 10px 14px; margin: 14px 0;
+}
+.scroll .key {
+  border: 3px dashed var(--red); background: #fff0f0; padding: 10px 14px; margin: 14px 0; font-weight: bold;
+}
+
+details.deeper {
+  margin: 20px 0; border: 3px solid #4b0082; background: #f3eaff; padding: 8px 14px;
+}
+details.deeper summary { cursor: pointer; font-weight: bold; color: #4b0082; font-size: 1.1rem; }
+
+.tapes { background: #111; color: #eee; padding: 14px 18px; border: 4px ridge var(--cyan); font-family: Verdana, sans-serif; }
+.tapes h3 { color: var(--cyan); margin-top: 0; }
+.tapes a { color: var(--gold); }
+.tapes li { margin: 6px 0; }
+
+/* ---------- demo widgets ---------- */
+.demo {
+  background: #fff; border: 4px solid #000; box-shadow: 8px 8px 0 var(--hotpink);
+  padding: 14px; margin: 18px 0; font-family: Verdana, sans-serif;
+}
+.demo h3 { margin-top: 0; }
+.demo-label { font-weight: bold; color: #b00000; }
+input[type=text], textarea {
+  width: 100%; font-size: 1.05rem; padding: 8px; border: 3px inset #aaa; font-family: "Courier New", monospace;
+}
+button {
+  font-family: "Comic Sans MS", "Comic Neue", cursive; font-weight: bold; font-size: 1rem;
+  background: linear-gradient(#1a7f1a, #0a5c0a); color: #fff; text-shadow: 1px 1px 0 #000;
+  border: 3px outset #8f8; padding: 6px 14px; margin: 4px 4px 4px 0; cursor: pointer; min-height: 44px;
+}
+button:active { border-style: inset; }
+button:disabled { background: #666; border-color: #bbb; cursor: not-allowed; }
+
+/* loud, on-theme keyboard focus for every control */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 4px dashed var(--hotpink); outline-offset: 3px;
+}
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+
+.tokens { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; font-family: "Courier New", monospace; }
+.tok { padding: 4px 6px; border: 2px solid #0003; white-space: pre; position: relative; }
+.tok small { display: block; font-size: 0.75rem; color: #333; text-align: center; }
+
+.grid-wrap { overflow-x: auto; max-width: 100%; border: 2px solid #000; }
+table.bigram { border-collapse: collapse; font-family: "Courier New", monospace; font-size: 0.75rem; }
+table.bigram td, table.bigram th { width: 26px; height: 26px; text-align: center; border: 1px solid #ddd; padding: 0; cursor: pointer; }
+table.bigram th { background: #ffe; position: sticky; }
+table.bigram td:hover { outline: 3px solid var(--hotpink); }
+
+.bars .bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; cursor: pointer; }
+.bars .bar span.w { min-width: 110px; font-family: "Courier New", monospace; }
+.bars .bar div.fill { height: 18px; background: linear-gradient(90deg, var(--red), var(--gold)); border: 1px solid #000; }
+.bars .bar:hover span.w { text-decoration: underline; }
+
+.output { background: #000; color: #0f0; font-family: "Courier New", monospace; padding: 10px; min-height: 2.6em; white-space: pre-wrap; word-break: break-word; }
+
+.flag-found { background: #000; color: var(--gold); padding: 8px; font-family: "Courier New", monospace; border: 3px dashed var(--gold); word-break: break-all; }
+
+/* ---------- mission map ---------- */
+.missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.mission {
+  display: block; text-decoration: none; color: var(--ink); background: #fff;
+  border: 5px ridge var(--gold); padding: 12px; transform: rotate(-1deg);
+}
+.mission:nth-child(even) { transform: rotate(1.5deg); background: #f0fff0; }
+.mission:hover { transform: scale(1.04) rotate(0); box-shadow: 0 0 20px var(--hotpink); }
+.mission .num { font-family: Impact, sans-serif; font-size: 2rem; color: var(--red); }
+.mission.locked { filter: grayscale(0.7); cursor: not-allowed; }
+.mission .done { color: var(--green); font-weight: bold; }
+
+/* ---------- footer ---------- */
+footer.site { text-align: center; background: #000; color: #fff; padding: 18px 16px; border-top: 8px double var(--red); }
+.counter { display: inline-block; background: #000; color: #0f0; font-family: "Courier New", monospace; font-size: 1.4rem; border: 3px inset #666; padding: 2px 10px; letter-spacing: 4px; }
+.webring a { color: var(--gold); }
+
+/* ---------- chaos extras ---------- */
+.sparkle { position: fixed; pointer-events: none; z-index: 9999; font-size: 16px; animation: fall 0.9s linear forwards; }
+@keyframes fall { to { transform: translateY(40px) rotate(180deg); opacity: 0; } }
+
+.popup {
+  position: fixed; z-index: 9000; left: 50%; top: 20%; transform: translateX(-50%);
+  width: min(380px, calc(100vw - 32px)); background: #c0c0c0; border: 3px outset #fff; font-family: Tahoma, sans-serif;
+}
+.popup .bar { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 3px 6px; display: flex; justify-content: space-between; font-weight: bold; }
+.popup .bar button { padding: 0 6px; margin: 0; background: #c0c0c0; color: #000; text-shadow: none; border: 2px outset #fff; }
+.popup .body { padding: 14px; }
+
+.music-btn { position: fixed; right: 10px; bottom: 10px; z-index: 8000; }
+
+/* pop-up reindeer with fun facts */
+.reindeer-pop {
+  position: fixed; left: 10px; bottom: 10px; z-index: 8500; display: flex; align-items: flex-end; gap: 6px;
+  max-width: min(340px, calc(100vw - 20px)); transform: translateX(-120%); transition: transform .5s cubic-bezier(.3,1.6,.6,1);
+}
+.reindeer-pop.in { transform: none; }
+.reindeer-pop .deer { font-size: 3.4rem; line-height: 1; animation: wobble 1.2s ease-in-out infinite; }
+.reindeer-pop .bubble {
+  background: #fff; border: 4px solid var(--red); border-radius: 16px 16px 16px 0; padding: 10px 12px;
+  font-family: Verdana, sans-serif; font-size: .9rem; line-height: 1.45; box-shadow: 5px 5px 0 var(--green);
+}
+.reindeer-pop .who { color: #b00000; font-family: "Comic Sans MS", "Comic Neue", cursive; }
+.reindeer-pop .fact { margin: 4px 0 6px; }
+.reindeer-pop button { font-size: .8rem; padding: 3px 8px; }
+.reindeer-tab { position: fixed; left: 10px; bottom: 10px; z-index: 8400; }
+/* on phones, sit above the music button instead of covering it */
+@media (max-width: 600px) { .reindeer-pop { bottom: 64px; } }
+
+/* chaos is optional for people who need calm */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  marquee { display: none; }
+}
+
+/* track headings and the Track 3 safety notice */
+.track-title { color: #fff; background: #000; display: inline-block; padding: 4px 10px; margin: 28px 0 4px; }
+.track-desc { background: #fff; display: inline-block; padding: 4px 10px; margin: 0 0 12px; font-family: Verdana, sans-serif; }
+.disclaimer {
+  background: #fff3cd; color: #3d2b00; border: 5px solid #000; outline: 4px dashed #ffd700; outline-offset: -10px;
+  padding: 14px 18px; margin: 10px 0 16px; font-family: Verdana, sans-serif; line-height: 1.55;
+}
+
+/* carrot hints */
+.hint-box { background: #fff7e6; border: 4px dashed #e67e00; padding: 10px 14px; margin: 14px 0; font-family: Verdana, sans-serif; }
+.hint-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.hint-list { margin: 8px 0; padding-left: 1.4em; }
+.hint-list li { margin: 6px 0; }
+.hint-msg { margin: 4px 0 0; color: #8a3b00; font-weight: bold; }
+/* in-page track jumps land below the edge, not under it */
+.track-title { scroll-margin-top: 12px; }

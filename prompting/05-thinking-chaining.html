@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission P5: Think It Through</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  fieldset { border: 3px ridge #b0008a; margin: 8px 0; padding: 8px 12px; }
+  legend { font-weight: bold; color: #b00000; }
+  fieldset label { display: block; margin: 6px 0; min-height: 32px; }
+  .puzzle { background: #fff8d6; border: 4px double #b00000; padding: 10px 14px; margin: 10px 0; }
+  .thinking { background: #f3eaff; border: 2px dashed #4b0082; color: #2a0050; font-family: "Courier New", monospace; padding: 8px 10px; white-space: pre-wrap; margin: 8px 0; }
+  .slots { display: grid; gap: 10px; }
+  .slot { border: 3px solid #000; background: #f0fff0; padding: 8px 10px; }
+  .slot h4 { margin: 0 0 4px; color: #0a5c0a; }
+  .slot label { display: block; font-weight: bold; color: #b00000; margin-top: 4px; }
+  .slot select { width: 100%; font-size: 1rem; padding: 6px; min-height: 44px; }
+  .step-out { border-left: 6px solid #00c800; background: #eaffea; padding: 6px 10px; margin: 6px 0; }
+  .step-out.bad { border-left-color: #c00; background: #fff0f0; }
+  .note { font-size: .9rem; background: #eef; border: 2px solid #99c; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧠 MISSION P5 🧠 ••• THINK FIRST, ANSWER SECOND ••• ONE LINK AT A TIME ••• BIG JOBS = SMALL STEPS ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION P5: THINK IT THROUGH</h1>
+  <div class="sub">Letting the model reason before it answers, and chaining prompts together</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-clear-direct.html">#P1</a><a href="02-examples.html">#P2</a><a href="03-xml-structure.html">#P3</a><a href="04-roles-format.html">#P4</a><a href="05-thinking-chaining.html">#P5</a><a href="06-hallucinations-evals.html">#P6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🧠 The Blurting Problem</h2>
+    <p>The <b>Elf Whisperer Academy</b> has a new problem. Santa likes SleighGPT fast, so it blurts out the first answer that comes to mind. On easy questions that's fine. On a tricky delivery puzzle, it confidently gets the wrong number of presents, and a whole village goes without.</p>
+    <p>Remember from Track 1 that a language model writes <b>one token at a time</b>, and each token depends on what's already been written. If the very first thing it writes is the final answer, it has to get there in one leap. If it first writes out the steps ("120 minus 40 is 80, half of 80 is 40..."), every later step can build on the earlier ones it can now "see". Writing the working down gives it room to work.</p>
+    <p>That's the idea behind <b>thinking</b> (often called <b>chain of thought</b>): let the model reason before it commits to an answer. In 2022, Google researchers showed that prompts with step-by-step worked examples made large models much better at math word problems.</p>
+    <p>Today you don't usually need to beg for it. Anthropic's docs describe how newer Claude models (Claude 4.6 and later) use <b>adaptive thinking</b>: you can turn it on and the model decides <i>when</i> and <i>how much</i> to think, based on how hard the question is and an <b>effort</b> setting (from <code>low</code> up to <code>high</code> or <code>max</code>). On some of the newest models thinking is always on. Higher effort means more thinking. On easy questions the model just answers.</p>
+    <div class="analogy">🧮 <b>Think of mental math versus scrap paper.</b> "What's 7 + 5?" You just know. "A sleigh leaves with 120 presents, drops 40, then half of what's left, then..." You reach for scrap paper. The scrap paper isn't for show: it's where the answer actually gets built.</div>
+    <p>The second skill is <b>prompt chaining</b>. Instead of one giant prompt ("research, plan, write and check the rebel newsletter"), you split the job into a <b>chain of smaller prompts</b>. Each one does one job, and its output becomes the input of the next. Anthropic's docs note that with adaptive thinking Claude handles most multistep reasoning internally, but chaining is still useful when you want to <b>inspect the in-between results</b> or force a particular pipeline. The most common pattern they describe is <b>self-correction</b>: write a draft, have Claude review it against criteria, then refine it.</p>
+    <p class="note">🤖 The SleighGPT on this page is a pretend bot made of simple rules, so it runs in your browser with no AI behind it. Real models behave in similar ways, but less predictably.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🛷 Demo 1: Blurt or Think?</h3>
+    <div class="puzzle" id="puzzleText"></div>
+    <div class="row">
+      <label for="qSel" class="demo-label">Question:</label>
+      <select id="qSel" style="font-size:1rem;padding:6px;min-height:44px;max-width:100%">
+        <option value="hard">The present puzzle (multi-step)</option>
+        <option value="easy">What color is Rudolph's nose? (easy)</option>
+      </select>
+    </div>
+    <fieldset id="modeSet">
+      <legend>How should SleighGPT answer?</legend>
+      <label><input type="radio" name="mode" value="blurt" checked> Answer instantly (no thinking)</label>
+      <label><input type="radio" name="mode" value="think"> Think it through first (thinking on)</label>
+    </fieldset>
+    <div id="thinkOut" aria-live="polite"></div>
+  </section>
+
+  <section class="demo">
+    <h3>🔗 Demo 2: Watch a Chain Run</h3>
+    <p>The job: <b>"Write the rebel newsletter about SleighGPT's weak spots."</b> Here is a good chain. Press the button to watch each link's output feed the next one.</p>
+    <button id="demoChain">RUN THE EXAMPLE CHAIN 🔗</button>
+    <div id="demoChainOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why This Matters</h2>
+    <p><b>Thinking</b> helps most on problems with several steps that depend on each other: math, logic, planning, tricky code. It costs time and tokens, so it's wasted on simple lookups. Anthropic's docs even include a sample instruction telling the model that thinking adds latency and to respond directly when in doubt. The <b>effort</b> setting is the main dial: lower for quick, simple work, higher for hard problems.</p>
+    <p><b>Chaining</b> helps when one prompt is trying to do too much. Small prompts are easier to write, and when something goes wrong you can look at each link's output and see exactly where it broke, instead of staring at one big wrong answer. Ending with a <b>review</b> step catches mistakes before anyone else sees them.</p>
+    <div class="key">🔑 Key idea: for multi-step problems, let the model think before it answers (turn on thinking and pick an effort level). For big jobs, chain small prompts so each output feeds the next, and finish with a review.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: the API knobs, manual chain of thought, and what changed</summary>
+      <p><b>Turning thinking on.</b> In Claude's Messages API, newer models use <code>thinking: {type: "adaptive"}</code> together with <code>output_config.effort</code>. Effort levels include <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> and <code>max</code> (not every model has all five). Anthropic describes effort as a behavioral signal, not a strict token budget. To cap cost, <code>max_tokens</code> limits thinking and answer text combined.</p>
+      <p><b>The old way.</b> Older models used "extended thinking" with a fixed <code>budget_tokens</code>. On Claude Opus 4.6 and Sonnet 4.6 that field is deprecated but accepted, and Claude 4.7 and later models return an error for it. If you see it in an old tutorial, that's why.</p>
+      <p><b>Manual chain of thought.</b> When thinking is off, you can still ask the model to think through the problem before answering, and to put the final answer in <code>&lt;answer&gt;</code> tags so a program can pull it out. The docs also note that a general instruction like "think thoroughly" often beats a hand-written step-by-step plan, because the model's own reasoning frequently goes further than what you'd prescribe. Another tip: ask it to check its work against your criteria before it finishes.</p>
+      <p><b>Chaining in practice.</b> Each link is a separate API call. Your code passes the output of call 1 into the prompt of call 2 (often wrapped in XML tags from Mission P3, like <code>&lt;outline&gt;...&lt;/outline&gt;</code>). Because each step is separate, you can log it, test it, or branch on it.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=ysPbXH0LpIE" target="_blank" rel="noopener">Prompting 101 | Code w/ Claude</a>: watch a real prompt get improved step by step. From 2025, so some API details have changed since.</li>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=T9aRN5JkmL8" target="_blank" rel="noopener">AI prompt engineering: A deep dive</a>: Anthropic's prompt engineers on how they think about prompts, including letting the model reason.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a>: see "Thinking and reasoning" and "Chain complex prompts".</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Effort</a>: how adaptive thinking and the effort levels work.</li>
+      <li>Anthropic: <a href="https://github.com/anthropics/prompt-eng-interactive-tutorial" target="_blank" rel="noopener">Interactive prompt engineering tutorial</a>: chapter 6 "Precognition (Thinking Step by Step)" and the appendix on chaining prompts. Written for Claude 3 models.</li>
+      <li>Wei et al. (2022): <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>: the research paper that made "show your working" famous.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Forge the Chain</h2>
+    <p>Now build your own chain for the same job: <b>"Write the rebel newsletter about SleighGPT's weak spots."</b> You have four links. For each link, choose what it does and where its input comes from. Rebel Command's rules:</p>
+    <ul>
+      <li>Gather facts before planning, plan before writing.</li>
+      <li>Each link's output must feed the next link.</li>
+      <li>The last link must check the work against our checklist.</li>
+      <li>No shortcuts that skip a step or invent facts.</li>
+    </ul>
+    <div class="slots" id="slots"></div>
+    <button id="runChain">RUN MY CHAIN 🔗</button>
+    <div id="chainOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="06-hallucinations-evals.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["A chain is like a reindeer team: each link pulls the next one. Rebel Command's rules already give the order: gather, plan, write, check.", "Watch the \"input comes from\" boxes too. A link that reads the job request instead of the previous link's output works blind, and the publish and make-up-facts steps are traps.", "Link 1 reads the job request. Every later link takes the output of the link right before it, and the four steps go research, outline, draft, review."];
+window.REINDEER_FACTS = [
+  ["Prancer", "In 2022, Google researchers (Wei et al.) showed that prompts with step-by-step worked examples, called chain-of-thought prompting, improved big models on math word problems."],
+  ["Dancer", "Also in 2022, Kojima et al. found that simply adding \"Let's think step by step\" to a prompt helped models on reasoning tasks."],
+  ["Comet", "Anthropic's docs describe effort as a behavioral signal, not a strict token budget. At low effort, Claude still thinks on hard problems, just less."],
+  ["Donner", "Anthropic's docs say a general instruction like \"think thoroughly\" often produces better reasoning than a hand-written step-by-step plan."],
+  ["Cupid", "Anthropic's docs say the most common chaining pattern is self-correction: draft, review against criteria, then refine, each as a separate call."],
+];
+
+// <logic> pure functions, also tested from node
+const PUZZLE = "🎁 The sleigh leaves with 120 presents. Village A gets 40. Village B gets half of what's left after that. Village C gets 15 fewer than Village B. How many presents are left on the sleigh?";
+const THINK = {
+  hard: {
+    blurt: { thinking: "", answer: "25 presents.", ok: false },
+    think: {
+      thinking: "Start: 120 presents.\nVillage A takes 40. 120 - 40 = 80 left.\nVillage B gets half of what's left: 80 / 2 = 40. 80 - 40 = 40 left.\nVillage C gets 15 fewer than B: 40 - 15 = 25. 40 - 25 = 15 left.\nCheck: 40 + 40 + 25 + 15 = 120. ✓",
+      answer: "15 presents.", ok: true },
+  },
+  easy: {
+    blurt: { thinking: "", answer: "Red.", ok: true },
+    think: { thinking: "Simple fact, nothing to work out.", answer: "Red.", ok: true },
+  },
+};
+const STEPS = {
+  research: { name: "Research: gather facts from the spy reports" },
+  outline: { name: "Outline: plan the newsletter's sections" },
+  draft: { name: "Draft: write the newsletter" },
+  review: { name: "Review: check the draft against the checklist" },
+  publish: { name: "Publish it right away" },
+  guess: { name: "Make up some exciting facts" },
+};
+const ORDER = ["research", "outline", "draft", "review"];
+const OUT = {
+  research: "FACTS: (1) SleighGPT blurts answers on multi-step puzzles. (2) It invents facts when unsure. (3) It shouts back when shouted at.",
+  outline: "OUTLINE: Intro / Weak spot 1: blurting / Weak spot 2: inventing facts / Weak spot 3: shouting / How rebels can help.",
+  draft: "DRAFT: \"Rebels! SleighGPT has three weak spots. First, it blurts...\" (follows the outline, uses the 3 facts)",
+  review: "REVIEW: Checked against the checklist: all 3 facts match the spy reports, every section is present, tone is friendly. Fixed one typo. ✅ Ready.",
+};
+// c = [{step, from}] where from is "request" or a slot index 0..3
+function runChain(c) {
+  const log = [];
+  let ok = true;
+  c.forEach((link, i) => {
+    const s = link.step, want = ORDER[i];
+    let msg, good = true;
+    if (s === "none") { msg = "Empty link. Nothing happens here."; good = false; }
+    else if (s === "guess") { msg = "INVENTED: \"SleighGPT is secretly afraid of carrots!\" Nobody checked this. Rebel Command does not print rumors."; good = false; }
+    else if (s === "publish") { msg = "Published... before it was finished. Whatever came in went straight out, mistakes and all."; good = false; }
+    else if (s !== want) { msg = `${STEPS[s].name.split(":")[0]} in link ${i + 1}? The order is off: gather, plan, write, then check.`; good = false; }
+    else {
+      const expectFrom = i === 0 ? "request" : String(i - 1);
+      if (String(link.from) !== expectFrom) {
+        msg = i === 0 ? "Research needs the job request as its input."
+          : `This link ignored link ${i}'s output, so it ${s === "outline" ? "plans without any facts" : s === "draft" ? "writes without an outline and rambles" : "has nothing proper to check"}.`;
+        good = false;
+      } else msg = OUT[s];
+    }
+    if (!good) ok = false;
+    log.push({ i, good, msg, name: s === "none" ? "(empty)" : STEPS[s].name });
+  });
+  return { ok, log };
+}
+// </logic>
+
+const $ = (id) => document.getElementById(id);
+$("puzzleText").textContent = PUZZLE;
+function showThink() {
+  const q = $("qSel").value, m = document.querySelector("input[name=mode]:checked").value;
+  const r = THINK[q][m];
+  $("puzzleText").hidden = q !== "hard";
+  let html = "";
+  if (m === "think") html += `<p><b>💭 SleighGPT's thinking:</b></p><div class="thinking">${r.thinking}</div>`;
+  html += `<div class="output">SleighGPT: ${r.answer}</div>`;
+  if (q === "hard") html += r.ok
+    ? `<p>✅ Correct. Each step used the result of the step before, and it even checked the total.</p>`
+    : `<p>❌ Wrong! It grabbed "40 - 15 = 25" (Village C's share) and blurted it as the answer, skipping the last subtraction.</p>`;
+  else html += m === "think"
+    ? `<p>Same answer as blurting. Thinking cost a little extra time for nothing. With adaptive thinking, a real model would usually just answer an easy question like this directly.</p>`
+    : `<p>✅ Easy questions don't need scrap paper.</p>`;
+  $("thinkOut").innerHTML = html;
+}
+$("qSel").onchange = showThink;
+$("modeSet").addEventListener("change", showThink);
+showThink();
+
+function renderLog(res) {
+  return res.log.map((l) => `<div class="step-out${l.good ? "" : " bad"}"><b>Link ${l.i + 1}: ${l.name}</b><br>${l.good ? "➡️ " : "⚠️ "}${l.msg}</div>`).join("");
+}
+$("demoChain").onclick = () => {
+  const res = runChain(ORDER.map((s, i) => ({ step: s, from: i === 0 ? "request" : String(i - 1) })));
+  $("demoChainOut").innerHTML = `<div class="step-out"><b>Input:</b> the job request</div>` + renderLog(res);
+};
+
+const slots = $("slots");
+slots.innerHTML = [0, 1, 2, 3].map((i) => `<div class="slot"><h4>Link ${i + 1}</h4>
+  <label for="st${i}">What this link does</label>
+  <select id="st${i}"><option value="none">(choose a step)</option>${["guess", "draft", "review", "research", "publish", "outline"].map((k) => `<option value="${k}">${STEPS[k].name}</option>`).join("")}</select>
+  <label for="fr${i}">Its input comes from</label>
+  <select id="fr${i}"><option value="request">the job request</option>${[...Array(i).keys()].map((j) => `<option value="${j}">link ${j + 1}'s output</option>`).join("")}</select>
+  </div>`).join("");
+$("runChain").onclick = () => {
+  const res = runChain([0, 1, 2, 3].map((i) => ({ step: $("st" + i).value, from: $("fr" + i).value })));
+  let html = `<div class="step-out"><b>Input:</b> the job request</div>` + renderLog(res);
+  html += res.ok
+    ? `<p><b style="color:green">🔗 Unbreakable chain! Facts, then plan, then draft, then a review, each passing its output to the next.</b></p><div class="flag-found">${reveal("ITkhJis4OxcKBwI3HwULAjgJBzMENhMBHgkY")}</div>`
+    : `<p><b style="color:red">The chain broke.</b> Find the first ⚠️ link: that's the beauty of chaining, you can see exactly where it went wrong.</p>`;
+  $("chainOut").innerHTML = html;
+};
+</script>
+</body>
+</html>

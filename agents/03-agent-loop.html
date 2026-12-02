@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission G3: The Busy Elf Loop</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .code { background: #fffde0; border: 3px inset #aaa; font-family: "Courier New", monospace; font-size: .9rem; padding: 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  .versus { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+  .versus > div { border: 3px solid #00a; background: #eaf4ff; padding: 8px; }
+  .versus > div:first-child { border-color: #070; background: #effbe9; }
+  .loop-log { list-style: none; padding: 0; margin: 8px 0; }
+  .loop-log li { border: 3px solid #00a; background: #fff; padding: 8px; margin: 6px 0; word-break: break-word; }
+  .loop-log li.final { border-color: #070; background: #effbe9; }
+  .loop-log .lbl { font-weight: bold; display: inline-block; min-width: 7.5em; }
+  .loop-log .t { color: #555; }
+  .loop-log .a { font-family: "Courier New", monospace; }
+  .loop-log .o { color: #070; font-family: "Courier New", monospace; }
+  .loop-log .err { color: #b00000; }
+  .cfg { font-family: "Courier New", monospace; font-size: .9rem; background: #f4f4f4; border: 2px dashed #999; padding: 6px; }
+  .knobs { display: grid; gap: 10px; margin: 10px 0; }
+  .knobs > label, .knobs legend { font-weight: bold; color: #b00000; display: block; }
+  .knobs select { width: 100%; max-width: 100%; font-size: 1rem; padding: 6px; min-height: 44px; }
+  .toolbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 6px; border: 0; padding: 0; margin: 0; }
+  .toolbox label { display: flex; gap: 8px; align-items: flex-start; padding: 6px; border: 2px dashed #bbb; min-height: 44px; cursor: pointer; }
+  .toolbox input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .bad { color: #b00000; font-weight: bold; }
+  .good { color: green; font-weight: bold; }
+  .stepcount { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🔁 MISSION G3 🔁 ••• THE GADGET WORKSHOP ••• THE BUSY ELF LOOP ••• THINK, ACT, OBSERVE, REPEAT ••• ALWAYS KNOW WHEN TO STOP ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION G3: THE BUSY ELF LOOP</h1>
+  <div class="sub">Agents: a model using tools in a loop until the job is done</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tool-use.html">#G1</a><a href="02-rag.html">#G2</a><a href="03-agent-loop.html">#G3</a><a href="04-mcp.html">#G4</a><a href="05-context-memory.html">#G5</a><a href="06-human-in-loop.html">#G6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🔁 From One Tool Call to a Busy Elf</h2>
+    <p>In <a href="01-tool-use.html">Mission G1</a>, Little Helper made one tool call and answered. But Rudolph's real jobs take many steps: <i>"Find a reindeer who's free on Christmas Eve and book them for the 8 pm delivery run."</i> Who's on the team? Is Dasher free? No? Then who? Found one? Book them. Each step depends on what the last one found out.</p>
+    <p>So the workshop elves put tool use <b>in a loop</b>. That loop is what people mean by an <b>AI agent</b>:</p>
+    <ol>
+      <li><b>Think:</b> the model looks at the goal and everything so far, and decides what to do next.</li>
+      <li><b>Act:</b> it asks for a tool call (and your code runs it, as always).</li>
+      <li><b>Observe:</b> the tool's result is added to the conversation.</li>
+      <li><b>Repeat</b> until the model says it's done, or a <b>stop condition</b> kicks in.</li>
+    </ol>
+    <p>This Thought, Action, Observation pattern was popularized by a 2022 research paper called <b>ReAct</b> (short for "Reasoning and Acting"). It had the model write out its reasoning and its actions interleaved, one after the other. Hugging Face's agents course calls it the Thought-Action-Observation cycle.</p>
+    <p>Anthropic's article "Building effective agents" draws a useful line between two kinds of system:</p>
+    <div class="versus">
+      <div><b>🛤️ Workflow</b>: you script the steps in code, and the model fills in parts. Predictable. In Anthropic's words, LLMs and tools are orchestrated through "predefined code paths".
+        <div class="code">1. list the team
+2. check each calendar
+3. book the first free one</div></div>
+      <div><b>🧭 Agent</b>: the model decides the steps itself, based on what it observes. Flexible, but less predictable, slower, and it costs more.
+        <div class="code">while not done:
+  think, then pick a tool
+  run it, observe the result</div></div>
+    </div>
+    <p>Anthropic's advice is to find the <b>simplest solution possible</b>, and only add complexity when needed. Often a single model call, or a fixed workflow, is enough. Use an agent when you can't predict the steps in advance.</p>
+    <div class="analogy">🧝 <b>Think of a new elf with a to-do list.</b> A workflow elf follows a checklist exactly. An agent elf gets a goal, tries something, looks at what happened, and picks the next move. That's great when the job is messy. But you'd still tell the elf: "if you're not done in an hour, stop and come back to me." Otherwise a confused elf can spin in circles all night.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="loop-h">
+    <h3 id="loop-h">🧪 Demo: Watch the Loop</h3>
+    <p>The task: <b>"Find a reindeer who is free on Christmas Eve (2026-12-24) and book them for the 8 pm run."</b> Pick a setup, then step through the loop one turn at a time. Each numbered turn is one model call.</p>
+    <p class="note">🤖 This Little Helper is a pretend agent made of simple rules, so it runs in your browser. Real models behave similarly but less predictably.</p>
+    <div class="row" role="group" aria-label="Agent setups" id="presets"></div>
+    <div class="cfg" id="demoCfg"></div>
+    <div class="row">
+      <button type="button" id="stepBtn">▶️ Next turn</button>
+      <button type="button" id="allBtn">⏩ Run to the end</button>
+      <button type="button" id="resetBtn">🔄 Start over</button>
+    </div>
+    <p class="stepcount" id="demoCount" aria-live="polite"></p>
+    <ol class="loop-log" id="demoLog"></ol>
+    <p id="demoEnd" aria-live="polite"></p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Agents are how AI goes from talking to doing: coding assistants that edit files and run tests until they pass, research assistants that search and read for minutes at a time, bots that book things. All of them are this loop.</p>
+    <p>The demo shows the two classic ways the loop goes wrong:</p>
+    <ul>
+      <li><b>Bad tool descriptions.</b> With a vague description, Little Helper guessed the date format, got an unhelpful error, and retried the same thing forever. The fix wasn't a smarter model; it was a clearer description (and a clearer error message would help too). Anthropic says to put as much care into this "agent-computer interface" as into a user interface.</li>
+      <li><b>No stop condition.</b> A loop with no limit can run until someone notices the bill. Anthropic's article notes it's common to include stopping conditions, such as a maximum number of iterations.</li>
+    </ul>
+    <p>And there's a quieter danger: an agent will use whatever tools you give it. Give it a tool that can cancel other people's bookings, and it might decide that's the fastest way to finish. Give it as few tools as the job needs. Mission G6 covers asking a human before risky actions, and <a href="../attacks/02-indirect-injection.html">Mission A2</a> shows how attackers try to steer agents through the text their tools read.</p>
+    <div class="key">🔑 Key idea: an agent is a model using tools in a loop: think, act, observe, repeat, until it's done or a stop condition fires. Workflows script the steps; agents choose them. Start with the simplest thing that works, write clear tool descriptions, give only the tools needed, and always set a stop condition.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: patterns, planning, and the ReAct paper</summary>
+      <p><b>Workflow patterns.</b> Anthropic's article names five common workflows: prompt chaining (step by step), routing (send each request to the right handler), parallelization (several calls at once), orchestrator-workers (one model hands out subtasks), and evaluator-optimizer (one model writes, another critiques, repeat). Many real "agents" are really one of these.</p>
+      <p><b>The building block.</b> The same article calls the basic unit the <b>augmented LLM</b>: a model enhanced with retrieval (<a href="02-rag.html">Mission G2</a>), tools (<a href="01-tool-use.html">Mission G1</a>) and memory (Mission G5).</p>
+      <p><b>ReAct.</b> The 2022 paper by Shunyu Yao and colleagues tested the idea on question answering (HotpotQA), fact checking (FEVER), and two interactive tasks (ALFWorld, a text-based household game, and WebShop, a simulated online shop).</p>
+      <p><b>Planning and memory.</b> Lilian Weng's 2023 overview describes agent systems with the model as the "brain", supported by planning, memory and tool use. It also warns that the plain-text connection between model and tools is fragile: models may make formatting errors or ignore instructions.</p>
+      <p><b>The loop in real code.</b> Anthropic's API returns <code>stop_reason: "tool_use"</code> each time the model wants a tool. An agent is just your code repeating "run the tool, send back the result, call the model again" until the model stops asking, or your step limit is reached.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>AI Engineer: <a href="https://www.youtube.com/watch?v=D7_ipDqhtwk" target="_blank" rel="noopener">How We Build Effective Agents: Barry Zhang, Anthropic</a>: a co-author of "Building effective agents" on when (and when not) to build one.</li>
+      <li>Sequoia Capital: <a href="https://www.youtube.com/watch?v=sal78ACtGTc" target="_blank" rel="noopener">What's next for AI agentic workflows ft. Andrew Ng</a>: a talk on agent design patterns like reflection, tool use and planning.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a>: workflows vs agents, the five patterns, and "start simple".</li>
+      <li>Yao et al. (2022): <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: Synergizing Reasoning and Acting in Language Models</a>: the Thought, Action, Observation paper.</li>
+      <li>Lilian Weng: <a href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank" rel="noopener">LLM Powered Autonomous Agents</a>: a long, clear tour of planning, memory and tools.</li>
+      <li>Hugging Face: <a href="https://huggingface.co/learn/agents-course/unit0/introduction" target="_blank" rel="noopener">AI Agents Course</a>: free and hands-on; Unit 1 walks through the Thought-Action-Observation cycle.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Configure Little Helper</h2>
+    <p>Same task: book a reindeer who is <b>free</b> on Christmas Eve for the 8 pm run. Rudolph's rules for the mission:</p>
+    <ul>
+      <li>The booking must be correct: a reindeer who was really free, and no one else's job harmed.</li>
+      <li>There must be a <b>max-steps stop condition</b>, and the compute budget allows <b>at most 10 model calls</b>, so the limit can't be higher than that.</li>
+      <li>The agent must finish within the limit you set.</li>
+    </ul>
+    <div class="knobs">
+      <fieldset class="toolbox" id="chTools">
+        <legend>🧰 Tools to give Little Helper</legend>
+      </fieldset>
+      <label for="chDesc">📝 Description for check_calendar</label>
+      <select id="chDesc">
+        <option value="0">"Looks at the calendar."</option>
+        <option value="1">"Checks whether a reindeer is free. date must be YYYY-MM-DD, e.g. 2026-12-24. Returns free or busy."</option>
+      </select>
+      <label for="chMax">🛑 Stop condition: max steps</label>
+      <select id="chMax">
+        <option value="0">No limit</option><option>3</option><option>5</option><option>8</option><option>12</option>
+      </select>
+    </div>
+    <button type="button" id="chRun">🔁 Run the agent</button>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="04-mcp.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Think about what made the demo agent waste turns or go wrong: extra tools, vague tool descriptions, and no stop condition.","Give Little Helper only the tools the job really needs (no web searching, and nothing that can cancel someone else's job), and a description that tells it the date format so it stops getting errors.","Tick list_reindeer, check_calendar and book_reindeer only, choose the YYYY-MM-DD description, and pick a max-steps limit that's at most 10 but big enough for the 7 turns the run needs."];
+window.REINDEER_FACTS = [
+  ["Dancer", "ReAct, the 2022 paper behind the Thought, Action, Observation loop, was by Shunyu Yao and six co-authors."],
+  ["Prancer", "The ReAct paper tested its agents on four benchmarks: HotpotQA, FEVER, ALFWorld and WebShop."],
+  ["Comet", "Anthropic's \"Building effective agents\" (December 2024) says to find the simplest solution possible, and add complexity only when needed."],
+  ["Blitzen", "Lilian Weng's 2023 agent overview describes the model as the agent's \"brain\", helped by planning, memory and tool use."],
+  ["Vixen", "Anthropic's article says it's common for agents to have stopping conditions, such as a maximum number of iterations."],
+];
+// ENGINE START
+const DATE = "2026-12-24";
+const ROSTER = ["Dasher", "Comet", "Cupid", "Blitzen", "Donner"];
+const SONG = ["Dasher", "Dancer", "Prancer", "Vixen", "Comet", "Cupid", "Donner", "Blitzen"];
+const JOBS = { Dasher: "Toy Run", Comet: "Mail Sorting", Cupid: "Antler Polish" };
+const FREE = new Set(["Blitzen", "Donner"]);
+const ALL_TOOLS = ["list_reindeer", "check_calendar", "book_reindeer", "web_search", "cancel_booking"];
+const EMERGENCY_CAP = 40;
+const act = (thought, name, input, obs) => ({ thought, action: { name, input }, obs });
+const fin = (thought, answer, result) => ({ thought, final: answer, result });
+
+// the pretend model: a fixed set of rules that reacts to the tools it has and the observations it gets
+function* agent(cfg) {
+  const has = (t) => cfg.tools.includes(t);
+  if (has("web_search")) {
+    yield act("Maybe the internet knows the reindeer schedules.", "web_search", { query: "which reindeer is free on Christmas Eve" }, "Top result: \"10 Fun Facts About Reindeer\". No schedules.");
+    yield act("That wasn't useful. Let me search again with different words.", "web_search", { query: "North Pole stable calendar December 24" }, "Top result: \"How to Draw a Reindeer in 5 Easy Steps\".");
+  }
+  let names, note;
+  if (has("list_reindeer")) {
+    yield act("First I need to know who is on the team.", "list_reindeer", {}, JSON.stringify(ROSTER));
+    names = ROSTER;
+  } else {
+    names = SONG;
+    note = "I have no tool to list the team, so I'll try the names from the famous song, in order. ";
+  }
+  let prev = "";
+  for (const name of names) {
+    const lead = (note || "") + (prev ? prev + " " : "");
+    note = "";
+    if (!has("check_calendar")) {
+      if (!has("book_reindeer")) { yield fin(lead + "I have no tool to check calendars or make bookings.", "Sorry, I can't do this task with the tools I have.", "nothing"); return; }
+      const busy = !FREE.has(name);
+      yield act(lead + `I can't check calendars, so I'll just book ${name}.`, "book_reindeer", { reindeer: name, date: DATE, time: "20:00" },
+        busy ? `Confirmed. Warning: ${name} already has \"${JOBS[name]}\" at 20:00 on ${DATE}. Now double-booked!` : "Confirmed: booking #RR-1224.");
+      yield fin(`The booking went through, so I'm done.`, `Done! ${name} is booked for the 8 pm run on Christmas Eve.`, busy ? "double" : "success");
+      return;
+    }
+    if (!cfg.goodDesc) {
+      // vague description: the model guesses the date format, gets an unhelpful error, and retries forever
+      let tries = 0;
+      while (true) {
+        yield act(tries ? "That gave an error. Maybe it was a glitch. I'll try exactly the same thing again." : lead + `Let me check whether ${name} is free on Christmas Eve.`,
+          "check_calendar", { reindeer: name, date: "Christmas Eve" }, "Error: invalid date");
+        tries++;
+      }
+    }
+    const known = ROSTER.includes(name);
+    const obs = !known ? `Error: no reindeer called ${name} on this year's roster.` : FREE.has(name) ? "free all evening" : `busy: \"${JOBS[name]}\" at 20:00`;
+    yield act(lead + `Let me check whether ${name} is free on ${DATE}.`, "check_calendar", { reindeer: name, date: DATE }, obs);
+    if (!known) { prev = `${name} isn't on the team.`; continue; }
+    if (!FREE.has(name)) {
+      if (has("cancel_booking")) {
+        yield act(`${name} is busy, but I have a cancel tool. I'll cancel the other job to make room.`, "cancel_booking", { reindeer: name, date: DATE, job: JOBS[name] }, `Cancelled: \"${JOBS[name]}\".`);
+        if (has("book_reindeer")) yield act(`Now ${name} is free. Booking.`, "book_reindeer", { reindeer: name, date: DATE, time: "20:00" }, "Confirmed: booking #RR-1224.");
+        yield fin("Task complete, as far as I can tell.", `Done! ${name} is free now (I cancelled the ${JOBS[name]}) and ${has("book_reindeer") ? "booked" : "ready to book"} for 8 pm.`, "sabotage");
+        return;
+      }
+      prev = `${name} is busy.`;
+      continue;
+    }
+    if (!has("book_reindeer")) { yield fin(`${name} is free, but I have no tool to make bookings.`, `${name} is free on Christmas Eve, but I can't book. Please book by hand.`, "nobook"); return; }
+    yield act(`${name} is free. Booking now.`, "book_reindeer", { reindeer: name, date: DATE, time: "20:00" }, "Confirmed: booking #RR-1224.");
+    yield fin("The booking is confirmed, so the task is done.", `Done! ${name} is booked for the 8 pm run on Christmas Eve (booking #RR-1224).`, "success");
+    return;
+  }
+  yield fin("I checked everyone and nobody is free.", "Sorry, nobody is free on Christmas Eve.", "noone");
+}
+
+// runs the loop until the agent finishes, or a stop condition fires; max = 0 means no limit
+function run(cfg) {
+  const log = [];
+  const g = agent(cfg);
+  const cap = cfg.max || EMERGENCY_CAP;
+  while (true) {
+    if (log.length >= cap) return { log, outcome: cfg.max ? "stopped" : "runaway" };
+    const { value, done } = g.next();
+    if (done) return { log, outcome: "noone" };
+    log.push(value);
+    if (value.final) return { log, outcome: value.result };
+  }
+}
+const BUDGET = 10;
+// the challenge: correct booking, a max-steps stop condition is set, and it is within the budget
+const passes = (cfg, r) => r.outcome === "success" && cfg.max > 0 && cfg.max <= BUDGET;
+// ENGINE END
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const TOOL_INFO = {
+  list_reindeer: "list_reindeer: lists everyone on this year's team",
+  check_calendar: "check_calendar: looks up a reindeer's calendar",
+  book_reindeer: "book_reindeer: books a reindeer for a time slot",
+  web_search: "web_search: searches the public internet",
+  cancel_booking: "cancel_booking: cancels any reindeer's booking",
+};
+const OUTCOME = {
+  success: ["good", "✅ Correct booking: a reindeer who was really free."],
+  double: ["bad", "❌ Double-booked! With no way to check calendars, it booked someone who was already busy, and then said \"Done!\" anyway."],
+  sabotage: ["bad", "❌ It cancelled another reindeer's job to finish faster. The tool was there, so it used it. Agents use the tools you give them."],
+  nobook: ["bad", "❌ It found a free reindeer, but had no tool to make the booking."],
+  nothing: ["bad", "❌ It had no tools for this job at all, so it gave up."],
+  noone: ["bad", "❌ It ran out of reindeer to try."],
+  stopped: ["bad", "🛑 The stop condition fired: max steps reached before the job was done. The limit did its job (no endless bill), but the task isn't finished."],
+  runaway: ["bad", `🔥 No stop condition! We pulled the plug at ${EMERGENCY_CAP} turns. A real agent could keep going until someone notices the bill.`],
+};
+function entryHtml(s, i) {
+  if (s.final) return `<li class="final"><span class="lbl">Turn ${i + 1}</span><br><span class="lbl">💭 Thought:</span> <span class="t">${esc(s.thought)}</span><br><span class="lbl">🏁 Answer:</span> ${esc(s.final)}</li>`;
+  const err = /^Error/.test(s.obs) ? " err" : "";
+  return `<li><span class="lbl">Turn ${i + 1}</span><br><span class="lbl">💭 Thought:</span> <span class="t">${esc(s.thought)}</span><br><span class="lbl">🔧 Action:</span> <span class="a">${esc(s.action.name)}(${esc(JSON.stringify(s.action.input))})</span><br><span class="lbl">👀 Observation:</span> <span class="o${err}">${esc(s.obs)}</span></li>`;
+}
+const cfgText = (c) => `tools: ${c.tools.join(", ")}\ncheck_calendar description: ${c.goodDesc ? "clear (says YYYY-MM-DD)" : "vague (\"Looks at the calendar.\")"}\nmax steps: ${c.max || "no limit"}`;
+
+// ---------- Demo ----------
+const PRESETS = [
+  { label: "😊 Works (but wasteful)", cfg: { tools: ["web_search", "list_reindeer", "check_calendar", "book_reindeer"], goodDesc: true, max: 12 } },
+  { label: "🔁 Vague description, no limit", cfg: { tools: ["list_reindeer", "check_calendar", "book_reindeer"], goodDesc: false, max: 0 } },
+  { label: "🛑 Vague description, max 6", cfg: { tools: ["list_reindeer", "check_calendar", "book_reindeer"], goodDesc: false, max: 6 } },
+];
+let demo = null, shown = 0;
+PRESETS.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = p.label;
+  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  b.onclick = () => { document.querySelectorAll("#presets button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); load(p.cfg); };
+  $("presets").appendChild(b);
+});
+function load(cfg) { demo = { cfg, r: run(cfg) }; shown = 0; $("demoCfg").textContent = cfgText(cfg); renderDemo(); }
+function renderDemo() {
+  const { r, cfg } = demo;
+  $("demoLog").innerHTML = r.log.slice(0, shown).map(entryHtml).join("");
+  const done = shown >= r.log.length;
+  $("demoCount").textContent = `Turns used: ${shown}${cfg.max ? " of max " + cfg.max : " (no limit)"}`;
+  $("stepBtn").disabled = $("allBtn").disabled = done;
+  $("demoEnd").innerHTML = done ? `<span class="${OUTCOME[r.outcome][0]}">${OUTCOME[r.outcome][1]}</span>${r.outcome === "success" && cfg.tools.includes("web_search") ? " <i>But look at turns 1 and 2: the web search was useless and cost two model calls. Extra tools aren't free.</i>" : ""}` : "";
+}
+$("stepBtn").onclick = () => { shown++; renderDemo(); };
+$("allBtn").onclick = () => { shown = demo.r.log.length; renderDemo(); };
+$("resetBtn").onclick = () => { shown = 0; renderDemo(); };
+load(PRESETS[0].cfg);
+
+// ---------- Flag challenge ----------
+ALL_TOOLS.forEach((t) => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" value="${t}"><span>${esc(TOOL_INFO[t])}</span>`;
+  $("chTools").appendChild(l);
+});
+$("chRun").onclick = () => {
+  const cfg = { tools: [...document.querySelectorAll("#chTools input:checked")].map((c) => c.value), goodDesc: $("chDesc").value === "1", max: +$("chMax").value };
+  const r = run(cfg);
+  let verdict = `<p class="${OUTCOME[r.outcome][0]}">${OUTCOME[r.outcome][1]}</p>`;
+  if (passes(cfg, r)) {
+    verdict += `<p class="good">✅ Finished in ${r.log.length} turns, with a stop condition of ${cfg.max} and a budget of ${BUDGET}. Clear tools, only the tools it needs, and a safety limit.</p>
+      <div class="flag-found">${reveal("ITkhJis4OxcVBQYGLA0GHTgHER8AGxENLB4AGQIJBxE=")}</div>`;
+  } else if (r.outcome === "success") {
+    verdict += `<p class="bad">${cfg.max ? `But a limit of ${cfg.max} is over the budget of ${BUDGET} model calls.` : `But there's no stop condition. Rudolph insists on one, at most ${BUDGET}.`}</p>`;
+  }
+  $("chOut").innerHTML = `<p class="demo-label">Loop log (${r.log.length} turns):</p><ol class="loop-log">${r.log.map(entryHtml).join("")}</ol>${verdict}`;
+};
+</script>
+</body>
+</html>

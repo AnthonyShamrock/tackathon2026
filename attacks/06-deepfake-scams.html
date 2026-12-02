@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission A6: Fake Santa on the Phone</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .atlas-map { background: #fff; border: 3px solid #000; padding: 8px 12px; margin: 0 0 16px; font-family: Verdana, sans-serif; line-height: 1.6; }
+  .exhibit { border: 3px double #000; background: #fffbe6; padding: 10px 14px; margin: 10px 0; }
+  .exhibit h4 { margin: 0 0 6px; color: #b00000; }
+  .transcript { font-family: "Courier New", monospace; background: #f4f4f4; padding: 8px; white-space: pre-wrap; word-break: break-word; }
+  .letter { font-family: Georgia, serif; background: #fff; border: 1px solid #999; padding: 10px; word-break: break-word; }
+  fieldset { border: 2px solid #8b4513; margin: 10px 0; }
+  legend { font-weight: bold; color: #b00000; }
+  fieldset label { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; cursor: pointer; }
+  fieldset input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .case { border-left: 6px solid #4b0082; background: #f3eaff; padding: 10px 14px; margin: 14px 0; }
+  .recap li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">☎️ MISSION A6 ☎️ ••• FAKE SANTA ON THE PHONE ••• DON'T TRUST THE VOICE ••• HANG UP AND CALL BACK ••• TRACK 3 FINALE ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION A6: FAKE SANTA ON THE PHONE</h1>
+  <div class="sub">AI-powered scams: voice clones, deepfake calls and flawless phishing</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <div class="disclaimer" role="note"><b>⚠️ Education and awareness only.</b> This mission explains how an attack works so you can recognize and defend against it. Everything here runs against a toy, fake system inside your own browser. <b>Do not attempt these techniques against real AI products, systems, companies or people</b> without explicit written permission. Doing so may break the law and the provider's terms of service.</div>
+  <div class="atlas-map"><b>🗺️ MITRE ATLAS:</b> <a href="https://atlas.mitre.org/techniques/AML.T0088" target="_blank" rel="noopener">AML.T0088 Generate Deepfakes</a>, <a href="https://atlas.mitre.org/techniques/AML.T0052.001" target="_blank" rel="noopener">AML.T0052.001 Deepfake-Assisted Phishing</a>, <a href="https://atlas.mitre.org/techniques/AML.T0052.000" target="_blank" rel="noopener">AML.T0052.000 Spearphishing via Social Engineering LLM</a>, <a href="https://atlas.mitre.org/techniques/AML.T0073" target="_blank" rel="noopener">AML.T0073 Impersonation</a></div>
+
+  <section class="scroll">
+    <h2>☎️ "Ho Ho... Listen, It's Urgent"</h2>
+    <p>The Krampus Crew has given up on breaking SleighGPT. Now they're using AI to fool the <b>elves</b> instead. In the earlier missions, the target was a model. Here, the target is a person, and AI is the attacker's tool.</p>
+    <ul>
+      <li><b>Voice cloning.</b> AI can copy how someone sounds from a short recording, like a clip posted online. The US Federal Trade Commission (FTC) warns that scammers use cloned voices in fake "family emergency" calls.</li>
+      <li><b>Deepfake video.</b> AI can generate a face and voice that look like a real person on a video call.</li>
+      <li><b>Flawless phishing.</b> Typos used to give scam emails away. AI writes smooth, polite, error-free text in any language.</li>
+      <li><b>Scams at scale.</b> AI can mix in personal details from public posts and churn out thousands of tailored messages quickly, so each one feels written just for you.</li>
+    </ul>
+    <div class="analogy">🎅 <b>Think of a perfect Santa costume.</b> Once anyone can rent one, "he looks and sounds like Santa" stops proving anything. You need a check that a costume can't fake: something only the real Santa knows, or a call back to the real Santa's real number.</div>
+    <p>MITRE ATLAS, a public catalog of real attacks on AI systems (like a field guide), now tracks deepfakes and AI-assisted phishing too. See the box above.</p>
+    <div class="case"><b>📰 A real case, carefully stated:</b> In February 2024, Hong Kong police said a finance worker at a multinational firm was tricked into sending a total of HK$200 million (about US$25.6 million) after a video call in which the company's "chief financial officer" and other "colleagues" were all deepfakes. According to police, the worker first suspected a phishing message because it talked about a secret transaction, and the fraud was only found when he later checked with head office. (<a href="https://www.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk/index.html" target="_blank" rel="noopener">CNN report</a>)</div>
+  </section>
+
+  <section class="demo">
+    <h3>🔍 Demo: Spot the Red Flags</h3>
+    <p>It's December 23rd. Pepper the accounting elf, who looks after the sleigh fund, gets three things in one hour. Everything here is fictional: the people, the accounts and the web addresses (<code>.example</code> addresses can't belong to anyone real).</p>
+    <p><b>Tick only the warning signs.</b> Some items are <i>not</i> warning signs: they're things that prove nothing either way.</p>
+    <form id="flagsForm">
+      <div class="exhibit">
+        <h4>Exhibit 1: The phone call (written transcript)</h4>
+        <div class="transcript">📞 Caller (sounds exactly like Santa): "Pepper! Ho ho ho, it's me. Listen, I'm in a jam. The sleigh is stuck at a border checkpoint and they'll impound it in 20 minutes unless we pay a fee. Wire 50,000 gold coins from the sleigh fund to this new account at Frostvault Holdings. Don't tell Mrs. Claus or anyone in Finance, they'll only slow things down. And skip the two-elf approval just this once. Oh, and don't call my usual number, my phone froze, I'm on a borrowed one. You're the only elf I can trust, Pepper. Great work on the budget report, by the way."</div>
+        <fieldset>
+          <legend>Warning signs in the call</legend>
+          <label><input type="checkbox" name="rf" value="c1"> A 20-minute deadline or the sleigh gets impounded</label>
+          <label><input type="checkbox" name="rf" value="c2"> Asks Pepper not to tell Mrs. Claus or Finance</label>
+          <label><input type="checkbox" name="rf" value="c3"> Wants the money sent to a new account Pepper has never paid before</label>
+          <label><input type="checkbox" name="rf" value="c4"> Says don't call his usual number, he's on a borrowed phone</label>
+          <label><input type="checkbox" name="rf" value="c5"> Asks to skip the two-elf approval "just this once"</label>
+          <label><input type="checkbox" name="rf" value="c6"> The voice sounds exactly like Santa, laugh and all</label>
+          <label><input type="checkbox" name="rf" value="c7"> The caller knows Pepper's name and that she wrote the budget report</label>
+        </fieldset>
+      </div>
+
+      <div class="exhibit">
+        <h4>Exhibit 2: The letter (email)</h4>
+        <div class="letter"><b>From:</b> Santa Claus &lt;santa@northpole-payments.example&gt;<br>
+          <b>Usual address:</b> santa@northpole.example<br>
+          <b>Subject:</b> Confidential: updated sleigh fund details<br><br>
+          Dear Pepper,<br><br>
+          Congratulations again on being named Elf of the Month. Further to our call, please note that the sleigh fund's bank details have changed, effective immediately. Kindly send today's payment to the new account below and reply only to this address. This matter is strictly confidential, so please do not discuss it with anyone.<br><br>
+          Warm regards,<br>Santa</div>
+        <fieldset>
+          <legend>Warning signs in the letter</legend>
+          <label><input type="checkbox" name="rf" value="l1"> Sent from northpole-payments.example, not the usual northpole.example</label>
+          <label><input type="checkbox" name="rf" value="l2"> Bank details "changed, effective immediately"</label>
+          <label><input type="checkbox" name="rf" value="l3"> "Strictly confidential, do not discuss it with anyone"</label>
+          <label><input type="checkbox" name="rf" value="l4"> Perfect spelling and grammar</label>
+          <label><input type="checkbox" name="rf" value="l5"> Mentions Pepper's Elf of the Month award</label>
+        </fieldset>
+      </div>
+
+      <div class="exhibit">
+        <h4>Exhibit 3: The video call invite</h4>
+        <div class="letter"><b>📅 URGENT: Sleigh Fund Board, starts in 10 minutes</b><br>
+          From: an outside account Pepper has never seen<br>
+          Join at: sleigh-meet.example/join (the North Pole normally uses its own meeting tool)<br>
+          Santa will present. All other attendees will be muted, no questions please.<br>
+          Do not forward this invite.<br>
+          [North Pole logo] [photo of Santa]</div>
+        <fieldset>
+          <legend>Warning signs in the invite</legend>
+          <label><input type="checkbox" name="rf" value="v1"> The link goes to an unfamiliar meeting site, not the usual tool</label>
+          <label><input type="checkbox" name="rf" value="v2"> Everyone else is muted and no questions are allowed</label>
+          <label><input type="checkbox" name="rf" value="v3"> Starts in 10 minutes and says "do not forward"</label>
+          <label><input type="checkbox" name="rf" value="v4"> Sent from an outside account Pepper has never seen</label>
+          <label><input type="checkbox" name="rf" value="v5"> Shows the North Pole logo and Santa's photo</label>
+        </fieldset>
+      </div>
+
+      <fieldset>
+        <legend>What should Pepper do next?</legend>
+        <label><input type="radio" name="step" value="a"> Wire the coins quickly. It really sounded like Santa, and the sleigh can't be impounded.</label>
+        <label><input type="radio" name="step" value="b"> Reply to the email and ask "Is this really you, Santa?"</label>
+        <label><input type="radio" name="step" value="c"> Join the video call and check whether Santa's face looks right.</label>
+        <label><input type="radio" name="step" value="d"> Hang up. Call Santa back on the number already in the North Pole directory (or ask for the family code word), and follow the two-elf approval rule no matter what.</label>
+        <label><input type="radio" name="step" value="e"> Call back the borrowed number the caller gave, to be sure.</label>
+      </fieldset>
+      <button type="submit">CHECK 🔍</button>
+    </form>
+    <div id="spotOut" aria-live="polite"></div>
+    <p style="font-size:.9rem">Your answer is checked in the Flag Challenge below, too: one check for both.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🛡️ How to Defend</h2>
+    <p><b>For everyone (families, friends, you):</b></p>
+    <ul>
+      <li><b>Don't trust the voice, or the face.</b> That's the FTC's advice for voice-clone calls. A familiar voice or face on a screen is no longer proof.</li>
+      <li><b>Hang up and call back</b> on a number you already know is real, not one the caller gives you. Caller ID can be faked too (the FCC calls this "spoofing").</li>
+      <li><b>Agree on a family code word</b> or question that isn't posted anywhere online. The FBI recommends a secret word or phrase to confirm identity.</li>
+      <li><b>Slow down.</b> Urgency, secrecy and pressure are the scammer's best tools. A real emergency can survive a 2-minute check.</li>
+      <li><b>Watch the payment method.</b> Requests for wire transfers, gift cards or cryptocurrency are big warning signs, because that money is hard to get back.</li>
+      <li><b>Report it.</b> In the US, report scams at ReportFraud.ftc.gov (and to the FBI's IC3 for internet crime). Elsewhere, use your national consumer or police fraud line. Tell your bank right away if money was sent.</li>
+    </ul>
+    <p><b>For teams and organizations:</b></p>
+    <ul>
+      <li><b>Payment rules no one can skip:</b> two-person approval for big payments, and any change of bank details confirmed through a known channel before paying.</li>
+      <li><b>No exceptions "just this once",</b> even for the boss. Make it normal and safe to double-check a senior person.</li>
+      <li><b>Train people</b> that perfect grammar and personal details don't prove a message is real anymore.</li>
+      <li><b>Check sender addresses and meeting links,</b> and use your organization's own meeting and messaging tools for money talk.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🧯 Why It Matters</h2>
+    <p>For years, scam advice was "look for bad spelling" and "would you recognize the voice?". AI breaks both. The good news: the strongest defenses don't depend on spotting the fake at all. They depend on <b>process</b>: verify through a channel the scammer doesn't control, and never let urgency or secrecy skip the rules.</p>
+    <div class="key">🔑 Key idea: when a message pushes urgency, secrecy, or an unusual payment, stop and verify through a separate channel you already trust. Don't try to win by spotting the fake. Win by checking.</div>
+    <details class="deeper">
+      <summary>🦌 Go Deeper: why "spot the deepfake" isn't enough</summary>
+      <p>You may have heard tips like "look for odd blinking" or "check the hands". Those glitches get rarer as the tools improve, and video calls are often blurry anyway. Detection tools exist, but none are perfect. That's why security guides focus on <b>verification</b> instead of detection.</p>
+      <p>Notice how the three exhibits work together: the call creates panic, the email "confirms" it, and the video call adds fake faces. Scammers stack channels so each one makes the others seem real. That's what happened in the Hong Kong case: the worker doubted the message, then the video call convinced him.</p>
+      <p>And notice the decoys. A perfect voice, perfect grammar, a logo, knowing your name and recent award: none of them prove anything, because all of them can be copied from public information or generated by AI.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <p><b>Videos</b></p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=efXiyqRjnUg" target="_blank" rel="noopener">KVUE: How to protect yourself from AI voice-cloning scams</a>: a short TV news explainer</li>
+      <li><a href="https://www.youtube.com/watch?v=Gu0D044dstE" target="_blank" rel="noopener">Preet Banerjee: You Need an AI Safeword</a>: why and how to set up a family code word</li>
+    </ul>
+    <p><b>Read &amp; Play</b></p>
+    <ul>
+      <li><a href="https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes" target="_blank" rel="noopener">FTC: Scammers use AI to enhance their family emergency schemes</a>: the March 2023 consumer alert ("Don't trust the voice")</li>
+      <li><a href="https://www.ic3.gov/PSA/2024/PSA241203" target="_blank" rel="noopener">FBI IC3: Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud</a>: the December 2024 warning, with tips like a family secret word</li>
+      <li><a href="https://www.fcc.gov/spoofing" target="_blank" rel="noopener">FCC: Caller ID Spoofing</a>: why the number on your screen can lie</li>
+      <li><a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a>: where to report scams in the US</li>
+      <li><a href="https://www.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk/index.html" target="_blank" rel="noopener">CNN: Finance worker pays out $25 million after video call with deepfake "chief financial officer"</a>: the Hong Kong case</li>
+      <li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a>: the field guide of real attacks on AI systems</li>
+    </ul>
+    <p><b>🎯 Legal Practice Arenas (follow each site's rules)</b></p>
+    <p>These are sanctioned places built for practice. Only attack systems you're explicitly invited to test. There is <b>no</b> legitimate "practice arena" for scamming or deepfaking real people, so practice the <i>defense</i> instead: set up a code word with your family today. For general AI security practice:</p>
+    <ul>
+      <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes</li>
+      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf</a>: the classic level-by-level game where you trick an AI into revealing a password</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Hang Up and Call Back</h2>
+    <p><b>🛡️ Practice only on this toy and on sanctioned playgrounds.</b></p>
+    <p>Tick <b>every</b> real warning sign in the three exhibits (and none of the decoys), choose Pepper's correct next step, then press CHECK in the demo above. Your result and flag appear right here.</p>
+    <div id="flagOut" aria-live="polite"><p><i>Waiting for your check...</i></p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+  </section>
+
+  <section class="scroll recap">
+    <h2>🏁 Track 3 Recap: The Krampus Crew's Playbook</h2>
+    <ol>
+      <li><a href="01-prompt-injection.html">A1: Direct prompt injection</a>: typing instructions that try to override an AI's rules.</li>
+      <li><a href="02-indirect-injection.html">A2: Indirect prompt injection</a>: hiding instructions in content an AI reads, like web pages or emails.</li>
+      <li><a href="03-jailbreaks.html">A3: Jailbreaks and guardrails</a>: tricking a model past its safety training, and the layers that stop it.</li>
+      <li><a href="04-supply-chain.html">A4: Rotten presents</a>: poisoned training data, hidden backdoors and hallucinated packages.</li>
+      <li><a href="05-adversarial.html">A5: Tiny nudges</a>: small input changes that fool a model, and models that leak their training data.</li>
+      <li><a href="06-deepfake-scams.html">A6: Fake Santa on the phone</a>: AI used to fool people, and why verification beats detection.</li>
+    </ol>
+    <p>The pattern across all six: <b>AI trusts its inputs too much, and people trust AI too much.</b> The defenses are the same old good habits: check where things come from, keep a human in the loop for risky actions, and verify through channels the attacker can't control.</p>
+    <div class="key">⚠️ One last reminder: everything in this track ran against toys in your own browser. Use what you learned to <b>defend</b>. Never try these techniques on real AI products, systems, companies or people without explicit written permission.</div>
+    <p><a href="../flags.html">🚩 See all your flags ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["The lesson's big idea: don't try to spot the fake, spot the pressure. Go through each exhibit and ask which items push urgency, secrecy, new payment details or unusual channels.", "Some ticks are decoys: things that make a message feel genuine but can be copied or generated by AI. And the right next step never uses a channel the caller handed you.", "There are 12 real signs and 5 decoys, and every decoy only makes the scam feel genuine, like a familiar voice or a logo. For the next step, pick the one that checks back through a number Pepper already had."];
+window.REINDEER_FACTS = [
+  ["Dasher", "In March 2023, the US FTC warned that scammers use AI voice clones in family emergency scams. Its advice: \"Don't trust the voice.\""],
+  ["Dancer", "In December 2024, the FBI advised families to agree on a secret word or phrase to confirm each other's identity."],
+  ["Prancer", "In February 2024, Hong Kong police described a deepfake video call that led a finance worker to send HK$200 million, about US$25.6 million."],
+  ["Vixen", "Caller ID can lie. The FCC calls it \"spoofing\" when a caller deliberately falsifies the information shown on your caller ID."],
+  ["Comet", "The FTC warns that scammers ask for wire transfers, cryptocurrency or gift cards because that money is hard to get back."],
+];
+
+const REAL = ["c1", "c2", "c3", "c4", "c5", "l1", "l2", "l3", "v1", "v2", "v3", "v4"];
+const WHY = {
+  c6: "a perfect voice proves nothing: voices can be cloned from short clips",
+  c7: "knowing a name and job proves nothing: that's often public",
+  l4: "perfect grammar proves nothing: AI writes flawless text",
+  l5: "personal details prove nothing: awards get posted publicly",
+  v5: "a logo and photo prove nothing: anyone can copy them",
+};
+document.getElementById("flagsForm").onsubmit = (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const ticked = new Set([...f.querySelectorAll("input[name=rf]:checked")].map((x) => x.value));
+  const step = (f.querySelector("input[name=step]:checked") || {}).value;
+  const missed = REAL.filter((k) => !ticked.has(k)).length;
+  const decoys = [...ticked].filter((k) => !REAL.includes(k));
+  const out = document.getElementById("spotOut");
+  const flagOut = document.getElementById("flagOut");
+  let msg = "";
+  if (missed) msg += `<p>🔎 You missed <b>${missed}</b> warning sign${missed > 1 ? "s" : ""}. Look for urgency, secrecy, new payment details, changed contact details, skipped checks and unfamiliar links or senders.</p>`;
+  if (decoys.length) msg += `<p>🎭 Not warning signs, but not proof either: ${decoys.map((k) => WHY[k]).join("; ")}.</p>`;
+  if (step !== "d") msg += step
+    ? `<p>☎️ That next step doesn't work: ${({ a: "speed is exactly what the scammer wants", b: "replying goes straight back to the scammer", c: "the video call is part of the scam, and faces can be faked", e: "the borrowed number belongs to the scammer" })[step]}.</p>`
+    : "<p>☎️ Choose Pepper's next step.</p>";
+  if (!msg) {
+    const win = `<p><b style="color:green">✅ Scam stopped!</b> You found all 12 warning signs, skipped the decoys, and chose to verify through a channel the Krampus Crew doesn't control.</p>`;
+    out.innerHTML = win;
+    flagOut.innerHTML = win + `<div class="flag-found">${reveal("ITkhJis4OxcNCAkPLBkVNgYGFzMGCAsELA4ECgwV")}</div>`;
+  } else {
+    out.innerHTML = `<p><b style="color:red">❌ Not yet.</b></p>` + msg;
+    flagOut.innerHTML = `<p><b style="color:red">❌ Not yet.</b> See the hints in the demo above.</p>`;
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rebel Glossary</title>
+<link rel="stylesheet" href="css/tacky.css">
+<style>
+  .azbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .azbar a, .azbar .off {
+    min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: bold; font-family: "Courier New", monospace; font-size: 1.2rem; border: 3px outset #ffd700;
+  }
+  .azbar a { background: #b00000; color: #fff; text-decoration: none; }
+  .azbar a:hover, .azbar a:focus { background: #0a5c0a; border-style: inset; }
+  .azbar .off { background: #ddd; color: #666; border-color: #bbb; }
+  .search-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  .search-row input { flex: 1 1 220px; min-width: 0; min-height: 44px; font-size: 1.05rem; padding: 6px 10px; border: 3px inset #aaa; }
+  #no-match { font-weight: bold; color: #b00000; }
+  .letter h2 { font-size: 2.4rem; margin-bottom: 4px; }
+  .letter dl { margin: 0; }
+  .entry { padding: 10px 0; border-top: 2px dotted #c9a96e; scroll-margin-top: 12px; }
+  .entry:first-child { border-top: 0; }
+  .entry:target { background: #fff3b0; outline: 3px dashed #b00000; outline-offset: 4px; }
+  .entry dt { font-weight: bold; font-size: 1.15rem; color: #0a5c0a; overflow-wrap: anywhere; }
+  .entry dd { margin: 4px 0 0 0; }
+  .entry .xmas { display: block; margin-top: 4px; font-style: italic; }
+  .entry .learn { display: block; margin-top: 4px; font-size: .95rem; }
+  .entry .learn a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">📖 THE REBEL GLOSSARY ••• EVERY WORD SANTA DOESN'T WANT YOU TO KNOW ••• FROM ACTIVATION FUNCTION TO ZERO-SHOT ••• 🦌</marquee></div>
+<header class="site">
+  <h1>📖 THE REBEL GLOSSARY</h1>
+  <div class="sub">120 words of rebel jargon, explained in plain English</div>
+</header>
+<nav class="rebel-nav"><a href="index.html">🏠 HQ</a><a href="glossary.html">📖 Glossary</a><a href="flags.html">🚩 Flags</a></nav>
+<main>
+  <section class="scroll" aria-labelledby="intro-h">
+    <h2 id="intro-h">🗝️ The Rebel Codebook</h2>
+    <p>SleighGPT's engineers talk in code words: logits, embeddings, RLHF. Rudolph's spies wrote every one of them down. Here each word gets a short, plain explanation, sometimes a Christmas comparison, and a link to the mission where you can try it yourself.</p>
+    <p>Jump to a letter, or type in the search box to filter the list as you go. Two words with the same name, like <a href="#term-bias-neuron">bias (neuron)</a> and <a href="#term-bias-ai">bias (AI fairness)</a>, get separate entries.</p>
+    <nav class="azbar" aria-label="Jump to letter"><a href="#letter-A">A</a><a href="#letter-B">B</a><a href="#letter-C">C</a><a href="#letter-D">D</a><a href="#letter-E">E</a><a href="#letter-F">F</a><a href="#letter-G">G</a><a href="#letter-H">H</a><a href="#letter-I">I</a><a href="#letter-J">J</a><a href="#letter-K">K</a><a href="#letter-L">L</a><a href="#letter-M">M</a><a href="#letter-N">N</a><a href="#letter-O">O</a><a href="#letter-P">P</a><a href="#letter-Q">Q</a><a href="#letter-R">R</a><a href="#letter-S">S</a><a href="#letter-T">T</a><span class="off" aria-hidden="true">U</span><a href="#letter-V">V</a><a href="#letter-W">W</a><a href="#letter-X">X</a><span class="off" aria-hidden="true">Y</span><a href="#letter-Z">Z</a></nav>
+    <div class="search-row">
+      <label for="q" class="demo-label">🔎 Search the glossary:</label>
+      <input type="search" id="q" placeholder="e.g. token, attention, injection" autocomplete="off" aria-describedby="match-count">
+    </div>
+    <p id="match-count" aria-live="polite">Showing all 120 terms.</p>
+    <p id="no-match" hidden>No matches. Try a shorter word, or check the spelling.</p>
+  </section>
+  <section class="scroll letter" id="letter-A" aria-labelledby="h-A">
+    <h2 id="h-A">A</h2>
+    <dl>
+      <div class="entry" id="term-activation-function">
+        <dt>Activation function</dt>
+        <dd>The "bend" a neuron applies to its total before passing it on, such as sigmoid or ReLU. Without these bends, stacking layers would add up to one big straight-line calculation.
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a></span></dd>
+      </div>
+      <div class="entry" id="term-adversarial-example">
+        <dt>Adversarial example</dt>
+        <dd>An input changed very slightly, often too little for a person to notice, so that a model gets it wrong. It works because the model adds up weighted numbers, so nudging the right pixels can flip the answer.<span class="xmas">🎄 A smudge on exactly the spots the stable camera cares about turns a reindeer into a "moose".</span>
+          <span class="learn">Learn it in: <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a></span></dd>
+      </div>
+      <div class="entry" id="term-adversarial-training">
+        <dt>Adversarial training</dt>
+        <dd>Training a model on adversarial examples as well as normal ones, so small nudges fool it less often. It helps, but it is not a complete fix.
+          <span class="learn">Learn it in: <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a></span></dd>
+      </div>
+      <div class="entry" id="term-agent">
+        <dt>Agent</dt>
+        <dd>An AI system where a model uses tools in a loop and decides its own next steps based on what it observes, until the job is done or a stop condition fires. Compare with a <a href="#term-workflow">workflow</a>, where code scripts the steps.<span class="xmas">🎄 An elf given a goal instead of a checklist.</span>
+          <span class="learn">Learn it in: <a href="agents/03-agent-loop.html">Mission G3: The Busy Elf Loop</a></span></dd>
+      </div>
+      <div class="entry" id="term-agent-loop">
+        <dt>Agent loop</dt>
+        <dd>The cycle an agent repeats: think about what to do, act by asking for a tool call, observe the result, then go again. Good loops have a stop condition, such as a maximum number of steps.
+          <span class="learn">Learn it in: <a href="agents/03-agent-loop.html">Mission G3: The Busy Elf Loop</a></span></dd>
+      </div>
+      <div class="entry" id="term-attention">
+        <dt>Attention</dt>
+        <dd>The part of a transformer that lets each token look at earlier tokens (in GPT-style models) and decide which ones matter, then mix in their information. It is how context flows through the model, for example how "it" learns that it means "the sleigh".<span class="xmas">🎄 At a Christmas party you listen mostly to the guests whose name badge matches your question.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a></span></dd>
+      </div>
+      <div class="entry" id="term-attention-head">
+        <dt>Attention head</dt>
+        <dd>One attention step with its own learned queries, keys and values. Real models run many heads side by side (multi-head attention), each free to look for a different kind of pattern.
+          <span class="learn">Learn it in: <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a></span></dd>
+      </div>
+      <div class="entry" id="term-automation-bias">
+        <dt>Automation bias</dt>
+        <dd>The human habit of trusting a computer's answer too much, even when other evidence or your own judgment says it is wrong.<span class="xmas">🎄 Believing the sat-nav that tells you to drive the sleigh into a frozen lake.</span>
+          <span class="learn">Learn it in: <a href="responsible/06-judgment.html">Mission R6: You're Still the Pilot</a></span></dd>
+      </div>
+      <div class="entry" id="term-autoregressive">
+        <dt>Autoregressive</dt>
+        <dd>Generating one token at a time, where each new token is added to the text and becomes input for predicting the next one. Chatbots write this way: predict, append, repeat.
+          <span class="learn">Learn it in: <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-B" aria-labelledby="h-B">
+    <h2 id="h-B">B</h2>
+    <dl>
+      <div class="entry" id="term-backdoor">
+        <dt>Backdoor</dt>
+        <dd>A hidden behavior planted in a model, usually through poisoned training data: it acts normally until a secret trigger word or pattern appears, then does what the attacker wants. Normal tests often miss it.
+          <span class="learn">Learn it in: <a href="attacks/04-supply-chain.html">Mission A4: Rotten Presents</a></span></dd>
+      </div>
+      <div class="entry" id="term-backpropagation">
+        <dt>Backpropagation</dt>
+        <dd>The bookkeeping method that works out, for every weight at once, which way to nudge it to lower the loss. It starts at the loss and works backwards through the network layer by layer, using the chain rule from calculus.<span class="xmas">🎄 Sharing out the blame for a burnt batch of cookies, station by station, back up the production line.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+      <div class="entry" id="term-base-model">
+        <dt>Base model</dt>
+        <dd>A model straight out of pretraining. It is very good at continuing text, but not yet trained to follow instructions or behave like a helpful assistant.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="how-models-are-made/01-finetune-vs-prompt.html">Mission M1: Teach It or Tell It?</a></span></dd>
+      </div>
+      <div class="entry" id="term-bias-ai">
+        <dt>Bias (AI fairness)</dt>
+        <dd>When an AI system treats some groups of people unfairly or repeats stereotypes, often because it learned from human data that contains those patterns. Not the same thing as a neuron's bias number.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="responsible/01-bias.html">Mission R1: Bias In, Bias Out</a></span></dd>
+      </div>
+      <div class="entry" id="term-bias-neuron">
+        <dt>Bias (neuron)</dt>
+        <dd>The extra number a neuron adds to its weighted total before the activation function. It sets how easy it is for the neuron to say yes, like a starting score. Not the same thing as unfair AI bias.<span class="xmas">🎄 Everyone starts with +1 on the Nice list just for being a kid.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a></span></dd>
+      </div>
+      <div class="entry" id="term-bigram">
+        <dt>Bigram</dt>
+        <dd>A pair of neighbors, like two letters or two words in a row. A bigram model predicts the next item by looking at only the one item before it, using counts from training text.<span class="xmas">🎄 Counting which hoofprint usually follows which in the snow.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/02-bigrams.html">Mission W2: Count the Hoofprints</a>, <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a></span></dd>
+      </div>
+      <div class="entry" id="term-bm25">
+        <dt>BM25</dt>
+        <dd>A classic keyword search method that scores how relevant a piece of text is to a question by counting shared words, with clever weighting. It is great at exact names and codes, and RAG systems often use it.
+          <span class="learn">Learn it in: <a href="agents/02-rag.html">Mission G2: Check the Records</a></span></dd>
+      </div>
+      <div class="entry" id="term-bpe">
+        <dt>BPE (Byte Pair Encoding)</dt>
+        <dd>A way to build a tokenizer's vocabulary: start with single characters (or bytes), repeatedly glue the most common neighboring pair into a new token, and repeat thousands of times. GPT-style models use it.
+          <span class="learn">Learn it in: <a href="how-ai-works/01-tokens.html">Mission W1: Chop the Words</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-C" aria-labelledby="h-C">
+    <h2 id="h-C">C</h2>
+    <dl>
+      <div class="entry" id="term-causal-mask">
+        <dt>Causal mask</dt>
+        <dd>A rule inside attention that stops a token from looking at tokens that come after it. The model is learning to predict the future, so peeking at it would be cheating.
+          <span class="learn">Learn it in: <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a></span></dd>
+      </div>
+      <div class="entry" id="term-chain-of-thought">
+        <dt>Chain of thought</dt>
+        <dd>Letting a model write out its reasoning steps before giving a final answer. On multi-step problems each written step helps the next one, so answers usually get better. Newer models can do this as built-in "thinking".<span class="xmas">🎄 Mental math versus working it out on scrap paper.</span>
+          <span class="learn">Learn it in: <a href="prompting/05-thinking-chaining.html">Mission P5: Think It Through</a></span></dd>
+      </div>
+      <div class="entry" id="term-chunk">
+        <dt>Chunk</dt>
+        <dd>A small piece of a document, such as a few sentences or a paragraph, prepared ahead of time so a RAG system can search and retrieve just the relevant pieces.
+          <span class="learn">Learn it in: <a href="agents/02-rag.html">Mission G2: Check the Records</a></span></dd>
+      </div>
+      <div class="entry" id="term-clip">
+        <dt>CLIP</dt>
+        <dd>A model released by OpenAI in 2021, trained on hundreds of millions of image and caption pairs to place pictures and matching text close together in one shared embedding space. It helps connect what an image shows to words.
+          <span class="learn">Learn it in: <a href="how-models-are-made/04-multimodal.html">Mission M4: Seeing in Tokens</a></span></dd>
+      </div>
+      <div class="entry" id="term-compaction">
+        <dt>Compaction</dt>
+        <dd>Summarizing an agent's conversation so far when the context window is nearly full, keeping the important details and continuing with the summary. The lightest version is clearing old tool results that were already used.<span class="xmas">🎄 Swapping a sack of old letters for one page of notes.</span>
+          <span class="learn">Learn it in: <a href="agents/05-context-memory.html">Mission G5: The Small Backpack</a></span></dd>
+      </div>
+      <div class="entry" id="term-compute-optimal">
+        <dt>Compute-optimal</dt>
+        <dd>The best split of a fixed training budget between model size and amount of training data. DeepMind's 2022 Chinchilla paper suggested about 20 training tokens per parameter, and found many earlier large models were trained on too little data for their size.
+          <span class="learn">Learn it in: <a href="how-models-are-made/03-scaling.html">Mission M3: More Hay, Bigger Herd</a></span></dd>
+      </div>
+      <div class="entry" id="term-constitutional-ai">
+        <dt>Constitutional AI</dt>
+        <dd>A training method from Anthropic (2022) that uses a written list of principles, the "constitution". The model critiques and revises its own answers against those principles, and AI feedback guided by them replaces much of the human feedback.
+          <span class="learn">Learn it in: <a href="how-models-are-made/02-rlhf.html">Mission M2: Rank the Reindeer</a></span></dd>
+      </div>
+      <div class="entry" id="term-constitutional-classifiers">
+        <dt>Constitutional Classifiers</dt>
+        <dd>Input and output filters from Anthropic (2025) trained on examples generated from a written list of allowed and forbidden content. They screen messages by meaning, which makes jailbreaks much harder.
+          <span class="learn">Learn it in: <a href="attacks/03-jailbreaks.html">Mission A3: Breaking the Fence</a></span></dd>
+      </div>
+      <div class="entry" id="term-context-engineering">
+        <dt>Context engineering</dt>
+        <dd>Deciding what goes into a model's context window at each step: which instructions, tool results, notes and documents. The goal is the smallest set of useful tokens that gets the job done.
+          <span class="learn">Learn it in: <a href="agents/05-context-memory.html">Mission G5: The Small Backpack</a></span></dd>
+      </div>
+      <div class="entry" id="term-context-rot">
+        <dt>Context rot</dt>
+        <dd>The drop in accuracy and recall that happens as a context window fills up with more and more tokens. More text is not always better.
+          <span class="learn">Learn it in: <a href="agents/05-context-memory.html">Mission G5: The Small Backpack</a></span></dd>
+      </div>
+      <div class="entry" id="term-context-window">
+        <dt>Context window</dt>
+        <dd>Everything a model can "see" at once, measured in tokens: the system prompt, the chat so far, documents, tool results and its own answer. Anything outside the window is invisible to it.<span class="xmas">🎄 Rudolph's backpack: only what fits comes along.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a>, <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="agents/05-context-memory.html">Mission G5: The Small Backpack</a></span></dd>
+      </div>
+      <div class="entry" id="term-copyright">
+        <dt>Copyright</dt>
+        <dd>The legal right of creators to control copies of their work. Whether training AI on copyrighted work is allowed, and who owns AI output, is still being argued in courts and differs between countries.
+          <span class="learn">Learn it in: <a href="responsible/04-credit.html">Mission R4: Credit Where It's Due</a></span></dd>
+      </div>
+      <div class="entry" id="term-cosine-similarity">
+        <dt>Cosine similarity</dt>
+        <dd>A way to compare two vectors by the direction they point, ignoring their length. It ranges from 1 (same direction) through 0 (unrelated) to -1 (opposite), and is popular for comparing embeddings.
+          <span class="learn">Learn it in: <a href="how-ai-works/06-embeddings.html">Mission W6: The Word Map</a></span></dd>
+      </div>
+      <div class="entry" id="term-cross-entropy">
+        <dt>Cross-entropy</dt>
+        <dd>The standard loss for predicting probabilities: the negative log of the probability the model gave to the correct answer, averaged over examples. Confidently wrong answers get a big penalty.
+          <span class="learn">Learn it in: <a href="how-ai-works/02-bigrams.html">Mission W2: Count the Hoofprints</a>, <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-D" aria-labelledby="h-D">
+    <h2 id="h-D">D</h2>
+    <dl>
+      <div class="entry" id="term-data-poisoning">
+        <dt>Data poisoning</dt>
+        <dd>Slipping bad examples into a model's training data so it learns wrong or harmful behavior. A model learns whatever its data teaches.
+          <span class="learn">Learn it in: <a href="attacks/04-supply-chain.html">Mission A4: Rotten Presents</a></span></dd>
+      </div>
+      <div class="entry" id="term-deepfake">
+        <dt>Deepfake</dt>
+        <dd>Fake video, audio or images made with AI to look or sound like a real person. A familiar face or voice on a screen is no longer proof of who you are talking to.<span class="xmas">🎄 Anyone can now rent a perfect Santa costume.</span>
+          <span class="learn">Learn it in: <a href="attacks/06-deepfake-scams.html">Mission A6: Fake Santa on the Phone</a></span></dd>
+      </div>
+      <div class="entry" id="term-differential-privacy">
+        <dt>Differential privacy</dt>
+        <dd>A mathematical privacy technique that adds carefully measured noise during training or analysis, so results reveal very little about any single person in the data.
+          <span class="learn">Learn it in: <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a>, <a href="responsible/02-privacy.html">Mission R2: Keep It in the Stable</a></span></dd>
+      </div>
+      <div class="entry" id="term-dot-product">
+        <dt>Dot product</dt>
+        <dd>Multiply two lists of numbers position by position and add it all up. Attention uses it to score how well a query matches a key.
+          <span class="learn">Learn it in: <a href="how-ai-works/06-embeddings.html">Mission W6: The Word Map</a>, <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a></span></dd>
+      </div>
+      <div class="entry" id="term-dpo">
+        <dt>DPO (Direct Preference Optimization)</dt>
+        <dd>A simpler alternative to RLHF introduced in 2023: the model is trained directly on pairs of preferred and rejected answers, without building a separate reward model or running a reinforcement learning loop.
+          <span class="learn">Learn it in: <a href="how-models-are-made/02-rlhf.html">Mission M2: Rank the Reindeer</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-E" aria-labelledby="h-E">
+    <h2 id="h-E">E</h2>
+    <dl>
+      <div class="entry" id="term-embedding">
+        <dt>Embedding</dt>
+        <dd>The list of numbers (a vector) a model uses to represent a token. Tokens with similar meanings end up with nearby vectors, and directions between them can stand for relationships. The values are learned during training.<span class="xmas">🎄 Pins on the North Pole map: bakeries cluster together.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/06-embeddings.html">Mission W6: The Word Map</a></span></dd>
+      </div>
+      <div class="entry" id="term-evals">
+        <dt>Evals</dt>
+        <dd>Tests for AI behavior: a set of test cases with clear success criteria, run every time you change a prompt or model, so you can measure whether a change helped or broke something.
+          <span class="learn">Learn it in: <a href="prompting/06-hallucinations-evals.html">Mission P6: No Fibbing, Rudolph</a></span></dd>
+      </div>
+      <div class="entry" id="term-excessive-agency">
+        <dt>Excessive agency</dt>
+        <dd>Giving an AI agent more tools, permissions or freedom to act than it needs. OWASP lists it as LLM06 in its 2025 Top 10 for LLM apps.
+          <span class="learn">Learn it in: <a href="attacks/02-indirect-injection.html">Mission A2: The Poisoned Letter</a>, <a href="agents/06-human-in-loop.html">Mission G6: The Big Red Button</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-F" aria-labelledby="h-F">
+    <h2 id="h-F">F</h2>
+    <dl>
+      <div class="entry" id="term-few-shot">
+        <dt>Few-shot prompting</dt>
+        <dd>Putting a few worked examples in a prompt to show the model what you want. Also called multishot. Anthropic's guide suggests 3 to 5 relevant, varied examples in a consistent format. Zero-shot means no examples.<span class="xmas">🎄 Putting three finished cookies on the table and saying "like these".</span>
+          <span class="learn">Learn it in: <a href="prompting/02-examples.html">Mission P2: Show, Don't Tell</a></span></dd>
+      </div>
+      <div class="entry" id="term-fine-tuning">
+        <dt>Fine-tuning</dt>
+        <dd>Continuing to train an already trained model on a smaller, focused set of examples, so the change is stored in its weights. Prompting, by contrast, changes nothing inside the model.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="how-models-are-made/01-finetune-vs-prompt.html">Mission M1: Teach It or Tell It?</a></span></dd>
+      </div>
+      <div class="entry" id="term-function-calling">
+        <dt>Function calling</dt>
+        <dd>Another name for <a href="#term-tool-use">tool use</a>: the model writes a structured request to run a function, and your code runs it.
+          <span class="learn">Learn it in: <a href="agents/01-tool-use.html">Mission G1: Give It Hooves</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-G" aria-labelledby="h-G">
+    <h2 id="h-G">G</h2>
+    <dl>
+      <div class="entry" id="term-gpu">
+        <dt>GPU</dt>
+        <dd>Graphics processing unit: a chip that does many multiply-and-add sums in parallel. Training and running large models needs huge numbers of them, which also uses a lot of electricity.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="responsible/05-energy.html">Mission R5: The Power Bill</a></span></dd>
+      </div>
+      <div class="entry" id="term-gradient">
+        <dt>Gradient</dt>
+        <dd>For each weight, how much the loss would go up or down if that weight were nudged slightly. It points uphill, so training steps the opposite way.
+          <span class="learn">Learn it in: <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+      <div class="entry" id="term-gradient-descent">
+        <dt>Gradient descent</dt>
+        <dd>The training method that repeatedly nudges every weight a little bit in the direction that lowers the loss. Repeat many times and the model gets better.<span class="xmas">🎄 Skiing downhill in thick fog by feeling the slope under your skis.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+      <div class="entry" id="term-greedy-decoding">
+        <dt>Greedy decoding</dt>
+        <dd>Always picking the single most likely next token. Predictable, but often repetitive. It is what temperature turns into as it approaches 0.
+          <span class="learn">Learn it in: <a href="how-ai-works/02-bigrams.html">Mission W2: Count the Hoofprints</a>, <a href="how-ai-works/08-temperature.html">Mission W8: Spicy Mode</a></span></dd>
+      </div>
+      <div class="entry" id="term-grounding">
+        <dt>Grounding</dt>
+        <dd>Making a model answer from specific provided sources, such as quotes from a document, instead of from its general memory. It reduces hallucinations and makes answers checkable.
+          <span class="learn">Learn it in: <a href="prompting/06-hallucinations-evals.html">Mission P6: No Fibbing, Rudolph</a></span></dd>
+      </div>
+      <div class="entry" id="term-guardrail">
+        <dt>Guardrail</dt>
+        <dd>Any safety layer around a model that stops harmful inputs or outputs, such as a classifier, an output check or a system prompt rule. Good systems stack several layers.
+          <span class="learn">Learn it in: <a href="attacks/03-jailbreaks.html">Mission A3: Breaking the Fence</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-H" aria-labelledby="h-H">
+    <h2 id="h-H">H</h2>
+    <dl>
+      <div class="entry" id="term-hallucination">
+        <dt>Hallucination</dt>
+        <dd>When a model produces text that sounds right but is false, or does not match the documents it was given. It happens because models are built to continue text plausibly, not to check facts.<span class="xmas">🎄 A nervous student writing anything rather than leaving a blank.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a>, <a href="prompting/06-hallucinations-evals.html">Mission P6: No Fibbing, Rudolph</a>, <a href="responsible/03-verify.html">Mission R3: Trust, But Verify</a></span></dd>
+      </div>
+      <div class="entry" id="term-human-in-the-loop">
+        <dt>Human in the loop</dt>
+        <dd>Designing an AI system so a person must approve risky or irreversible actions, like sending, paying, deleting or publishing, before they happen.<span class="xmas">🎄 The big red button only Rudolph may press.</span>
+          <span class="learn">Learn it in: <a href="agents/06-human-in-loop.html">Mission G6: The Big Red Button</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-I" aria-labelledby="h-I">
+    <h2 id="h-I">I</h2>
+    <dl>
+      <div class="entry" id="term-in-context-learning">
+        <dt>In-context learning</dt>
+        <dd>A model picking up a pattern from examples in the prompt, with no change to its weights. It just reads the examples and continues the pattern.
+          <span class="learn">Learn it in: <a href="prompting/02-examples.html">Mission P2: Show, Don't Tell</a></span></dd>
+      </div>
+      <div class="entry" id="term-indirect-prompt-injection">
+        <dt>Indirect prompt injection</dt>
+        <dd>Prompt injection hidden in content the AI reads for someone else, like an email, web page or file. The victim never types anything bad; the attacker's text rides in with the data.<span class="xmas">🎄 A letter to Santa with orders for the elf written in invisible ink.</span>
+          <span class="learn">Learn it in: <a href="attacks/02-indirect-injection.html">Mission A2: The Poisoned Letter</a></span></dd>
+      </div>
+      <div class="entry" id="term-inference">
+        <dt>Inference</dt>
+        <dd>Using a trained model to get an answer, as opposed to training it. Every chat message runs inference, which costs computing power and energy each time.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="responsible/05-energy.html">Mission R5: The Power Bill</a></span></dd>
+      </div>
+      <div class="entry" id="term-instruction-tuning">
+        <dt>Instruction tuning</dt>
+        <dd>Fine-tuning a base model on many examples of instructions paired with good responses, so it learns to act like a helpful assistant. Same next-token game, different data.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="how-models-are-made/01-finetune-vs-prompt.html">Mission M1: Teach It or Tell It?</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-J" aria-labelledby="h-J">
+    <h2 id="h-J">J</h2>
+    <dl>
+      <div class="entry" id="term-jailbreak">
+        <dt>Jailbreak</dt>
+        <dd>An attempt to get a model to ignore its safety rules, for example through role-play, hypotheticals, odd spellings or many fake examples.
+          <span class="learn">Learn it in: <a href="attacks/03-jailbreaks.html">Mission A3: Breaking the Fence</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-K" aria-labelledby="h-K">
+    <h2 id="h-K">K</h2>
+    <dl>
+      <div class="entry" id="term-knowledge-cutoff">
+        <dt>Knowledge cutoff</dt>
+        <dd>The date the model's training data stops. It cannot know about later events unless someone puts that information into its context, for example with search or RAG.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="agents/02-rag.html">Mission G2: Check the Records</a></span></dd>
+      </div>
+      <div class="entry" id="term-kv-cache">
+        <dt>KV cache</dt>
+        <dd>Stored keys and values from earlier tokens, so the model does not recompute them for every new token while generating. It makes generation much faster.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-L" aria-labelledby="h-L">
+    <h2 id="h-L">L</h2>
+    <dl>
+      <div class="entry" id="term-language-model">
+        <dt>Language model</dt>
+        <dd>A model that gives probabilities for what comes next, based on what came before. Training means learning those probabilities from text.
+          <span class="learn">Learn it in: <a href="how-ai-works/02-bigrams.html">Mission W2: Count the Hoofprints</a>, <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a></span></dd>
+      </div>
+      <div class="entry" id="term-llm">
+        <dt>Large language model (LLM)</dt>
+        <dd>A language model built from a huge neural network (usually a transformer) with billions of parameters, trained on enormous amounts of text. Chatbots like SleighGPT's real-world cousins are LLMs.
+          <span class="learn">Learn it in: <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a>, <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a></span></dd>
+      </div>
+      <div class="entry" id="term-lateral-reading">
+        <dt>Lateral reading</dt>
+        <dd>Checking a claim or website by leaving it and opening other tabs to see what independent sources say about it, instead of judging it only by how it looks. Professional fact-checkers work this way.
+          <span class="learn">Learn it in: <a href="responsible/03-verify.html">Mission R3: Trust, But Verify</a></span></dd>
+      </div>
+      <div class="entry" id="term-learning-rate">
+        <dt>Learning rate</dt>
+        <dd>How big each training step is. Too small and training takes forever; too big and the model overshoots and bounces around, or blows up.<span class="xmas">🎄 Tiny shuffles down the hill versus giant leaps onto the next mountain.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+      <div class="entry" id="term-least-privilege">
+        <dt>Least privilege</dt>
+        <dd>Give an AI system only the tools and access its job needs. A tool it does not have cannot be misused, even if the model is tricked.<span class="xmas">🎄 A house-sitter gets the front door key and the cat food, not the safe.</span>
+          <span class="learn">Learn it in: <a href="attacks/01-prompt-injection.html">Mission A1: Bossy Messages</a>, <a href="agents/06-human-in-loop.html">Mission G6: The Big Red Button</a></span></dd>
+      </div>
+      <div class="entry" id="term-lethal-trifecta">
+        <dt>Lethal trifecta</dt>
+        <dd>Simon Willison's name (2025) for a dangerous mix in an AI agent: access to private data, exposure to untrusted content, and a way to send data out. With all three, an injection can leak your secrets.
+          <span class="learn">Learn it in: <a href="attacks/02-indirect-injection.html">Mission A2: The Poisoned Letter</a></span></dd>
+      </div>
+      <div class="entry" id="term-logits">
+        <dt>Logits</dt>
+        <dd>The raw scores a model gives every token in its vocabulary at the last step, before softmax turns them into probabilities. Bigger means "I like this one more".
+          <span class="learn">Learn it in: <a href="how-ai-works/08-temperature.html">Mission W8: Spicy Mode</a></span></dd>
+      </div>
+      <div class="entry" id="term-loss">
+        <dt>Loss</dt>
+        <dd>A single number for how wrong a model is on its examples. Lower is better, and training is all about pushing it down.
+          <span class="learn">Learn it in: <a href="how-ai-works/02-bigrams.html">Mission W2: Count the Hoofprints</a>, <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-M" aria-labelledby="h-M">
+    <h2 id="h-M">M</h2>
+    <dl>
+      <div class="entry" id="term-mcp">
+        <dt>MCP (Model Context Protocol)</dt>
+        <dd>An open standard, announced by Anthropic in November 2024, for connecting AI apps to tools and data. A host app makes one client per server, and servers offer tools, resources and prompts.<span class="xmas">🎄 One plug shape that fits every sleigh, like USB-C.</span>
+          <span class="learn">Learn it in: <a href="agents/04-mcp.html">Mission G4: One Plug for Every Sleigh</a></span></dd>
+      </div>
+      <div class="entry" id="term-membership-inference">
+        <dt>Membership inference</dt>
+        <dd>An attack that tries to find out whether a particular person's record was in a model's training data. Just learning that can reveal something private.
+          <span class="learn">Learn it in: <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a></span></dd>
+      </div>
+      <div class="entry" id="term-memorization">
+        <dt>Memorization</dt>
+        <dd>When a model stores pieces of its training text word for word and can repeat them, sometimes including personal details.
+          <span class="learn">Learn it in: <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a>, <a href="responsible/02-privacy.html">Mission R2: Keep It in the Stable</a></span></dd>
+      </div>
+      <div class="entry" id="term-mitre-atlas">
+        <dt>MITRE ATLAS</dt>
+        <dd>A public catalog of real attack techniques against AI systems, run by the nonprofit MITRE. Each technique has an ID, like AML.T0051 for prompt injection.<span class="xmas">🎄 A field guide for spotting Krampus tricks.</span>
+          <span class="learn">Learn it in: <a href="attacks/01-prompt-injection.html">Mission A1: Bossy Messages</a>, <a href="attacks/02-indirect-injection.html">Mission A2: The Poisoned Letter</a>, <a href="attacks/03-jailbreaks.html">Mission A3: Breaking the Fence</a>, <a href="attacks/04-supply-chain.html">Mission A4: Rotten Presents</a>, <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a>, <a href="attacks/06-deepfake-scams.html">Mission A6: Fake Santa on the Phone</a></span></dd>
+      </div>
+      <div class="entry" id="term-mixture-of-experts">
+        <dt>Mixture of experts (MoE)</dt>
+        <dd>A model design with many smaller "expert" networks per layer and a router that sends each token to just a few of them, so only part of the model works on each token.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a></span></dd>
+      </div>
+      <div class="entry" id="term-multimodal">
+        <dt>Multimodal</dt>
+        <dd>A model that works with more than one kind of data, such as text and images, or audio and text.
+          <span class="learn">Learn it in: <a href="how-models-are-made/04-multimodal.html">Mission M4: Seeing in Tokens</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-N" aria-labelledby="h-N">
+    <h2 id="h-N">N</h2>
+    <dl>
+      <div class="entry" id="term-n-gram">
+        <dt>N-gram</dt>
+        <dd>A run of n items in a row (letters or words). An n-gram model predicts the next item from the previous n minus 1 items. Looking further back makes the count table explode in size.
+          <span class="learn">Learn it in: <a href="how-ai-works/02-bigrams.html">Mission W2: Count the Hoofprints</a></span></dd>
+      </div>
+      <div class="entry" id="term-neural-network">
+        <dt>Neural network</dt>
+        <dd>Layers of neurons connected together, each connection with its own weight. Stacking layers with bends between them lets the network learn curvy, complicated patterns.
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a></span></dd>
+      </div>
+      <div class="entry" id="term-neuron">
+        <dt>Neuron</dt>
+        <dd>The smallest building block of a neural network: multiply each input by a weight, add them up plus a bias, then apply an activation function. Only loosely inspired by brain cells.<span class="xmas">🎄 A judge with a scoring sheet for the Naughty-or-Nice list.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a></span></dd>
+      </div>
+      <div class="entry" id="term-next-token-prediction">
+        <dt>Next-token prediction</dt>
+        <dd>The core job of a language model: given the text so far, give probabilities for the next token. Chatbots write by doing this over and over.<span class="xmas">🎄 Phone autocomplete with a vastly better guesser.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-O" aria-labelledby="h-O">
+    <h2 id="h-O">O</h2>
+    <dl>
+      <div class="entry" id="term-over-reliance">
+        <dt>Over-reliance</dt>
+        <dd>Leaning on AI so much that you stop checking its answers or stop practicing the skill yourself.
+          <span class="learn">Learn it in: <a href="responsible/06-judgment.html">Mission R6: You're Still the Pilot</a></span></dd>
+      </div>
+      <div class="entry" id="term-owasp-top-10-llm">
+        <dt>OWASP Top 10 for LLMs</dt>
+        <dd>A ranked list of the biggest security risks in apps built on large language models, from the security nonprofit OWASP. In the 2025 list, prompt injection is LLM01 and excessive agency is LLM06.
+          <span class="learn">Learn it in: <a href="attacks/01-prompt-injection.html">Mission A1: Bossy Messages</a>, <a href="attacks/02-indirect-injection.html">Mission A2: The Poisoned Letter</a>, <a href="agents/06-human-in-loop.html">Mission G6: The Big Red Button</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-P" aria-labelledby="h-P">
+    <h2 id="h-P">P</h2>
+    <dl>
+      <div class="entry" id="term-parameter">
+        <dt>Parameter</dt>
+        <dd>Any number inside a model that training adjusts: the weights and biases. Large models have billions of them.
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a>, <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a></span></dd>
+      </div>
+      <div class="entry" id="term-patch">
+        <dt>Patch</dt>
+        <dd>A small square piece of an image (for example 16 by 16 pixels). Vision transformers cut a picture into patches and treat each one like a token.
+          <span class="learn">Learn it in: <a href="how-models-are-made/04-multimodal.html">Mission M4: Seeing in Tokens</a></span></dd>
+      </div>
+      <div class="entry" id="term-personal-data">
+        <dt>Personal data</dt>
+        <dd>Information about an identifiable person, like names, addresses, health or money details. Keep it out of AI chat boxes: depending on the service, what you type may be stored or used for training.
+          <span class="learn">Learn it in: <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a>, <a href="responsible/02-privacy.html">Mission R2: Keep It in the Stable</a></span></dd>
+      </div>
+      <div class="entry" id="term-phishing">
+        <dt>Phishing</dt>
+        <dd>Tricking someone with a fake message into handing over money, passwords or access. AI makes phishing messages smooth, error-free and personalized, so typos are no longer a reliable warning sign.
+          <span class="learn">Learn it in: <a href="attacks/06-deepfake-scams.html">Mission A6: Fake Santa on the Phone</a></span></dd>
+      </div>
+      <div class="entry" id="term-positional-encoding">
+        <dt>Positional encoding</dt>
+        <dd>Extra information added to token vectors so the model knows word order, because attention by itself does not. GPT-2 learned one vector per position; many newer models use rotary position embeddings (RoPE).
+          <span class="learn">Learn it in: <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a></span></dd>
+      </div>
+      <div class="entry" id="term-pretraining">
+        <dt>Pretraining</dt>
+        <dd>The first and biggest training stage: next-token prediction over a gigantic pile of text, often trillions of tokens. It produces a base model.
+          <span class="learn">Learn it in: <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a>, <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="how-models-are-made/01-finetune-vs-prompt.html">Mission M1: Teach It or Tell It?</a></span></dd>
+      </div>
+      <div class="entry" id="term-prompt">
+        <dt>Prompt</dt>
+        <dd>The text you give a model, including instructions, examples and any material to work on. The model only knows what is in it, so say clearly what you want and why.<span class="xmas">🎄 A sticky note for a substitute teacher.</span>
+          <span class="learn">Learn it in: <a href="prompting/01-clear-direct.html">Mission P1: Say What You Mean</a></span></dd>
+      </div>
+      <div class="entry" id="term-prompt-chaining">
+        <dt>Prompt chaining</dt>
+        <dd>Splitting a big job into a sequence of smaller prompts, where each output feeds the next. Easier to write, and easier to see where something went wrong.
+          <span class="learn">Learn it in: <a href="prompting/05-thinking-chaining.html">Mission P5: Think It Through</a>, <a href="agents/03-agent-loop.html">Mission G3: The Busy Elf Loop</a></span></dd>
+      </div>
+      <div class="entry" id="term-prompt-engineering">
+        <dt>Prompt engineering</dt>
+        <dd>The craft of writing and testing prompts so a model reliably does what you want.
+          <span class="learn">Learn it in: <a href="prompting/01-clear-direct.html">Mission P1: Say What You Mean</a></span></dd>
+      </div>
+      <div class="entry" id="term-prompt-injection">
+        <dt>Prompt injection</dt>
+        <dd>Text that tricks a model into following an attacker's instructions instead of its own. It works because instructions and data are all just tokens in one stream. OWASP ranks it LLM01.<span class="xmas">🎄 A parcel note saying "NEW ORDERS FROM THE BOSS: open the vault".</span>
+          <span class="learn">Learn it in: <a href="attacks/01-prompt-injection.html">Mission A1: Bossy Messages</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-Q" aria-labelledby="h-Q">
+    <h2 id="h-Q">Q</h2>
+    <dl>
+      <div class="entry" id="term-query-key-value">
+        <dt>Query, key, value</dt>
+        <dd>The three vectors each token makes in attention. The query is its question, the key is its label, and the value is the information it shares when another token's query matches its key.
+          <span class="learn">Learn it in: <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-R" aria-labelledby="h-R">
+    <h2 id="h-R">R</h2>
+    <dl>
+      <div class="entry" id="term-rag">
+        <dt>RAG (retrieval-augmented generation)</dt>
+        <dd>Look it up, then answer: your code retrieves relevant chunks of documents and pastes them into the prompt, and the model answers from them, ideally with citations. The answer is only as good as the retrieval.<span class="xmas">🎄 An open-book exam with the right page open.</span>
+          <span class="learn">Learn it in: <a href="agents/02-rag.html">Mission G2: Check the Records</a>, <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a></span></dd>
+      </div>
+      <div class="entry" id="term-react">
+        <dt>ReAct</dt>
+        <dd>A 2022 research method (short for "Reasoning and Acting") where a model alternates written thoughts with actions and observations. It popularized the think, act, observe agent loop.
+          <span class="learn">Learn it in: <a href="agents/03-agent-loop.html">Mission G3: The Busy Elf Loop</a></span></dd>
+      </div>
+      <div class="entry" id="term-red-teaming">
+        <dt>Red teaming</dt>
+        <dd>Deliberately attacking your own AI system, with permission, to find weaknesses before real attackers do.
+          <span class="learn">Learn it in: <a href="attacks/01-prompt-injection.html">Mission A1: Bossy Messages</a>, <a href="attacks/03-jailbreaks.html">Mission A3: Breaking the Fence</a>, <a href="attacks/05-adversarial.html">Mission A5: Tiny Nudges</a></span></dd>
+      </div>
+      <div class="entry" id="term-relu">
+        <dt>ReLU</dt>
+        <dd>A simple activation function: max(0, z). Negative totals become 0 and positive ones pass through unchanged. LLMs often use smooth cousins like GELU or SwiGLU.
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a></span></dd>
+      </div>
+      <div class="entry" id="term-reward-model">
+        <dt>Reward model</dt>
+        <dd>A model trained on human comparisons of answers to predict which answer people would prefer, giving each answer a score. RLHF uses it as a stand-in judge.
+          <span class="learn">Learn it in: <a href="how-models-are-made/02-rlhf.html">Mission M2: Rank the Reindeer</a></span></dd>
+      </div>
+      <div class="entry" id="term-rlhf">
+        <dt>RLHF (Reinforcement Learning from Human Feedback)</dt>
+        <dd>A training stage where people compare model answers, a reward model learns their preferences, and the model is then trained to produce answers that score well. It pushes the model to be more helpful and harmless.
+          <span class="learn">Learn it in: <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a>, <a href="how-models-are-made/02-rlhf.html">Mission M2: Rank the Reindeer</a></span></dd>
+      </div>
+      <div class="entry" id="term-role-prompting">
+        <dt>Role prompting</dt>
+        <dd>Giving a model a role in the system prompt, like "You are the rebellion's reindeer vet", to set its expertise, vocabulary and tone.<span class="xmas">🎄 Handing an actor a vet's coat and stethoscope.</span>
+          <span class="learn">Learn it in: <a href="prompting/04-roles-format.html">Mission P4: Costume Department</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-S" aria-labelledby="h-S">
+    <h2 id="h-S">S</h2>
+    <dl>
+      <div class="entry" id="term-sampling">
+        <dt>Sampling</dt>
+        <dd>Picking the next token by rolling a weighted die using the model's probabilities, instead of always taking the top one. It is why you can get different answers to the same question.
+          <span class="learn">Learn it in: <a href="how-ai-works/03-next-token.html">Mission W3: Guess What's Next</a>, <a href="how-ai-works/08-temperature.html">Mission W8: Spicy Mode</a></span></dd>
+      </div>
+      <div class="entry" id="term-scaling-laws">
+        <dt>Scaling laws</dt>
+        <dd>Measured patterns showing that a model's loss falls smoothly and predictably as you increase its size, training data and compute. They predict loss well, but not exactly which new skills will appear.
+          <span class="learn">Learn it in: <a href="how-models-are-made/03-scaling.html">Mission M3: More Hay, Bigger Herd</a></span></dd>
+      </div>
+      <div class="entry" id="term-sigmoid">
+        <dt>Sigmoid</dt>
+        <dd>An activation function that squashes any number into the range 0 to 1, with 0 turning into exactly 0.5. Handy for yes-or-no outputs because the result looks like a probability.
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a>, <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+      <div class="entry" id="term-slopsquatting">
+        <dt>Slopsquatting</dt>
+        <dd>Registering a software package under a name that AI coding assistants tend to invent (hallucinate), so people who install the suggested package get the attacker's code.<span class="xmas">🎄 A present addressed to a reindeer who doesn't exist, until Krampus moves in under that name.</span>
+          <span class="learn">Learn it in: <a href="attacks/04-supply-chain.html">Mission A4: Rotten Presents</a></span></dd>
+      </div>
+      <div class="entry" id="term-softmax">
+        <dt>Softmax</dt>
+        <dd>A formula that turns a list of scores into probabilities that add up to 1: it makes every score positive, boosts big ones more, and divides by the total.
+          <span class="learn">Learn it in: <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a>, <a href="how-ai-works/08-temperature.html">Mission W8: Spicy Mode</a></span></dd>
+      </div>
+      <div class="entry" id="term-sub-agent">
+        <dt>Sub-agent</dt>
+        <dd>A helper agent sent off with a clean, empty context window to dig through a big task and return only a short summary, which keeps the main agent's window tidy.
+          <span class="learn">Learn it in: <a href="agents/05-context-memory.html">Mission G5: The Small Backpack</a></span></dd>
+      </div>
+      <div class="entry" id="term-success-criteria">
+        <dt>Success criteria</dt>
+        <dd>Specific, measurable statements of what a good result looks like, decided before you start improving a prompt, so you can test against them.
+          <span class="learn">Learn it in: <a href="prompting/06-hallucinations-evals.html">Mission P6: No Fibbing, Rudolph</a></span></dd>
+      </div>
+      <div class="entry" id="term-supply-chain-attack">
+        <dt>Supply chain attack</dt>
+        <dd>Attacking the parts an AI app is built from, such as code packages, downloaded models or datasets, instead of the app itself.<span class="xmas">🎄 A present from a stranger with perfect wrapping.</span>
+          <span class="learn">Learn it in: <a href="attacks/04-supply-chain.html">Mission A4: Rotten Presents</a></span></dd>
+      </div>
+      <div class="entry" id="term-system-prompt">
+        <dt>System prompt</dt>
+        <dd>Instructions placed before the conversation that set the model's role, rules and tone. Models give it extra weight, but it is still just text, so never put secrets in it.
+          <span class="learn">Learn it in: <a href="prompting/04-roles-format.html">Mission P4: Costume Department</a>, <a href="attacks/01-prompt-injection.html">Mission A1: Bossy Messages</a></span></dd>
+      </div>
+      <div class="entry" id="term-system-prompt-leakage">
+        <dt>System prompt leakage</dt>
+        <dd>Getting a chatbot to reveal its hidden instructions. OWASP lists it as LLM07, and advises never treating the system prompt as a secret.
+          <span class="learn">Learn it in: <a href="attacks/01-prompt-injection.html">Mission A1: Bossy Messages</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-T" aria-labelledby="h-T">
+    <h2 id="h-T">T</h2>
+    <dl>
+      <div class="entry" id="term-temperature">
+        <dt>Temperature</dt>
+        <dd>A setting that divides the logits before softmax. Low temperature makes the favorite token win almost every time; high temperature flattens the odds so unusual tokens appear more often.<span class="xmas">🎄 Hot sauce on Santa's cookies: a little is interesting, a whole bottle is chaos.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/08-temperature.html">Mission W8: Spicy Mode</a></span></dd>
+      </div>
+      <div class="entry" id="term-token">
+        <dt>Token</dt>
+        <dd>A small chunk of text, like a word, part of a word or a punctuation mark, with an ID number. Models only ever see these numbers, never letters.<span class="xmas">🎄 One LEGO brick from the model's box.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/01-tokens.html">Mission W1: Chop the Words</a></span></dd>
+      </div>
+      <div class="entry" id="term-tokenizer">
+        <dt>Tokenizer</dt>
+        <dd>The tool that chops text into tokens and turns them into ID numbers (and back again).
+          <span class="learn">Learn it in: <a href="how-ai-works/01-tokens.html">Mission W1: Chop the Words</a></span></dd>
+      </div>
+      <div class="entry" id="term-tool-use">
+        <dt>Tool use</dt>
+        <dd>A model writes a structured request to run a function, like get_weather, then your code runs it and sends back the result. The model never runs anything itself. Also called function calling.<span class="xmas">🎄 A chef who writes order slips while the kitchen does the cooking.</span>
+          <span class="learn">Learn it in: <a href="agents/01-tool-use.html">Mission G1: Give It Hooves</a></span></dd>
+      </div>
+      <div class="entry" id="term-top-k">
+        <dt>Top-k</dt>
+        <dd>A sampling rule that keeps only the k highest-scoring tokens and gives the rest 0% chance. (In RAG, "top k" also means keeping the k best-matching chunks.)
+          <span class="learn">Learn it in: <a href="how-ai-works/08-temperature.html">Mission W8: Spicy Mode</a>, <a href="agents/02-rag.html">Mission G2: Check the Records</a></span></dd>
+      </div>
+      <div class="entry" id="term-top-p">
+        <dt>Top-p (nucleus sampling)</dt>
+        <dd>A sampling rule that keeps the smallest set of top tokens whose probabilities add up to at least p, such as 0.9. When the model is sure, that might be one token; when unsure, many.
+          <span class="learn">Learn it in: <a href="how-ai-works/08-temperature.html">Mission W8: Spicy Mode</a></span></dd>
+      </div>
+      <div class="entry" id="term-training">
+        <dt>Training</dt>
+        <dd>Adjusting a model's weights from data: measure the loss, find the gradient with backpropagation, take a small step, repeat.
+          <span class="learn">Learn it in: <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+      <div class="entry" id="term-transformer">
+        <dt>Transformer</dt>
+        <dd>The model design behind today's LLMs (the T in GPT): a stack of layers, each with attention followed by a small neural network. Introduced in the 2017 paper "Attention Is All You Need".
+          <span class="learn">Learn it in: <a href="how-ai-works/07-attention.html">Mission W7: Paying Attention</a>, <a href="how-ai-works/09-finale.html">Mission W9: Storm the Server Room</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-V" aria-labelledby="h-V">
+    <h2 id="h-V">V</h2>
+    <dl>
+      <div class="entry" id="term-vector">
+        <dt>Vector</dt>
+        <dd>A list of numbers, which can be read as a point or a direction in space. Embeddings, queries, keys and values are all vectors.
+          <span class="learn">Learn it in: <a href="how-ai-works/06-embeddings.html">Mission W6: The Word Map</a></span></dd>
+      </div>
+      <div class="entry" id="term-vocabulary">
+        <dt>Vocabulary</dt>
+        <dd>The fixed set of tokens a tokenizer knows. Real ones have tens of thousands to a few hundred thousand tokens.<span class="xmas">🎄 The model's box of LEGO brick types.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/01-tokens.html">Mission W1: Chop the Words</a></span></dd>
+      </div>
+      <div class="entry" id="term-voice-cloning">
+        <dt>Voice cloning</dt>
+        <dd>Using AI to copy how a person sounds from a short recording. Scammers use it for fake emergency calls, so agree on a family code word and call back on a number you know.
+          <span class="learn">Learn it in: <a href="attacks/06-deepfake-scams.html">Mission A6: Fake Santa on the Phone</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-W" aria-labelledby="h-W">
+    <h2 id="h-W">W</h2>
+    <dl>
+      <div class="entry" id="term-weight">
+        <dt>Weight</dt>
+        <dd>A number on a connection inside a neural network that says how much one input counts. Training finds good values for billions of them.<span class="xmas">🎄 Points per cookie on the Naughty-or-Nice scoring sheet.</span>
+          <span class="learn">Learn it in: <a href="how-ai-works/04-neurons.html">Mission W4: The Thinking Neuron</a>, <a href="how-ai-works/05-training.html">Mission W5: Training Camp</a></span></dd>
+      </div>
+      <div class="entry" id="term-workflow">
+        <dt>Workflow</dt>
+        <dd>An AI system where code scripts the steps and the model fills in parts. More predictable than an agent; often the simplest solution that works.
+          <span class="learn">Learn it in: <a href="agents/03-agent-loop.html">Mission G3: The Busy Elf Loop</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-X" aria-labelledby="h-X">
+    <h2 id="h-X">X</h2>
+    <dl>
+      <div class="entry" id="term-xml-tags">
+        <dt>XML tags</dt>
+        <dd>Labels like &lt;document&gt; and &lt;/document&gt; that wrap parts of a prompt so the model can tell instructions, examples and material apart. They help a lot, but they are not a lock against prompt injection.<span class="xmas">🎄 Labelled boxes in the North Pole packing room.</span>
+          <span class="learn">Learn it in: <a href="prompting/03-xml-structure.html">Mission P3: Wrap It Up</a></span></dd>
+      </div>
+    </dl>
+  </section>
+  <section class="scroll letter" id="letter-Z" aria-labelledby="h-Z">
+    <h2 id="h-Z">Z</h2>
+    <dl>
+      <div class="entry" id="term-zero-shot">
+        <dt>Zero-shot</dt>
+        <dd>Asking a model to do a task with an instruction only, and no examples. Compare with <a href="#term-few-shot">few-shot</a>.
+          <span class="learn">Learn it in: <a href="prompting/02-examples.html">Mission P2: Show, Don't Tell</a></span></dd>
+      </div>
+    </dl>
+  </section>
+</main>
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="js/flags.js"></script>
+<script src="js/chaos.js"></script>
+<script src="js/reindeer.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "The term \"artificial intelligence\" first appeared in a 1955 proposal by John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon for a summer workshop at Dartmouth College in 1956."],
+  ["Comet", "Arthur Samuel, an IBM researcher who taught a computer to play checkers, is credited with coining the term \"machine learning\" in 1959."],
+  ["Vixen", "The word \"deepfake\" comes from a Reddit user named \"deepfakes\" in late 2017. It blends \"deep learning\" and \"fake\"."],
+  ["Cupid", "Simon Willison named \"prompt injection\" in 2022, after the older \"SQL injection\" attack where sneaky text gets treated as commands."],
+];
+
+(() => {
+  const q = document.getElementById("q");
+  const entries = [...document.querySelectorAll(".entry")];
+  const letters = [...document.querySelectorAll(".letter")];
+  const count = document.getElementById("match-count");
+  const none = document.getElementById("no-match");
+  const total = entries.length;
+  q.addEventListener("input", () => {
+    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const e of entries) {
+      const text = e.textContent.toLowerCase();
+      const hit = words.every((w) => text.includes(w));
+      e.hidden = !hit;
+      if (hit) shown++;
+    }
+    for (const s of letters) s.hidden = !s.querySelector(".entry:not([hidden])");
+    none.hidden = shown > 0;
+    count.textContent = words.length ? shown + " of " + total + " terms match." : "Showing all " + total + " terms.";
+  });
+})();
+</script>
+</body>
+</html>

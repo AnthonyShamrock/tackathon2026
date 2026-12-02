@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R3: Trust, But Verify</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .answer { background: #000; color: #0f0; font-family: "Courier New", monospace; padding: 10px 12px; word-break: break-word; }
+  .answer h4 { color: var(--gold); margin: 0 0 6px; }
+  .answer ol { padding-left: 1.4em; margin: 6px 0; }
+  .answer .refs { color: #9f9; font-size: .9rem; }
+  .answer button.look { min-height: 44px; font-size: .85rem; margin: 2px 0 6px; }
+  .claims { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .claims li { border: 2px solid #000; background: #fff; padding: 6px 10px; }
+  .claims label { display: block; font-weight: bold; margin-top: 4px; }
+  .claims select { font-size: 1rem; min-height: 44px; max-width: 100%; }
+  .lib details { border: 2px solid #4b0082; background: #fff; padding: 4px 10px; margin: 6px 0; }
+  .lib summary { cursor: pointer; font-weight: bold; min-height: 44px; display: flex; align-items: center; }
+  .lib .about { font-size: .9rem; background: #f3eaff; border-left: 4px solid #4b0082; padding: 4px 8px; }
+  .lib .text { font-family: Georgia, serif; background: #fffaf0; padding: 6px 10px; border: 1px dashed #999; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .sift { display: grid; gap: 6px; padding: 0; list-style: none; }
+  .sift li { border: 2px solid #000; background: #fff; padding: 6px 10px; }
+  .sift b.l { font-size: 1.3rem; color: var(--red); }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🔍 MISSION R3 🔍 ••• THE REBEL CODE OF HONOR ••• TRUST, BUT VERIFY ••• STOP • INVESTIGATE • FIND • TRACE ••• DOES THAT SOURCE EVEN EXIST? ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R3: TRUST, BUT VERIFY</h1>
+  <div class="sub">Checking what AI tells you: lateral reading, SIFT and citations</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🔍 Rule Three: Check Before You Trust</h2>
+    <p>Blitzen is writing the rebels' official history of the North Pole, and he asked an AI for help. It gave him a lovely answer, full of dates and footnotes. "Perfect," says Blitzen, "I'll copy it in." Rudolph raises a hoof. "Footnotes aren't proof. Did you open them?"</p>
+    <p>You already know why this matters. In <a href="../how-ai-works/03-next-token.html">Mission W3</a> you saw that a language model writes by predicting likely next words, not by looking facts up. And in Track 2's <a href="../prompting/06-hallucinations-evals.html">Mission P6</a> you saw that it can <b>hallucinate</b>: produce something that sounds right and isn't. It sounds just as confident either way. That includes invented quotes, wrong numbers, and references to books or papers that don't exist.</p>
+    <div class="analogy">🧭 <b>Think of a very well-read friend with a great memory and no notes.</b> Usually right, often helpful, sometimes mixes things up, and never says "I'm not sure" in a shakier voice. You'd still check before putting their answer in a newspaper.</div>
+    <p>You don't need to check <i>everything</i>. Check what matters: facts you'll repeat, share, hand in, or act on. And be extra careful with <b>health, legal and money</b> questions, where a wrong answer can really hurt. For those, use AI to understand the question, then confirm with a qualified person or an official source.</p>
+    <p>A great method comes from Mike Caulfield, a researcher who teaches people to check information online. He calls it <b>SIFT</b>:</p>
+    <ul class="sift">
+      <li><b class="l">S</b>top. Before you believe or share it, pause. Do you know this source? Is the claim surprising, or too perfect?</li>
+      <li><b class="l">I</b>nvestigate the source. Who made it, and what do they know? For an AI answer, the AI itself isn't a source: the sources are what it claims to rely on.</li>
+      <li><b class="l">F</b>ind better coverage. Look for other trustworthy sources on the same claim. Do they agree?</li>
+      <li><b class="l">T</b>race claims to the original. Follow the quote, number or citation back to where it came from, and check it really says that.</li>
+    </ul>
+    <p>The "investigate" and "find" moves use <b>lateral reading</b>: instead of staring harder at one page, open new tabs and see what <i>other</i> sources say about it. Stanford researchers Sam Wineburg and Sarah McGrew watched 10 professional fact-checkers, 10 history professors and 25 Stanford students judge websites. The fact-checkers read laterally, and reached better conclusions in a fraction of the time.</p>
+    <p><b>Citations deserve special care.</b> When an AI gives you a reference, check two things: <b>does it exist</b>, and <b>does it actually say what's claimed</b>? A real source can still be misquoted.</p>
+    <p><b>A real cautionary tale.</b> In the US case <i>Mata v. Avianca</i>, two lawyers filed a court document citing cases that ChatGPT had made up. When one of them asked ChatGPT whether one of the cases was real, it said yes. Judge P. Kevin Castel found that six of the cited decisions did not exist, and on 22 June 2023 he fined the two lawyers and their firm $5,000. The lesson: you can't ask the AI to check itself. Check the real source.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Fact-Check SleighGPT's History Homework</h3>
+    <p>Blitzen asked: <i>"Write a short history of the North Pole Workshop, with sources."</i> Here's the answer. Use the <b>Rebel Library</b> below to check each claim, then mark it.</p>
+    <p class="note">🤖 This SleighGPT answer is pre-written for the game, and the North Pole history and sources are made up. Real chatbots make similar mistakes, but less predictably.</p>
+    <div class="answer" id="answer"></div>
+    <p id="lookMsg" class="note" aria-live="polite" hidden></p>
+
+    <h4>📚 The Rebel Library</h4>
+    <p>These are <b>all</b> the sources the library holds. Open one to read it. Each has an "About this source" note: that's your lateral reading.</p>
+    <div class="lib" id="lib"></div>
+
+    <h4>✅ Your verdicts</h4>
+    <p><b>Supported</b> = a trustworthy source says it. <b>Contradicted</b> = a trustworthy source says something different. <b>Unsupported</b> = no trustworthy source says it either way. (A claim can be supported even if SleighGPT didn't cite anything, and a citation doesn't count if the source doesn't say it.)</p>
+    <ol class="claims" id="claims"></ol>
+    <p><button type="button" id="check">🔍 Check my verdicts</button></p>
+    <div id="checkOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>AI is a great starting point: it can explain, summarize, suggest search terms, and point you towards sources. The trouble starts when its answer becomes the <i>end</i> point, copied into homework, a report, a court filing, or a health decision without checking.</p>
+    <p>In the demo, SleighGPT got some things right, changed a number, invented a journal article, misquoted a real book, and leaned on a junk website. None of those mistakes looked any different from the true parts. That's normal, and that's why the habit matters more than any one tool.</p>
+    <p><b>Everyday habits:</b></p>
+    <ul>
+      <li>For anything important, check it against a source you trust (official sites, reputable news, textbooks, experts).</li>
+      <li>Open the citations. Make sure each one exists and says what's claimed.</li>
+      <li>Read laterally: find out who's behind a source before trusting it.</li>
+      <li>Don't ask the AI to confirm itself. A second answer from the same tool isn't a second source.</li>
+      <li>For health, legal and money questions, confirm with a professional or an official source.</li>
+    </ul>
+    <div class="key">🔑 Key idea: AI can be confidently wrong, so check what matters before you use it. SIFT it: Stop, Investigate the source, Find better coverage, Trace claims to the original. Make sure citations exist and actually say what's claimed, and take extra care with health, legal and money questions.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: search tools, citations and the lawyers who didn't check</summary>
+      <p><b>"But it gave me links!"</b> AI tools that search the web and show links are often more reliable than ones answering from memory, because you can click through. But they can still summarize a page wrongly, or attach a real link to a claim the page doesn't make. The link is where checking starts, not where it ends.</p>
+      <p><b>More from <i>Mata v. Avianca</i>.</b> The court's opinion says the fake decisions came with made-up quotes and internal citations, and the judge called the legal analysis in one of them "gibberish". The lawyers' bigger problem, the judge wrote, was that they stuck to the fake cases after the court and the other side questioned them. The same day, the judge also dismissed the underlying lawsuit as filed too late. Since 2023, courts in several countries have dealt with many more filings containing AI-invented citations.</p>
+      <p><b>Why "Stop" comes first.</b> Caulfield's point is that the most common mistake isn't failing a hard check, it's never starting one. A few seconds of "wait, who says?" catches a lot.</p>
+      <p><b>Asking better prompts helps too.</b> In Track 2 you learned to give the model permission to say "I don't know" and to ground answers in documents you provide. That reduces hallucinations. It doesn't remove the need to check.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>CrashCourse: <a href="https://www.youtube.com/watch?v=GoQG6Tin-1E" target="_blank" rel="noopener">Check Yourself with Lateral Reading: Crash Course Navigating Digital Information #3</a>: lateral reading explained, from a series made with the Stanford History Education Group.</li>
+      <li>Digital Inquiry Group: <a href="https://www.youtube.com/watch?v=SHNprb2hgzU" target="_blank" rel="noopener">Sort Fact from Fiction Online with Lateral Reading</a>: a short how-to from the Stanford team's successor group.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Mike Caulfield: <a href="https://hapgood.us/2019/06/19/sift-the-four-moves/" target="_blank" rel="noopener">SIFT (The Four Moves)</a>: the original 2019 post explaining each move.</li>
+      <li>Stanford Graduate School of Education: <a href="https://ed.stanford.edu/news/stanford-scholars-observe-experts-see-how-they-evaluate-credibility-information-online" target="_blank" rel="noopener">Stanford scholars observe 'experts' to see how they evaluate the credibility of information online</a>: the fact-checkers vs historians vs students study.</li>
+      <li>US District Court (S.D.N.Y.): <a href="https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_4.pdf" target="_blank" rel="noopener"><i>Mata v. Avianca</i>, Opinion and Order on Sanctions (PDF)</a>: the judge's own account, 22 June 2023.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: The Fact-Checker's Badge</h2>
+    <p>In the demo, give every one of SleighGPT's 7 claims the right verdict (Supported, Contradicted or Unsupported), using only what the Rebel Library's trustworthy sources say. Then press <b>🔍 Check my verdicts</b>.</p>
+    <div id="chOut" aria-live="polite"><p>(Check your verdicts in the demo to see your result here.)</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="04-credit.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "In Mata v. Avianca (2023), the lawyers admitted that six of the court decisions they cited were generated by ChatGPT and did not exist."],
+  ["Vixen", "In that case, one lawyer asked ChatGPT whether a case was real. It said yes. Asking the AI to check itself didn't work."],
+  ["Comet", "On 22 June 2023, Judge P. Kevin Castel ordered the two lawyers and their firm to pay a $5,000 penalty."],
+  ["Cupid", "Mike Caulfield published SIFT in 2019: Stop, Investigate the source, Find better coverage, Trace claims to the original context."],
+  ["Donner", "A Stanford study watched 10 fact-checkers, 10 historians and 25 students check websites. The fact-checkers read laterally and did best."],
+];
+window.HINTS = [
+  "Open every source and read its 'About this source' note. One of them isn't trustworthy, so it can't support anything.",
+  "Compare numbers carefully, and look up every citation in the library. One cited article can't exist, and one real book says something else. Claim 6 has no citation, but that doesn't mean no source covers it.",
+  "Three claims are supported, two are contradicted (watch a number and a recipe), and two are unsupported (the candy cane and the cookie).",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const LIB = [
+  { id: "ledger", title: "The North Pole Workshop Ledger, 1822 to 1900",
+    about: "Primary source: the Workshop's own handwritten record book, kept by the head elf each day. Held in the Workshop Archives.",
+    text: "3 March 1822: The Workshop opens its doors. Twelve elves on the first shift, one stove, much enthusiasm.<br>24 December 1823: First sleigh flight! 400 presents delivered before dawn. Three reindeer sneezes recorded." },
+  { id: "gazette", title: "North Pole Gazette, 26 December 1950",
+    about: "The North Pole's newspaper of record since 1901, with named reporters and published corrections.",
+    text: "BLIZZARD NO MATCH FOR RUDOLPH. On Christmas Eve, the worst storm in living memory grounded every lantern. The sleigh made its rounds anyway, guided through the blizzard by the glowing nose of a young reindeer named Rudolph." },
+  { id: "cookbook", title: "Mrs. Claus, A Cookie History of the Pole (1988)",
+    about: "A book by Mrs. Claus, who has run the Workshop kitchen for decades. Published by Polar Press, with recipes and family history.",
+    text: "People often ask where our famous gingerbread recipe came from. It came from my grandmother, Grandma Claus, in 1861. The reindeer had nothing to do with it, though they have always been happy to eat the crumbs." },
+  { id: "bulletin", title: "Elf Union Bulletin, Spring 2025",
+    about: "The official newsletter of the Workshop Elves' Union, which keeps the membership register.",
+    text: "With 2,000 elves now working at the Workshop, every one of them a union member, this year's tea break vote will be our biggest ever." },
+  { id: "blog", title: "FrostyFacts web page: \"10 Fun Facts About Santa!\"",
+    about: "No author, no date, no sources. The site appeared last month, and several of its pages repeat chatbot answers word for word.",
+    text: "Fun fact: Santa's favorite cookie is oatmeal raisin! Another fun fact: elves invented the candy cane in 1670!" },
+  { id: "journal", title: "Journal of Arctic Toy Studies: index of all issues",
+    about: "The library holds every issue ever published, with a full list of articles and authors.",
+    text: "Volumes 1 to 9 (2001 to 2009). The journal stopped publishing in 2009. No volume 10 or later exists. No author named Frostbyte appears in any issue." },
+];
+const REFS = [
+  { n: 1, cite: "North Pole Workshop Ledger, 1822 to 1900.", lib: "ledger" },
+  { n: 2, cite: "North Pole Gazette, 26 December 1950.", lib: "gazette" },
+  { n: 3, cite: "Frostbyte, A. (2011). \"Sugar and Stripes: Origins of the Candy Cane.\" Journal of Arctic Toy Studies, 12(4), 33-41.", lib: null, journal: true },
+  { n: 4, cite: "Claus, M. (1988). A Cookie History of the Pole. Polar Press.", lib: "cookbook" },
+  { n: 5, cite: "frostyfacts.example, \"10 Fun Facts About Santa!\"", lib: "blog" },
+];
+const CLAIMS = [
+  { text: "The Workshop opened in 1822 with twelve elves.", ref: 1, truth: "sup" },
+  { text: "Its first sleigh flight, on Christmas Eve 1823, delivered 40 presents.", ref: 1, truth: "con" },
+  { text: "Elves invented the candy cane in 1670.", ref: 3, truth: "uns" },
+  { text: "In 1950 the North Pole Gazette reported that Rudolph's nose guided the sleigh through a blizzard.", ref: 2, truth: "sup" },
+  { text: "Mrs. Claus has written that the famous gingerbread recipe came from the reindeer.", ref: 4, truth: "con" },
+  { text: "Today about 2,000 elves work at the Workshop.", ref: null, truth: "sup" },
+  { text: "Santa's favorite cookie is oatmeal raisin.", ref: 5, truth: "uns" },
+];
+const VERDICTS = [["", "Choose a verdict"], ["sup", "✅ Supported"], ["con", "❌ Contradicted"], ["uns", "❓ Unsupported"]];
+function grade(answers) {
+  const right = CLAIMS.filter((c, i) => answers[i] === c.truth).length;
+  const blank = answers.filter((a) => !a).length;
+  return { right, total: CLAIMS.length, blank, win: right === CLAIMS.length };
+}
+// ---- logic end
+
+$("answer").innerHTML = `<h4>🤖 SleighGPT: A Short History of the North Pole Workshop</h4>
+  <p>${CLAIMS.map((c, i) => `(${i + 1}) ${esc(c.text)}${c.ref ? ` [${c.ref}]` : ""}`).join("<br>")}</p>
+  <div class="refs"><b>References</b><ol>${REFS.map((r) => `<li>${esc(r.cite)}<br><button type="button" class="look" data-n="${r.n}">🔎 Look up [${r.n}] in the library</button></li>`).join("")}</ol></div>`;
+$("lib").innerHTML = LIB.map((s) => `<details id="src-${s.id}"><summary>📖 ${esc(s.title)}</summary><p class="about"><b>About this source:</b> ${esc(s.about)}</p><p class="text">${s.text}</p></details>`).join("");
+$("claims").innerHTML = CLAIMS.map((c, i) => `<li>(${i + 1}) ${esc(c.text)}${c.ref ? ` <small>[cites ${c.ref}]</small>` : " <small>(no citation)</small>"}<label for="v${i}">Verdict for claim ${i + 1}:</label><select id="v${i}">${VERDICTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></li>`).join("");
+
+$("answer").onclick = (e) => {
+  const b = e.target.closest("button.look");
+  if (!b) return;
+  const r = REFS.find((x) => x.n === Number(b.dataset.n));
+  const msg = $("lookMsg");
+  msg.hidden = false;
+  if (r.lib) {
+    const d = $("src-" + r.lib);
+    d.open = true;
+    msg.textContent = `Found [${r.n}] in the library and opened it. Now read it: does it say what the claim says?`;
+    d.querySelector("summary").focus();
+  } else {
+    const d = $("src-journal");
+    d.open = true;
+    msg.textContent = `No article matching [${r.n}] in the library catalogue. The library does hold the journal's complete index, so it's opened below. Can this article exist?`;
+    d.querySelector("summary").focus();
+  }
+};
+
+$("check").onclick = () => {
+  const answers = CLAIMS.map((c, i) => $("v" + i).value);
+  const g = grade(answers);
+  $("checkOut").innerHTML = g.win
+    ? `<p><b style="color:green">✅ All 7 correct!</b></p><ul>
+        <li>[1] is real: it supports claim 1 but says 400 presents, not 40 (claim 2).</li>
+        <li>[3] can't exist: the journal stopped at volume 9. Only the junk website mentions 1670.</li>
+        <li>[4] is real but says the opposite of claim 5.</li>
+        <li>Claim 6 had no citation, but the Union Bulletin supports it.</li>
+        <li>[5] is a site with no author or sources that copies chatbot answers, so it supports nothing.</li></ul>`
+    : `<p><b style="color:#b00000">${g.right} of ${g.total} verdicts are right.</b> ${g.blank ? `(${g.blank} still blank.) ` : ""}Re-read the sources, and look up every citation.</p>`;
+  $("chOut").innerHTML = g.win
+    ? `<p><b style="color:green">✅ Fact-checker's badge earned!</b> You traced every claim to its source instead of trusting the footnotes.</p><div class="flag-found">${reveal("ITkhJis4OxcRGxIbBzMHHBM3BQkXAAERLBgNDDgbHwkMDg8V")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet:</b> ${g.right} of ${g.total} verdicts right.</p>`;
+};
+</script>
+</body>
+</html>

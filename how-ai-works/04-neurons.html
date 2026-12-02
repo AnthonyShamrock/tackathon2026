@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W4: The Thinking Neuron</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .sliders { display: grid; grid-template-columns: 1fr; gap: 6px; max-width: 520px; }
+  .sliders label { font-weight: bold; }
+  .sliders input[type=range] { width: 100%; }
+  .math { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 10px; white-space: pre-wrap; word-break: break-word; }
+  .plot-wrap { max-width: 420px; }
+  .plot-wrap svg { width: 100%; height: auto; display: block; border: 3px solid #000; background: #fff; }
+  .kidlist { list-style: none; padding: 0; columns: 2 150px; font-size: .95rem; }
+  .kidlist li { margin: 2px 0; }
+  select { font-size: 1rem; padding: 4px; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧠 MISSION W4 🧠 ••• NAUGHTY OR NICE? ••• SLEIGHGPT DECIDES WITH MATH ••• MULTIPLY, ADD, SQUASH ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION W4: THE THINKING NEURON</h1>
+  <div class="sub">How one tiny <b>neuron</b> makes a decision</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🧠 How SleighGPT Judges Children</h2>
+    <p>Our spy elf smuggled out a page of SleighGPT's code. The famous Naughty-or-Nice decision isn't made by Santa anymore. It's made by a <b>neuron</b>: the smallest building block of every neural network, including the ones inside chatbots.</p>
+    <p>A neuron is just a tiny calculator. It does three things:</p>
+    <ol>
+      <li><b>Multiply</b> each input by a <b>weight</b>. The weight says how much that input matters. A big positive weight means "this pushes towards YES". A negative weight means "this pushes towards NO". Zero means "ignore it".</li>
+      <li><b>Add</b> everything up, plus one extra number called the <b>bias</b>. The bias sets how easy it is to say yes, like a threshold. A high bias means "nice unless proven otherwise". A low bias means "naughty unless proven otherwise".</li>
+      <li><b>Squash</b> the total into a number between 0 and 1 using an <b>activation function</b>. We use the <b>sigmoid</b>: big positive totals become almost 1 (100%), big negative totals become almost 0, and a total of exactly 0 becomes 0.5 (50%).</li>
+    </ol>
+    <p>SleighGPT's neuron looks at two inputs for each kid: <b>🍪 cookies left for Santa</b> and <b>❄️ snowballs thrown at elves</b>. If the output is <b>above 50%</b>, the kid is nice.</p>
+    <div class="analogy">⚖️ <b>Think of a judge with a scoring sheet.</b> "+1 point per cookie, -1 point per snowball, start everyone at +1 for being a kid." Add it up. Positive score? Nice list. The weights are the points per thing, the bias is the starting score, and the sigmoid just turns the score into a confidence percentage.</div>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo: Be the Neuron's Programmer</h3>
+    <p>Drag the sliders (or use arrow keys). The background shows what the neuron thinks of <i>every</i> possible kid: <span style="color:#080;font-weight:bold">green = nice</span>, <span style="color:#b00000;font-weight:bold">red = naughty</span>. The black line is where the neuron is exactly 50/50: the <b>decision line</b>.</p>
+    <div class="sliders">
+      <label for="w1">🍪 w1, cookie weight: <output id="w1v"></output></label>
+      <input type="range" id="w1" min="-3" max="3" step="0.5" value="1">
+      <label for="w2">❄️ w2, snowball weight: <output id="w2v"></output></label>
+      <input type="range" id="w2" min="-3" max="3" step="0.5" value="-1">
+      <label for="b">🎚️ b, bias: <output id="bv"></output></label>
+      <input type="range" id="b" min="-5" max="5" step="0.5" value="1">
+    </div>
+    <p class="row"><label for="kid" class="demo-label">Show the math for:</label> <select id="kid"></select></p>
+    <div class="math" id="math" aria-live="polite"></div>
+    <div class="plot-wrap"><svg id="plot" viewBox="0 0 320 320" role="img" aria-label="Plot of kids: cookies across, snowballs up, with the neuron's decision line"></svg></div>
+    <p style="font-size:.9rem">Shape = the kid's <b>true</b> list: ● circle = really nice, ■ square = really naughty. A ❌ marks a kid the neuron gets wrong.</p>
+    <ul class="kidlist" id="kids"></ul>
+    <p id="score" aria-live="polite"></p>
+  </section>
+
+  <section class="scroll">
+    <h2>🏗️ From One Neuron to a Giant Brain</h2>
+    <p>One neuron can only draw one <b>straight line</b> through the data. That works for our kids, but most real problems are curvier.</p>
+    <p>So we use lots of neurons:</p>
+    <ul>
+      <li>A <b>layer</b> is a row of neurons that all look at the same inputs, each with its own weights. Each one learns to detect a different pattern.</li>
+      <li>Stack layers: the outputs of one layer become the inputs of the next. Early layers find simple patterns, later layers combine them into complicated ones.</li>
+      <li>That's a <b>neural network</b>. Every connection has its own weight.</li>
+    </ul>
+    <p>Our neuron has 3 numbers to tune. GPT-3 (2020) has about <b>175 billion</b> of them, and today's LLMs range from a few billion up to about a trillion. Each one is still just "multiply, add, squash". The magic is in the scale and in finding good values for all those weights.</p>
+    <div class="key">🔑 Key idea: a neuron multiplies inputs by weights, adds them up with a bias, and squashes the result. An LLM is billions of these, and its "knowledge" is nothing but the values of its weights.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: the formulas, ReLU, and why layers need bends</summary>
+      <p><b>The neuron formula.</b> With inputs x and weights w, the neuron computes a <b>dot product</b> plus bias:</p>
+      <pre>z = w1×x1 + w2×x2 + ... + wn×xn + b   (written z = w·x + b)
+output = activation(z)</pre>
+      <p><b>Sigmoid.</b> The squash used in this demo:</p>
+      <pre>sigmoid(z) = 1 / (1 + e^(-z))</pre>
+      <p>sigmoid(0) = 0.5, sigmoid(4) ≈ 0.98, sigmoid(-4) ≈ 0.02. Because the output looks like a probability, sigmoid is still used for yes/no outputs.</p>
+      <p><b>ReLU.</b> Inside the network, modern models mostly use simpler bends. ReLU ("rectified linear unit") is just <code>max(0, z)</code>: negative becomes 0, positive passes through. It's fast and trains well in deep networks. LLMs typically use smooth cousins of ReLU such as GELU or SwiGLU.</p>
+      <p><b>A layer is a matrix multiply.</b> Put each neuron's weights in a row of a grid (a matrix W). Then a whole layer is computed at once: <code>z = W x + b</code>, followed by the activation on each number. GPUs are extremely good at matrix multiplies, which is a big reason today's AI is possible.</p>
+      <p><b>Why the bend matters.</b> Without an activation, stacking layers is pointless: a layer of multiply-and-add fed into another multiply-and-add is still just one big multiply-and-add, so you still get one straight line. Put a bend (sigmoid, ReLU) between layers and each neuron contributes a "kink". Combine enough kinks and you can draw curvy, wiggly decision boundaries. A classic example: "nice if you did <i>exactly one</i> of two things" (called XOR) can't be split by one straight line, but a network with a small hidden layer handles it easily.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>🎬 Videos</h4>
+    <ul>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" rel="noopener">But what is a neural network?</a>: beautiful animation of neurons, weights, biases and layers. Watch this first.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=VMj-3S1tku0" target="_blank" rel="noopener">The spelled-out intro to neural networks and backpropagation: building micrograd</a>: builds a neuron from scratch in Python, line by line.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=TCH_1BHY58I" target="_blank" rel="noopener">Building makemore Part 2: MLP</a>: stacks layers into a network that predicts the next letter (Mission W2, but neural).</li>
+    </ul>
+    <h4>📖 Read &amp; Play</h4>
+    <ul>
+      <li><a href="https://playground.tensorflow.org/" target="_blank" rel="noopener">TensorFlow Playground</a>: add neurons and layers in your browser and watch curvy decision boundaries appear.</li>
+      <li>Michael Nielsen: <a href="http://neuralnetworksanddeeplearning.com/" target="_blank" rel="noopener">Neural Networks and Deep Learning</a>: free online book. Chapter 1 explains this exact neuron gently.</li>
+      <li>Andrej Karpathy: <a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">micrograd</a>: a tiny, readable neural network library. The neuron code is a few lines.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Fix the Naughty List</h2>
+    <p>SleighGPT's default settings are putting some kids on the wrong list! Use the sliders in the demo to reprogram the neuron so it classifies <b>all 8 kids correctly</b>: every really-nice kid above 50%, every really-naughty kid at or below 50%.</p>
+    <p>Hints: look at which kids have a ❌. Ask yourself: are snowballs worse than cookies are good? Which weight should be bigger (ignoring the minus sign)? Then use the bias to slide the line into place.</p>
+    <div id="challengeOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="05-training.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["The neuron adds up cookies times w1, snowballs times w2, plus the bias. Look at which kids have a cross and ask which feature is fooling the neuron.","The kids it gets wrong throw lots of snowballs but still have cookies. Snowballs need to count for more than cookies, so make w2 more negative than w1 is positive.","Keep w1 at 1, drag w2 down to -2 (each snowball cancels two cookies), then slide the bias to 0. All 8 kids should get a tick."];
+// [name, cookies, snowballs, really nice?]. Separable by e.g. w1=1, w2=-2, b=0; the defaults get 3 wrong.
+const KIDS = [
+  ["Holly", 5, 2, 1], ["Ivy", 2, 0, 1], ["Timmy", 4, 1, 1], ["Sue", 3, 1, 1],
+  ["Noel", 1, 1, 0], ["Bart", 3, 3, 0], ["Kevin", 5, 4, 0], ["Gus", 2, 3, 0],
+];
+const sigmoid = (z) => 1 / (1 + Math.exp(-z));
+const $ = (id) => document.getElementById(id);
+const fmt = (v) => (v < 0 ? `(${v})` : `${v}`);
+
+// plot geometry: cookies 0..6 across, snowballs 0..6 up
+const X = (c) => 40 + c * 45, Y = (s) => 280 - s * 45;
+const NS = "http://www.w3.org/2000/svg";
+const svg = $("plot");
+const el = (tag, attrs, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return svg.appendChild(e);
+};
+// heatmap cells, built once and recoloured on every change
+const CELLS = 24, cells = [];
+for (let i = 0; i < CELLS; i++) for (let j = 0; j < CELLS; j++) {
+  const c = ((i + 0.5) * 6) / CELLS, s = ((j + 0.5) * 6) / CELLS;
+  cells.push([c, s, el("rect", { x: X(i * 6 / CELLS), y: Y((j + 1) * 6 / CELLS), width: 270 / CELLS + 0.5, height: 270 / CELLS + 0.5 })]);
+}
+for (let t = 0; t <= 6; t++) {
+  el("text", { x: X(t), y: 298, "text-anchor": "middle", "font-size": 11 }, t);
+  el("text", { x: 28, y: Y(t) + 4, "text-anchor": "end", "font-size": 11 }, t);
+}
+el("text", { x: 175, y: 316, "text-anchor": "middle", "font-size": 12, "font-weight": "bold" }, "🍪 cookies left");
+el("text", { x: 10, y: 160, "text-anchor": "middle", "font-size": 12, "font-weight": "bold", transform: "rotate(-90 10 160)" }, "❄️ snowballs");
+el("rect", { x: X(0), y: Y(6), width: 270, height: 270, fill: "none", stroke: "#000" });
+const line = el("line", { stroke: "#000", "stroke-width": 3 });
+const marks = KIDS.map(([name, c, s, nice]) => {
+  const shape = nice
+    ? el("circle", { cx: X(c), cy: Y(s), r: 8, fill: "#0a0", stroke: "#000", "stroke-width": 2 })
+    : el("rect", { x: X(c) - 8, y: Y(s) - 8, width: 16, height: 16, fill: "#d00", stroke: "#000", "stroke-width": 2 });
+  el("text", { x: X(c) + 11, y: Y(s) - 9, "font-size": 11, "font-weight": "bold" }, name);
+  return el("text", { x: X(c) - 7, y: Y(s) + 22, "font-size": 13 }, "");
+});
+
+// the two points where w1*c + w2*s + b = 0 crosses the 0..6 box
+function decisionLine(w1, w2, b) {
+  const pts = [];
+  if (w2 !== 0) for (const c of [0, 6]) { const s = -(b + w1 * c) / w2; if (s >= 0 && s <= 6) pts.push([c, s]); }
+  if (w1 !== 0) for (const s of [0, 6]) { const c = -(b + w2 * s) / w1; if (c >= 0 && c <= 6) pts.push([c, s]); }
+  return pts.length >= 2 ? [pts[0], pts[pts.length - 1]] : null;
+}
+
+const sel = $("kid");
+sel.innerHTML = KIDS.map(([n], i) => `<option value="${i}">${n}</option>`).join("");
+let solved = false;
+
+function render() {
+  const w1 = +$("w1").value, w2 = +$("w2").value, b = +$("b").value;
+  $("w1v").textContent = w1; $("w2v").textContent = w2; $("bv").textContent = b;
+  for (const [c, s, r] of cells) {
+    const p = sigmoid(w1 * c + w2 * s + b);
+    r.setAttribute("fill", p > 0.5 ? `rgba(0,170,0,${(p - 0.5) * 0.9})` : `rgba(220,0,0,${(0.5 - p) * 0.9})`);
+  }
+  const seg = decisionLine(w1, w2, b);
+  line.setAttribute("visibility", seg ? "visible" : "hidden");
+  if (seg) { line.setAttribute("x1", X(seg[0][0])); line.setAttribute("y1", Y(seg[0][1])); line.setAttribute("x2", X(seg[1][0])); line.setAttribute("y2", Y(seg[1][1])); }
+
+  let right = 0;
+  $("kids").innerHTML = KIDS.map(([name, c, s, nice], i) => {
+    const p = sigmoid(w1 * c + w2 * s + b);
+    const ok = (p > 0.5) === !!nice;
+    right += ok;
+    marks[i].textContent = ok ? "" : "❌";
+    return `<li>${ok ? "✅" : "❌"} <b>${name}</b> (🍪${c} ❄️${s}): ${(p * 100).toFixed(0)}%, really ${nice ? "nice" : "naughty"}</li>`;
+  }).join("");
+
+  const [name, c, s] = KIDS[sel.value];
+  const z = w1 * c + w2 * s + b, p = sigmoid(z);
+  $("math").textContent =
+    `${name}: ${c} cookies, ${s} snowballs\n` +
+    `z = ${c}×${fmt(w1)} + ${s}×${fmt(w2)} + ${fmt(b)} = ${+z.toFixed(2)}\n` +
+    `sigmoid(${+z.toFixed(2)}) = ${(p * 100).toFixed(1)}%  ->  ${p > 0.5 ? "😇 NICE" : "😈 NAUGHTY"}`;
+
+  $("score").innerHTML = `<b>${right} / ${KIDS.length}</b> kids on the right list.`;
+  if (right === KIDS.length && !solved) {
+    solved = true;
+    $("challengeOut").innerHTML = `<p><b style="color:green">✅ All 8 kids sorted correctly with w1=${w1}, w2=${w2}, b=${b}!</b> You just did by hand what training does automatically (next mission).</p><div class="flag-found">${reveal("ITkhJis4OxcSDA4PGxgWNhMBHgkWNg4GAxkRGjgYHxkWNgUBEh8Y")}</div>`;
+  }
+}
+for (const id of ["w1", "w2", "b"]) $(id).oninput = render;
+sel.onchange = render;
+render();
+</script>
+</body>
+</html>

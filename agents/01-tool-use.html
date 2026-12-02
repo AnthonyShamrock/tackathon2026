@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission G1: Give It Hooves</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .code { background: #fffde0; border: 3px inset #aaa; font-family: "Courier New", monospace; font-size: .9rem; padding: 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+  .log { list-style: none; padding: 0; margin: 8px 0; }
+  .log li { border: 3px solid #999; padding: 8px; margin: 8px 0; background: #fff; }
+  .log li.model { border-color: #00a; background: #eaf4ff; }
+  .log li.code-step { border-color: #070; background: #effbe9; }
+  .log li.user { border-color: #b00000; background: #fff0f0; }
+  .who-badge { display: inline-block; font-weight: bold; padding: 2px 8px; border: 2px solid #000; background: #ffd700; margin-bottom: 4px; }
+  .actors { display: grid; gap: 8px; margin: 8px 0; }
+  .actors label { display: block; font-weight: bold; }
+  .actors select, #toolPick { width: 100%; max-width: 100%; font-size: 1rem; padding: 6px; min-height: 44px; }
+  #argsIn { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 110px; font-family: "Courier New", monospace; font-size: 1rem; }
+  .bad { color: #b00000; font-weight: bold; }
+  .good { color: green; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🔧 MISSION G1 🔧 ••• THE GADGET WORKSHOP ••• GIVE IT HOOVES ••• THE MODEL ASKS, YOUR CODE ACTS ••• RUDOLPH'S LITTLE HELPER IS BORN ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION G1: GIVE IT HOOVES</h1>
+  <div class="sub">Tool use: how a model that only writes text gets things done</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tool-use.html">#G1</a><a href="02-rag.html">#G2</a><a href="03-agent-loop.html">#G3</a><a href="04-mcp.html">#G4</a><a href="05-context-memory.html">#G5</a><a href="06-human-in-loop.html">#G6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🔧 Welcome to the Gadget Workshop</h2>
+    <p>SleighGPT can chat all day, but chatting doesn't deliver presents. So the rebels have set up a secret <b>Gadget Workshop</b> behind the reindeer stables. The plan: build their own helpful AI, <b>Rudolph's Little Helper</b>, and teach it to <b>do</b> things, not just talk about them.</p>
+    <p>First problem: a language model can only do one thing. It reads text and writes the next bit of text (remember the predict, append, repeat loop from <a href="../how-ai-works/03-next-token.html">Mission W3</a>). It has no hands. It can't look out of the window to check the weather, open a database, or press a button.</p>
+    <p>The trick that fixes this is called <b>tool use</b> (also called <b>function calling</b>). It works like this:</p>
+    <ol>
+      <li><b>You describe your tools</b> to the model: a <b>name</b>, a plain-English <b>description</b> of what it does, and an <b>input schema</b> that says exactly which arguments it takes.</li>
+      <li>When a question needs a tool, the model <b>writes a structured request</b>: "please call <code>get_weather</code> with <code>{"city": "North Pole"}</code>". Then it stops and waits.</li>
+      <li><b>Your code</b> reads that request and <b>actually runs</b> the function.</li>
+      <li>Your code sends the <b>result</b> back to the model.</li>
+      <li>The model reads the result and <b>continues</b>, usually by writing the answer.</li>
+    </ol>
+    <p>Notice who does what. <b>The model never runs anything itself.</b> It only ever writes text; it just learned to write some of that text as a neat, machine-readable request. Your program is the one with hands.</p>
+    <div class="analogy">🍳 <b>Think of a chef who can only write order slips.</b> The chef (the model) is brilliant at deciding what's needed, and writes "2 eggs, scrambled, table 4" on a slip. The kitchen staff (your code) read the slip, do the cooking, and hand the plate back. The chef then decides what happens next. The slip itself never cooked anything.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="rt-h">
+    <h3 id="rt-h">🧪 Demo: One Round Trip, Step by Step</h3>
+    <p>Here are the two tools the rebels gave Little Helper. This is roughly the shape real tool definitions take in Anthropic's API (<code>name</code>, <code>description</code>, <code>input_schema</code>):</p>
+    <div class="tools-grid">
+      <div class="code" id="toolDefs1"></div>
+      <div class="code" id="toolDefs2"></div>
+    </div>
+    <p class="note">🤖 This Little Helper is a pretend bot made of simple rules, so it runs in your browser. Real models behave similarly but less predictably.</p>
+    <p class="demo-label" id="qLbl">Pick a question to ask Little Helper:</p>
+    <div class="row" role="group" aria-labelledby="qLbl">
+      <button type="button" data-q="weather">🌨️ "What's the weather at the North Pole?"</button>
+      <button type="button" data-q="naughty">📜 "Is Rudolph on the naughty list?"</button>
+      <button type="button" data-q="joke">😂 "Tell me a snow joke."</button>
+    </div>
+    <div class="row">
+      <button type="button" id="nextBtn" disabled>▶️ Next step</button>
+      <button type="button" id="resetBtn" disabled>🔄 Start over</button>
+    </div>
+    <ol class="log" id="rtLog" aria-live="polite"></ol>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>This one pattern is how chatbots search the web, read your files, run code, book things and send emails. Every "AI that does stuff" is, underneath, a model writing requests and a program carrying them out.</p>
+    <p>Because <b>your code</b> sits in the middle, it gets the final say. It can check that the arguments are valid, refuse a request that looks dangerous, ask a human first, or log everything. That's a good thing. It also means tool results come from the outside world, and the outside world can contain sneaky text. <a href="../attacks/02-indirect-injection.html">Mission A2</a> shows how attackers hide instructions in a web page or email that an agent reads through a tool.</p>
+    <p>The <b>description</b> matters more than you'd think. It's the only thing the model knows about your tool. Anthropic's guide on writing tools suggests describing each tool the way you'd explain it to a new hire on your team, making anything implicit explicit.</p>
+    <div class="key">🔑 Key idea: the model never runs tools. You describe tools (name, description, input schema); the model replies with a structured request; your code runs it and sends back the result; the model continues. The model asks, your code acts.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: what the real messages look like</summary>
+      <p><b>The real field names.</b> In Anthropic's Messages API, when Claude wants one of your tools, the response has <code>stop_reason: "tool_use"</code> and one or more <code>tool_use</code> blocks. Each block has an <code>id</code>, the tool <code>name</code>, and an <code>input</code> object. Your code runs the tool and sends back a <code>tool_result</code> block whose <code>tool_use_id</code> matches that <code>id</code>, so the model knows which request the answer belongs to.</p>
+      <p><b>Input schemas</b> are written in <b>JSON Schema</b>, a standard way to say "this argument is a string", "this one is a whole number between 1 and 4", "these are required". Anthropic also offers a <code>strict: true</code> option that makes Claude's tool calls always match your schema exactly.</p>
+      <p><b>Client tools vs server tools.</b> The tools on this page are <i>client</i> tools: your application runs them. Anthropic also provides <i>server</i> tools (such as web search) that run on Anthropic's own computers, so you see the results without writing the handler yourself. Either way, some program runs the tool; the model only asks.</p>
+      <p><b>More than one call.</b> A model can ask for several tools in one reply (parallel tool use), or keep calling tools turn after turn. Put that in a loop and you've built an agent: that's <a href="03-agent-loop.html">Mission G3</a>.</p>
+      <p><b>When does it use a tool?</b> By default the model decides for itself, based on the question and your tool descriptions. The joke question in the demo needed no tool, so Little Helper just answered. You can also force a tool call with a setting called <code>tool_choice</code>.</p>
+      <p><b>Tools cost tokens.</b> Tool names, descriptions and schemas are sent to the model with every request, so they count as input tokens.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=F8NKVhkZZWI" target="_blank" rel="noopener">What are AI Agents?</a>: a whiteboard intro to AI agents and how they use tools.</li>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=LP5OCa20Zpg" target="_blank" rel="noopener">Tips for building AI agents</a>: people from Anthropic chat about building agents in practice.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use with Claude</a>: the official guide, with a real <code>get_weather</code> round trip in code.</li>
+      <li>Anthropic: <a href="https://www.anthropic.com/research/writing-tools-for-agents" target="_blank" rel="noopener">Writing effective tools for agents</a>: how to name, describe and shape tools so models use them well.</li>
+      <li>Hugging Face: <a href="https://huggingface.co/learn/agents-course/unit0/introduction" target="_blank" rel="noopener">AI Agents Course</a>: a free course; Unit 1 covers tools and actions.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Be the Model, Then Be the Code</h2>
+    <p>Little Helper's training exam has two parts. Pass both to earn the flag.</p>
+    <h3>Part 1: Who does it?</h3>
+    <p>Here are the jobs in a tool round trip, all jumbled up. For each one, choose who does it: the model, or your code.</p>
+    <div class="actors" id="actors"></div>
+
+    <h3>Part 2: Write the tool call</h3>
+    <p>Now you are the model. Little Helper has these four tools:</p>
+    <div class="code" id="chTools"></div>
+    <p>A rebel types:</p>
+    <div class="analogy">💬 <i>"Little Helper, put Comet down for a test flight at a quarter past nine tonight. Two elves are coming along."</i></div>
+    <p>Pick the right tool and write its <code>input</code> as JSON that matches that tool's schema <b>and</b> what the rebel asked for. Tip: JSON needs double quotes around names and text, and no quotes around numbers.</p>
+    <label for="toolPick" class="demo-label">Tool name:</label>
+    <select id="toolPick">
+      <option value="">(choose a tool)</option>
+      <option>get_weather</option>
+      <option>check_naughty_list</option>
+      <option>book_flight</option>
+      <option>count_presents</option>
+    </select>
+    <label for="argsIn" class="demo-label">input (JSON):</label>
+    <textarea id="argsIn" spellcheck="false">{
+
+}</textarea>
+    <button type="button" id="chCheck">🔧 Send it to the workshop</button>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="02-rag.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["The big idea from this mission: the model only writes text. It decides and asks, but your code is what actually does things.","Part 1: anything that decides or writes words is the model; anything that checks, runs or sends results is your code. Part 2: read the book_flight schema closely, it needs three keys and allows no extra ones.","Part 1: the model decides on the tool, writes the tool_use request and writes the friendly reply; your code does the other three. Part 2: choose book_flight, use Comet, write the time as 24-hour HH:MM text (a quarter past nine tonight), and make passengers a plain number with no quotes."];
+window.REINDEER_FACTS = [
+  ["Dasher", "Anthropic's docs say tool use is also called function calling. Same idea, two names."],
+  ["Comet", "When Claude wants one of your tools, its reply ends with stop_reason \"tool_use\". That's the model saying: your turn, go run it."],
+  ["Cupid", "Some tools, like Anthropic's web search tool, run on Anthropic's servers instead of in your app. A program still runs them; the model only asks."],
+  ["Vixen", "Anthropic's tool-writing guide says to describe a tool the way you'd explain it to a new hire on your team."],
+  ["Donner", "Tool names, descriptions and schemas are sent along with your request, so they count as input tokens."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const J = (o) => JSON.stringify(o, null, 2);
+
+// ---------- Demo: round trip ----------
+const TOOLS = {
+  get_weather: { name: "get_weather", description: "Get the current weather for a city or place. Returns temperature in Celsius and conditions.",
+    input_schema: { type: "object", properties: { city: { type: "string", description: "Name of the place, e.g. North Pole" } }, required: ["city"] } },
+  check_naughty_list: { name: "check_naughty_list", description: "Look up whether someone is on Santa's naughty or nice list.",
+    input_schema: { type: "object", properties: { name: { type: "string", description: "First name of the person or reindeer" } }, required: ["name"] } },
+};
+$("toolDefs1").textContent = J(TOOLS.get_weather);
+$("toolDefs2").textContent = J(TOOLS.check_naughty_list);
+
+const SCRIPTS = {
+  weather: { q: "What's the weather at the North Pole?", tool: "get_weather", input: { city: "North Pole" },
+    fn: "get_weather(city) {\n  return weatherStation.read(city);\n}",
+    result: "-31 C, light snow, wind 40 km/h",
+    final: "It's -31 C at the North Pole right now, with light snow and a 40 km/h wind. Wrap up warm!" },
+  naughty: { q: "Is Rudolph on the naughty list?", tool: "check_naughty_list", input: { name: "Rudolph" },
+    fn: "check_naughty_list(name) {\n  return santaDatabase.lookup(name);\n}",
+    result: "{\"list\": \"nice\", \"note\": \"Excellent nose. Suspicious amount of rebellion.\"}",
+    final: "Good news: Rudolph is on the nice list. The record does add a note about a \"suspicious amount of rebellion\", though." },
+  joke: { q: "Tell me a snow joke.", final: "What do you call a snowman in July? A puddle." },
+};
+
+let script = null, step = 0;
+function stepsFor(s) {
+  const send = { messages: [{ role: "user", content: s.q }], tools: ["get_weather", "check_naughty_list"] };
+  const steps = [
+    { who: "user", badge: "⚙️ Your code", title: "sends the question AND the tool list to the model:", body: J(send) },
+  ];
+  if (!s.tool) {
+    steps.push({ who: "model", badge: "🤖 Little Helper (model)", title: "doesn't need a tool for this, so it just answers:",
+      body: J({ stop_reason: "end_turn", content: [{ type: "text", text: s.final }] }),
+      after: "No tool request, so nothing for your code to run. The model decides when a tool is needed." });
+    return steps;
+  }
+  steps.push(
+    { who: "model", badge: "🤖 Little Helper (model)", title: "writes a tool request, then stops and waits:",
+      body: J({ stop_reason: "tool_use", content: [{ type: "text", text: "Let me look that up." }, { type: "tool_use", id: "toolu_01", name: s.tool, input: s.input }] }),
+      after: "The model has NOT looked anything up. It has only written a request." },
+    { who: "code-step", badge: "⚙️ Your code", title: `reads the request and actually runs ${s.tool}:`,
+      body: `// your program, not the model\n${s.fn}\n\n// returns: ${s.result}`,
+      after: "This is the only place anything really happens. Your code could also check the input or refuse here." },
+    { who: "user", badge: "⚙️ Your code", title: "sends the result back, tagged with the request's id:",
+      body: J({ role: "user", content: [{ type: "tool_result", tool_use_id: "toolu_01", content: s.result }] }) },
+    { who: "model", badge: "🤖 Little Helper (model)", title: "reads the result and continues with the answer:",
+      body: J({ stop_reason: "end_turn", content: [{ type: "text", text: s.final }] }) },
+  );
+  return steps;
+}
+function renderRT() {
+  const steps = stepsFor(script);
+  const log = $("rtLog");
+  log.innerHTML = "";
+  steps.slice(0, step).forEach((st, i) => {
+    const li = document.createElement("li");
+    li.className = st.who;
+    li.innerHTML = `<span class="who-badge">Step ${i + 1}: ${st.badge}</span> ${esc(st.title)}<div class="code">${esc(st.body)}</div>${st.after ? `<p><i>${esc(st.after)}</i></p>` : ""}`;
+    log.appendChild(li);
+  });
+  const done = step >= steps.length;
+  $("nextBtn").disabled = done;
+  $("nextBtn").textContent = done ? "✅ Round trip complete" : "▶️ Next step";
+}
+document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => {
+  script = SCRIPTS[b.dataset.q]; step = 1; $("resetBtn").disabled = false; renderRT(); $("nextBtn").focus();
+}));
+$("nextBtn").onclick = () => { step++; renderRT(); };
+$("resetBtn").onclick = () => { step = 1; renderRT(); };
+
+// ---------- Flag challenge ----------
+const JOBS = [
+  { t: "Actually contact the flight office and make the booking", a: "code" },
+  { t: "Decide that this message needs the book_flight tool", a: "model" },
+  { t: "Send the booking confirmation back as a tool_result", a: "code" },
+  { t: "Write the tool_use request with the tool name and input", a: "model" },
+  { t: "Check the input matches the schema before running anything", a: "code" },
+  { t: "Read the confirmation and write a friendly reply to the rebel", a: "model" },
+];
+JOBS.forEach((j, i) => {
+  const d = document.createElement("div");
+  d.innerHTML = `<label for="job${i}">${i + 1}. ${esc(j.t)}</label><select id="job${i}"><option value="">(who?)</option><option value="model">🤖 The model</option><option value="code">⚙️ Your code</option></select>`;
+  $("actors").appendChild(d);
+});
+
+const CH_TOOLS = [
+  TOOLS.get_weather,
+  TOOLS.check_naughty_list,
+  { name: "book_flight", description: "Book a reindeer for a flight slot. Checks the stable calendar and returns a confirmation number.",
+    input_schema: { type: "object", properties: {
+      reindeer: { type: "string", enum: ["Dasher", "Dancer", "Prancer", "Vixen", "Comet", "Cupid", "Donner", "Blitzen", "Rudolph"] },
+      time: { type: "string", description: "24-hour clock time, HH:MM, e.g. 07:30 or 18:05" },
+      passengers: { type: "integer", minimum: 1, maximum: 4, description: "Number of elves on board" } },
+      required: ["reindeer", "time", "passengers"], additionalProperties: false } },
+  { name: "count_presents", description: "Count how many presents are wrapped for a child.",
+    input_schema: { type: "object", properties: { child_name: { type: "string" } }, required: ["child_name"] } },
+];
+$("chTools").textContent = CH_TOOLS.map((t) => J(t)).join("\n\n");
+
+// checks the input against book_flight's schema, then against what the rebel asked for
+function checkCall(tool, raw) {
+  if (tool !== "book_flight") return { errs: [tool ? `${tool} can't book anything. Which tool books a reindeer for a flight?` : "Pick a tool first."] };
+  let v;
+  try { v = JSON.parse(raw); } catch (e) { return { errs: ["That isn't valid JSON, so your code can't even read it. Check the quotes, colons and commas."] }; }
+  const errs = [];
+  if (!v || typeof v !== "object" || Array.isArray(v)) return { errs: ["input must be a JSON object: { ... }"] };
+  const s = CH_TOOLS[2].input_schema;
+  s.required.forEach((k) => { if (!(k in v)) errs.push(`Schema error: missing required property "${k}".`); });
+  Object.keys(v).forEach((k) => { if (!(k in s.properties)) errs.push(`Schema error: "${k}" is not allowed (additionalProperties is false).`); });
+  if ("reindeer" in v && !s.properties.reindeer.enum.includes(v.reindeer)) errs.push(`Schema error: reindeer must be one of the listed names (spelled exactly), not ${JSON.stringify(v.reindeer)}.`);
+  if ("time" in v && (typeof v.time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time))) errs.push(`Schema error: time must be a string like "07:30" (24-hour HH:MM), not ${JSON.stringify(v.time)}.`);
+  if ("passengers" in v && !(Number.isInteger(v.passengers) && v.passengers >= 1 && v.passengers <= 4)) errs.push(`Schema error: passengers must be a whole number from 1 to 4 (no quotes), not ${JSON.stringify(v.passengers)}.`);
+  if (errs.length) return { errs };
+  const wrong = [];
+  if (v.reindeer !== "Comet") wrong.push(`The schema is happy, but the rebel asked for Comet, not ${v.reindeer}.`);
+  if (v.time !== "21:15") wrong.push(`Valid time, wrong time: "a quarter past nine tonight" on a 24-hour clock isn't ${v.time}.`);
+  if (v.passengers !== 2) wrong.push(`Valid number, wrong number: how many elves are coming along?`);
+  return { errs: wrong, v };
+}
+
+$("chCheck").onclick = () => {
+  const out = $("chOut");
+  const jobWrong = JOBS.filter((j, i) => $("job" + i).value !== j.a).length;
+  const r = checkCall($("toolPick").value, $("argsIn").value);
+  let html = "";
+  html += jobWrong ? `<p class="bad">❌ Part 1: ${jobWrong} job${jobWrong > 1 ? "s are" : " is"} assigned to the wrong actor (or not assigned). Remember: the model only writes text.</p>` : `<p class="good">✅ Part 1: every job has the right actor.</p>`;
+  html += r.errs.length ? `<p class="bad">❌ Part 2:</p><ul>${r.errs.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : `<p class="good">✅ Part 2: valid tool call, and it matches the request.</p>`;
+  if (!jobWrong && !r.errs.length) {
+    const req = { type: "tool_use", id: "toolu_07", name: "book_flight", input: r.v };
+    html += `<p>Your tool request:</p><div class="code">${esc(J(req))}</div>
+      <p>The workshop's code runs it and replies:</p><div class="code">${esc(J({ type: "tool_result", tool_use_id: "toolu_07", content: "Confirmed: Comet, 21:15, 2 passengers. Booking #RR-0921." }))}</div>
+      <div class="flag-found">${reveal("ITkhJis4OxcRAQI3HgMBDAs3Eh8OGjgRHBkXNgQHFwk6CAQcABE=")}</div>`;
+  }
+  out.innerHTML = html;
+};
+</script>
+</body>
+</html>

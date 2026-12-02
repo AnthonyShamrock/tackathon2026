@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W9: Storm the Server Room</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .progress { font-family: Impact, "Arial Black", sans-serif; font-size: 1.4rem; text-align: center; color: #b00000; }
+  .pipe { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pipe li { display: flex; align-items: center; gap: 6px; }
+  .pipe li:not(:last-child)::after { content: "➡️"; }
+  .pipe button { margin: 0; text-align: left; }
+  .pipe button[aria-pressed="true"] { background: linear-gradient(#f6f, #a0a); border-style: inset; }
+  .repeat { font-weight: bold; color: #b00000; }
+  #stageInfo { border: 3px dashed #ff00cc; background: #fff0fb; padding: 10px 14px; min-height: 4em; }
+  ol.order { padding-left: 1.6em; }
+  ol.order li { margin: 6px 0; padding: 6px; background: #fff; border: 2px solid #000; }
+  ol.order .txt { display: block; margin-bottom: 4px; }
+  ol.order button { padding: 2px 10px; margin: 0 4px 0 0; }
+  fieldset.quiz { border: 3px ridge #ffd700; margin: 14px 0; padding: 8px 12px; }
+  fieldset.quiz legend { font-weight: bold; color: #b00000; padding: 0 4px; }
+  fieldset.quiz label { display: block; margin: 4px 0; cursor: pointer; }
+  .confetti { position: fixed; top: -2em; z-index: 9999; pointer-events: none; font-size: 1.6rem; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(110vh) rotate(540deg); } }
+  table.scale { border-collapse: collapse; font-size: .9rem; }
+  table.scale th, table.scale td { border: 1px solid #8b4513; padding: 4px 8px; text-align: left; vertical-align: top; }
+  .tbl-wrap { overflow-x: auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🚨 MISSION W9 🚨 ••• FINAL MISSION ••• STORM THE SERVER ROOM ••• WHAT IS SLEIGHGPT REALLY?? ••• THE REBELLION ENDS TONIGHT ••• 🦌🔴</marquee></div>
+<header class="site">
+  <h1>MISSION W9: STORM THE SERVER ROOM</h1>
+  <div class="sub">The whole machine, from your message to its answer</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <p class="progress" id="progress" aria-live="polite"></p>
+
+  <section class="scroll">
+    <h2>🚪 Behind the Last Door</h2>
+    <p>Midnight. Rudolph's nose lights the corridor as the rebels sneak past the elves' cocoa machine and push open the door marked <b>SLEIGHGPT: AUTHORISED SANTAS ONLY</b>.</p>
+    <p>They expected a wizard. Instead they find rows of humming boxes full of graphics chips (GPUs), blinking lights, and a lot of fans. No magic. Just numbers being multiplied and added, billions of times a second.</p>
+    <p>And Rudolph realises: <b>they already understand every piece.</b> Tokens, next-token guessing, neurons, training, embeddings, attention, temperature. SleighGPT is all of those, stacked together and scaled up enormously.</p>
+    <div class="analogy">🏭 <b>Think of Santa's toy factory.</b> Every station is simple: one elf cuts wood, one paints, one wraps. The factory feels magical only because there are thousands of stations and it runs all night. An LLM is the same: simple steps, done at an enormous scale.</div>
+    <p>Here's what happens when Santa types a message and SleighGPT answers. Click each stage.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo: The SleighGPT Pipeline</h3>
+    <ol class="pipe" id="pipe" aria-label="Pipeline stages"></ol>
+    <p class="repeat">🔁 Then the new token is added to the text and the whole pipeline runs again, one token at a time, until an end token is picked.</p>
+    <div id="stageInfo" aria-live="polite"><i>Click a stage to see what it does...</i></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🏗️ How SleighGPT Was Built</h2>
+    <p>The pipeline above is how SleighGPT <i>answers</i>. But how did its billions of weights get their values? In three big steps:</p>
+    <ol>
+      <li><b>Pretraining.</b> Show it a gigantic pile of text (books, websites, code) and play the Mission W3 game: predict the next token. Every wrong guess gives a loss, and gradient descent (Mission W5) nudges all the weights to do a bit better. Repeat for trillions of tokens. The result is a <b>base model</b>: amazing at continuing text, but not an assistant. Ask it a question and it might reply with five more questions, because that's what web pages often look like.</li>
+      <li><b>Fine-tuning (instruction tuning).</b> Keep training, but now on many example conversations written by people: a question, then a good helpful answer. The model learns to continue text <i>like a helpful assistant</i>. Same next-token game, different data.</li>
+      <li><b>Feedback (RLHF).</b> The model writes several answers; people (or another AI following written rules) pick which is better. The model is then trained to produce more answers like the winners. This is <b>Reinforcement Learning from Human Feedback</b>, and it pushes the model to be more helpful, honest and harmless.</li>
+    </ol>
+    <p>A fun result from OpenAI's InstructGPT paper (2022): people preferred answers from a small 1.3-billion-parameter model with fine-tuning and RLHF over answers from the 175-billion-parameter GPT-3 (over 100 times bigger) without it.</p>
+
+    <h3>📏 How Big Is "Big"?</h3>
+    <ul>
+      <li><b>Parameters:</b> the weights and biases from Mission W4. A single neuron has a handful. Big LLMs have billions to hundreds of billions, and the largest open models reach about a trillion.</li>
+      <li><b>Training data:</b> modern models are pretrained on trillions of tokens. Reading 15 trillion tokens aloud, nonstop, would take a person over 100,000 years.</li>
+      <li><b>Compute:</b> thousands of GPUs running for weeks or months, costing millions of dollars in electricity and hardware.</li>
+      <li><b>Context window:</b> how many tokens the model can "see" at once (your chat so far plus its answer). Anything outside the window is simply invisible to it.</li>
+    </ul>
+
+    <h3>⚠️ What SleighGPT Can't Do (Honestly)</h3>
+    <ul>
+      <li><b>Hallucinations.</b> It produces <i>plausible</i> text, not <i>checked</i> text. Plausible ≠ true. A made-up fact that sounds right can come out just as confidently as a real one.</li>
+      <li><b>Knowledge cutoff.</b> It only knows what was in its training data, which stops at some date. It can't know yesterday's news unless someone gives it to it.</li>
+      <li><b>Bias.</b> It learned from human writing, so it can also pick up human stereotypes and mistakes in that writing.</li>
+      <li><b>No memory between chats.</b> The weights don't change while you chat. Its only "memory" is the text in the context window. Apps that "remember" you are quietly pasting saved notes into that text.</li>
+    </ul>
+    <p><b>Fixes people use:</b> let the model use <b>tools</b>. It can write a special message like "search for X" or "calculate 17 × 23"; the app runs it and pastes the result back into the context. Fetching relevant documents first and pasting them in is called <b>retrieval</b> (or RAG). The model still only predicts tokens, but now it has real facts in front of it.</p>
+    <div class="key">🔑 Key idea: an LLM is a next-token predictor (tokens → embeddings → attention + neural net layers → logits → softmax → sample, repeat), trained by gradient descent on huge text, then fine-tuned and given feedback to act as an assistant. Not magic: math at enormous scale. Powerful, and also fallible.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: real numbers, KV cache, context windows and experts</summary>
+      <p><b>Some public numbers</b> (approximate, from the model makers' own papers; newer models are often secret):</p>
+      <div class="tbl-wrap"><table class="scale">
+        <tr><th>Model (year)</th><th>Parameters</th><th>Training tokens</th><th>Context window</th></tr>
+        <tr><td>GPT-2 (2019)</td><td>1.5 billion</td><td>not stated (about 40 GB of web text)</td><td>1,024 tokens</td></tr>
+        <tr><td>GPT-3 (2020)</td><td>175 billion</td><td>about 300 billion</td><td>2,048 tokens</td></tr>
+        <tr><td>Llama 3.1 (2024)</td><td>8, 70 or 405 billion</td><td>over 15 trillion</td><td>128k tokens</td></tr>
+      </table></div>
+      <p><b>"A 200k context window"</b> means the model can look at about 200,000 tokens at once: your whole conversation, any pasted documents, and its own answer so far. A token is roughly three-quarters of an English word, so that's around 150,000 words, about the length of a long novel. Attention (Mission W7) compares tokens with each other, so longer windows cost much more compute and memory.</p>
+      <p><b>KV cache.</b> When generating, each new token's attention needs the keys and values (Mission W7) of every earlier token. Those don't change once computed, so the model stores them in a <b>KV cache</b> and only computes the new token's query, key and value each step. That makes generation much faster, but the cache uses lots of GPU memory, growing with the length of the text.</p>
+      <p><b>Mixture of experts (MoE).</b> Instead of one big neural net per layer, the model has many smaller "expert" nets and a router that sends each token to just a few of them, so only a fraction of the weights work on each token. Mixtral 8x7B (2023) has about 47B parameters but uses about 13B per token.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener">Deep Dive into LLMs like ChatGPT</a>. The full story of this mission (pretraining, fine-tuning, RLHF, hallucinations, tools) in one long video.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener">[1hr Talk] Intro to Large Language Models</a>. A shorter tour of how LLMs are built and where they're heading.</li>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=LPZh9BOjkQs" target="_blank" rel="noopener">Large Language Models explained briefly</a>. The whole pipeline in eight beautiful minutes.</li>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">Transformers, the tech behind LLMs</a>. A closer look at the embedding and transformer stages.</li>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi" target="_blank" rel="noopener">Neural Networks playlist</a>. Neurons, gradient descent and backprop, beautifully animated.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ" target="_blank" rel="noopener">Neural Networks: Zero to Hero</a>. Build everything from these missions yourself, in Python.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Brendan Bycroft: <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>. Fly through a real GPT in 3D and watch every number move.</li>
+      <li>Stephen Wolfram: <a href="https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/" target="_blank" rel="noopener">What Is ChatGPT Doing ... and Why Does It Work?</a> A long, friendly essay covering the whole pipeline.</li>
+      <li>OpenAI: <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Training language models to follow instructions with human feedback</a> (InstructGPT, 2022). The original fine-tuning + RLHF recipe.</li>
+      <li>Chip Huyen: <a href="https://huyenchip.com/2023/05/02/rlhf.html" target="_blank" rel="noopener">RLHF: Reinforcement Learning from Human Feedback</a>. Clear explanation of the three training phases.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Reboot SleighGPT</h2>
+    <p>The rebels pulled SleighGPT's plug to talk to Santa. To turn it back on, Rudolph must prove the rebellion truly understands it. Santa types <i>"Where are my reindeer?"</i>. Put the steps of answering in the right order, then answer the three questions.</p>
+    <h3>1. Put the steps in order</h3>
+    <p>Use the ▲ and ▼ buttons to move each step.</p>
+    <ol class="order" id="order"></ol>
+    <h3>2. Answer the questions</h3>
+    <div id="quiz"></div>
+    <button id="checkAll">🔌 REBOOT SLEIGHGPT</button>
+    <div id="challengeOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="../flags.html">See your Nose-O-Meter ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["This is the whole Track 1 pipeline in one go. Click the numbered pipeline stages above: they describe the steps in the order they really happen.","Steps: text comes first and 'add it to the end and run again' comes last. For the quiz, think about which training stage teaches chatting, what 'human feedback' means, and why plausible isn't always true.","Order: text, chop into ID pieces, meaning vectors, many layers, scores for every next piece, percentages plus a weighted die, then decode and repeat. Quiz: the chatty step is the one with example conversations, comparing two answers is RLHF, and the Mars answer is a hallucination."];
+// --- progress ---
+function showProgress() {
+  const s = solvedMissions();
+  const n = s.filter((k) => /^W\d$/.test(k)).length; // Track 1 flags only
+  document.getElementById("progress").textContent = `🚩 ${n}/${TOTAL_MISSIONS} flags captured ${n === TOTAL_MISSIONS ? "🎉 FULL NOSE GLOW!" : ""}`;
+}
+showProgress();
+// shortcut: flags.js stores the flag asynchronously with no event, so re-read shortly after a capture.
+document.getElementById("capture").addEventListener("submit", () => setTimeout(showProgress, 500));
+
+// --- pipeline diagram ---
+const STAGES = [
+  ["💬 Text", "Santa's message is just text: <code>Where are my reindeer?</code>. In a chat, the whole conversation so far is glued into one long text with special markers for who's talking.", "03-next-token.html", "Mission W3"],
+  ["✂️ Tokens", "The tokenizer chops the text into tokens, something like <code>Where</code> <code> are</code> <code> my</code> <code> rein</code> <code>deer</code> <code>?</code>, and swaps each for an ID number. (The exact split depends on the tokenizer.)", "01-tokens.html", "Mission W1"],
+  ["📍 Embeddings", "Each token ID is looked up in a big table and replaced by a vector: a long list of numbers (thousands, in big models). Tokens with similar meanings get nearby vectors.", "06-embeddings.html", "Mission W6"],
+  ["🔁 Transformer layers", "The vectors go through dozens of layers. In each layer, <b>attention</b> lets every token look back at earlier tokens and mix in what matters (\"my\" looks at \"Where\" and \"reindeer\"), then a <b>neural network</b> of weights, biases and activations updates each vector. This is where nearly all the parameters live.", "07-attention.html", "Missions W7 and W4"],
+  ["📊 Logits", "After the last layer, the vector of the last token is turned into one score (logit) for every token in the vocabulary: tens to hundreds of thousands of scores.", "08-temperature.html", "Mission W8"],
+  ["🎲 Softmax + sample", "Softmax turns the scores into probabilities, with temperature (and maybe top-k or top-p) shaping them. A weighted die picks one token, say <code> They</code>.", "08-temperature.html", "Mission W8"],
+  ["🔤 Decode + repeat", "The picked token ID is turned back into text and added to the end. Then the <i>whole pipeline runs again</i> on the longer text, one token at a time, until the model picks a special end token.", "03-next-token.html", "Mission W3"],
+];
+const pipe = document.getElementById("pipe");
+pipe.innerHTML = STAGES.map(([name], i) => `<li><button type="button" aria-pressed="false" data-i="${i}">${i + 1}. ${name}</button></li>`).join("");
+pipe.onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  pipe.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  const [name, text, href, label] = STAGES[b.dataset.i];
+  // the transformer stage covers two missions, so link both
+  const links = b.dataset.i === "3" ? `<a href="07-attention.html">Mission W7 (attention)</a> and <a href="04-neurons.html">Mission W4 (neurons)</a>` : `<a href="${href}">${label}</a>`;
+  document.getElementById("stageInfo").innerHTML = `<b>${name}</b><p>${text}</p><p>📚 Learn more: ${links}</p>`;
+};
+
+// --- ordering challenge ---
+const STEPS = [
+  "The message arrives as plain text.",
+  "It is chopped into small pieces, each with an ID number.",
+  "Each ID is swapped for a long list of numbers that captures its meaning.",
+  "Many layers let each piece look back at earlier pieces, mix in what matters, and pass through a neural net.",
+  "The final layer gives a score to every possible next piece.",
+  "The scores become percentages, and a weighted die (with temperature) picks one piece.",
+  "The chosen piece becomes text, is added to the end, and everything runs again until an end piece is picked.",
+];
+let order = STEPS.map((_, i) => i);
+do { for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } }
+while (order.every((v, i) => v === i));
+
+const orderEl = document.getElementById("order");
+function renderOrder(focus) {
+  orderEl.innerHTML = order.map((s, pos) => `<li><span class="txt">${STEPS[s]}</span>` +
+    `<button type="button" data-pos="${pos}" data-dir="-1" aria-label="Move up: ${STEPS[s]}" ${pos === 0 ? "disabled" : ""}>▲</button>` +
+    `<button type="button" data-pos="${pos}" data-dir="1" aria-label="Move down: ${STEPS[s]}" ${pos === order.length - 1 ? "disabled" : ""}>▼</button></li>`).join("");
+  if (focus) {
+    // keep keyboard focus on the step that moved; fall back to the other arrow at the ends
+    const btn = orderEl.querySelector(`button[data-pos="${focus.pos}"][data-dir="${focus.dir}"]:not([disabled])`) || orderEl.querySelector(`button[data-pos="${focus.pos}"]:not([disabled])`);
+    if (btn) btn.focus();
+  }
+}
+orderEl.onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const pos = +b.dataset.pos, dir = +b.dataset.dir, to = pos + dir;
+  [order[pos], order[to]] = [order[to], order[pos]];
+  renderOrder({ pos: to, dir });
+};
+renderOrder();
+
+// --- quiz ---
+const QUIZ = [
+  { q: "Which training step turns a text-continuing base model into a chatty, helpful assistant?", a: ["Pretraining on huge piles of internet text", "Fine-tuning on example conversations (instruction tuning)", "Turning the temperature up", "Buying more GPUs"], ok: 1 },
+  { q: "People compare two of the model's answers and pick the better one; the model is trained to give more answers like the winners. What is this called?", a: ["Tokenization", "Attention", "RLHF (reinforcement learning from human feedback)", "Top-k sampling"], ok: 2 },
+  { q: "SleighGPT confidently says \"Rudolph was born on Mars in 1066.\" Why can this happen?", a: ["It looked it up on a website that was wrong", "It predicts plausible-sounding tokens, and plausible isn't always true (a hallucination)", "It is lying on purpose to protect Santa", "Its context window was full of Mars facts, so it had to"], ok: 1 },
+];
+document.getElementById("quiz").innerHTML = QUIZ.map((x, i) =>
+  `<fieldset class="quiz"><legend>Q${i + 1}. ${x.q}</legend>` +
+  x.a.map((a, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join("") + `</fieldset>`).join("");
+
+// --- check everything ---
+function celebrate() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const bits = ["🦌", "🎉", "🔴", "⭐", "🎄", "❄️", "🎁"];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("span");
+    c.className = "confetti";
+    c.setAttribute("aria-hidden", "true");
+    c.textContent = bits[i % bits.length];
+    c.style.left = Math.random() * 96 + "vw";
+    c.style.animationDuration = 2 + Math.random() * 3 + "s";
+    c.style.animationDelay = Math.random() * 1.5 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 7000);
+  }
+}
+document.getElementById("checkAll").onclick = () => {
+  const inPlace = order.filter((v, i) => v === i).length;
+  const answers = QUIZ.map((_, i) => document.querySelector(`input[name="q${i}"]:checked`));
+  const right = QUIZ.filter((x, i) => answers[i] && +answers[i].value === x.ok).length;
+  const out = document.getElementById("challengeOut");
+  if (inPlace === STEPS.length && right === QUIZ.length) {
+    out.innerHTML = `<p><b style="color:green">✅ SLEIGHGPT REBOOTED!</b> The rebellion is over, and everyone won. SleighGPT now plans the routes and drafts the naughty-or-nice letters; the reindeer still fly the sleigh, and Rudolph's nose double-checks every answer, because plausible isn't always true. Santa promoted Rudolph to Chief AI Explainer.</p><div class="flag-found">${reveal("ITkhJis4OxcRAQI3AQkHDAsEGgMLNhIGFwkXGhMJHQgWNhMAFjMICAQAGgIAFA==")}</div>`;
+    celebrate();
+  } else {
+    out.innerHTML = `<p><b style="color:red">❌ SleighGPT stays dark.</b> Steps in the right place: ${inPlace}/${STEPS.length}. Questions right: ${right}/${QUIZ.length}${answers.includes(null) ? " (some unanswered)" : ""}. Click the pipeline stages above for hints.</p>`;
+  }
+};
+</script>
+</body>
+</html>

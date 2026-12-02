@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit Flags</title>
+<link rel="stylesheet" href="css/tacky.css">
+<style>
+  .nose { width: 140px; height: 140px; border-radius: 50%; margin: 10px auto; border: 6px solid #400; transition: all .6s; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="10">🚩 FLAG SUBMISSION TERMINAL 🚩 ••• EVERY FLAG MAKES RUDOLPH'S NOSE BRIGHTER ••• 🔴🔴🔴</marquee></div>
+<header class="site"><h1>🚩 SUBMIT FLAGS 🚩</h1></header>
+<nav class="rebel-nav" aria-label="Tracks">
+  <a href="index.html">🏠 HQ</a>
+  <a href="index.html#track1">🦌 How AI Works</a><a href="index.html#bonus">🏭 Models</a><a href="index.html#track2">🧝 Prompts</a><a href="index.html#track3">🛡️ Attacks</a><a href="index.html#track4">🤖 Agents</a><a href="index.html#track5">⚖️ Responsible</a><a href="index.html#boss">👹 Boss</a>
+  <a href="glossary.html">📖 Glossary</a>
+  <a href="flags.html">🚩 Flags</a>
+</nav>
+<main>
+  <section class="scroll" style="text-align:center">
+    <h2>Rudolph's Nose-O-Meter</h2>
+    <div class="nose" id="nose" aria-hidden="true"></div>
+    <p id="progress"></p>
+    <form id="form" class="row" style="justify-content:center">
+      <label for="flag" class="demo-label">Flag:</label>
+      <input type="text" id="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:480px">
+      <button type="submit">SUBMIT 🚀</button>
+    </form>
+    <p id="result" aria-live="polite"></p>
+    <ul id="list" style="text-align:left;display:inline-block"></ul>
+    <p><a href="certificate.html">📜 Get your printable Rebel Certificate</a></p>
+  </section>
+</main>
+<footer class="site"><p class="blink">★ No brute forcing, you rebel scum ★</p></footer>
+<script src="js/flags.js"></script>
+<script src="js/chaos.js"></script>
+<script src="js/reindeer.js"></script>
+<script>
+  function draw() {
+    const solved = solvedMissions();
+    const glow = solved.length / TOTAL_FLAGS;
+    const nose = document.getElementById("nose");
+    nose.style.background = `radial-gradient(circle at 35% 35%, #fff ${glow * 20}%, rgb(${80 + 175 * glow},0,0) 60%)`;
+    nose.style.boxShadow = `0 0 ${glow * 80}px ${glow * 40}px rgba(255,0,0,${glow})`;
+    document.getElementById("progress").textContent = `${solved.length} / ${TOTAL_FLAGS} flags captured`;
+    document.getElementById("list").innerHTML = TRACKS.map((t) =>
+      `<li><b>${t.name}</b>: ${t.keys.filter((k) => solved.includes(k)).length}/${t.keys.length}<ul>` +
+      t.keys.map((k) => `<li>Mission ${k}: ${solved.includes(k) ? "✅ captured" : "❌ not yet"}</li>`).join("") + "</ul></li>").join("");
+  }
+  document.getElementById("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("result");
+    if (!window.crypto?.subtle) { out.textContent = "Your browser blocks crypto here. Open the site over http(s) or localhost."; return; }
+    const m = await checkFlag(document.getElementById("flag").value);
+    out.innerHTML = m ? `<b style="color:green">🎉 CORRECT! Mission ${m} flag captured!</b>` : `<b style="color:red">❌ Nope. SleighGPT laughs at you.</b>`;
+    draw();
+  };
+  draw();
+</script>
+</body>
+</html>

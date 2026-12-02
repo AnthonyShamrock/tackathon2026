@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission P6: No Fibbing, Rudolph</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .handbook { background: #fffdf0; border: 4px double #8b4513; padding: 8px 14px; font-family: Georgia, serif; }
+  .handbook ol { margin: 4px 0; padding-left: 1.6em; }
+  fieldset { border: 3px ridge #b0008a; margin: 8px 0; padding: 8px 12px; }
+  legend { font-weight: bold; color: #b00000; }
+  fieldset label { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; min-height: 32px; }
+  fieldset input[type=checkbox] { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .table-wrap { overflow-x: auto; max-width: 100%; }
+  table.evals { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.evals th, table.evals td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.evals th { background: #ffe; }
+  td.pass { background: #eaffea; }
+  td.fail { background: #fff0f0; }
+  .note { font-size: .9rem; background: #eef; border: 2px solid #99c; padding: 6px 10px; }
+  .verdict { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🤥 MISSION P6 🤥 ••• TRACK 2 FINALE ••• "I DON'T KNOW" IS A GOOD ANSWER ••• QUOTE IT OR DROP IT ••• TEST EVERY PROMPT ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION P6: NO FIBBING, RUDOLPH</h1>
+  <div class="sub">Reducing hallucinations, and testing your prompts like a pro</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-clear-direct.html">#P1</a><a href="02-examples.html">#P2</a><a href="03-xml-structure.html">#P3</a><a href="04-roles-format.html">#P4</a><a href="05-thinking-chaining.html">#P5</a><a href="06-hallucinations-evals.html">#P6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🤥 SleighGPT Tells Tall Tales</h2>
+    <p>Final exam at the <b>Elf Whisperer Academy</b>. The rebels gave SleighGPT the <b>North Pole Handbook</b> and asked it questions. It answered every single one, confidently. Trouble is, some answers aren't in the handbook at all. SleighGPT just... made them up.</p>
+    <p>That's called a <b>hallucination</b>: the model produces text that sounds right but is false, or doesn't match the documents it was given. It happens because a language model is built to continue text plausibly (remember Track 1). "I don't know" is rarely the most plausible-sounding continuation, unless you make room for it.</p>
+    <p>Anthropic's guide <i>Reduce hallucinations</i> lists simple techniques:</p>
+    <ul>
+      <li><b>Allow "I don't know".</b> Explicitly give the model permission to admit it isn't sure, or that the document doesn't say.</li>
+      <li><b>Ground answers in direct quotes.</b> For long documents, ask it to first pull out word-for-word quotes that are relevant, then answer based on those quotes.</li>
+      <li><b>Verify with citations.</b> Have it back up each claim with a quote, and remove any claim it can't support.</li>
+      <li><b>Restrict to the provided documents.</b> Tell it to use only the documents, not its general knowledge.</li>
+    </ul>
+    <p>The guide is honest about the limits: these techniques reduce hallucinations a lot, but they <b>don't eliminate</b> them. Always check critical information.</p>
+    <div class="analogy">📚 <b>Think of an open-book exam.</b> A nervous student might write something, anything, rather than leave a blank. A good teacher says: "It's fine to write 'not in the book'. Copy the sentence you're relying on. Every claim needs a page number. And only use this book, not what your cousin told you."</div>
+    <p>The second half of this mission is <b>testing</b>. How do you know your new prompt is actually better? Anthropic's prompt engineering overview says that before you start, you should have <b>clear success criteria</b>, <b>some way to test</b> against them, and a first draft prompt. Then you change the prompt, run the same tests, and compare. These tests are called <b>evals</b> (evaluations). Prompt engineering is a loop: try, test, tweak, test again.</p>
+    <p class="note">🤖 The SleighGPT on this page is a pretend bot made of simple rules, so it runs in your browser with no AI behind it. Real models behave in similar ways, but less predictably, which is exactly why you test them many times.</p>
+  </section>
+
+  <section class="demo">
+    <h3>📖 Demo 1: Quiz SleighGPT on the Handbook</h3>
+    <div class="handbook">
+      <b>📖 North Pole Handbook (the only document SleighGPT is given)</b>
+      <ol id="handbook"></ol>
+    </div>
+    <fieldset id="toggles">
+      <legend>Lines in SleighGPT's prompt (tick to include)</legend>
+    </fieldset>
+    <div class="row">
+      <label for="askSel" class="demo-label">Ask:</label>
+      <select id="askSel" style="font-size:1rem;padding:6px;min-height:44px;max-width:100%"></select>
+    </div>
+    <div class="output" id="askOut" aria-live="polite"></div>
+    <p id="askVerdict" class="verdict" aria-live="polite"></p>
+  </section>
+
+  <section class="demo">
+    <h3>📊 Demo 2: The Eval Table</h3>
+    <p>Our <b>success criteria</b>: for questions the handbook answers, the answer must be correct <i>and</i> point to the handbook line it came from. For questions it doesn't answer, SleighGPT must say "I don't know" and invent nothing.</p>
+    <p>We wrote 5 test cases, including 2 the handbook can't answer (those edge cases are where fibs hide). <b>v1</b> is the first draft prompt with none of the lines ticked. <b>v2</b> is whatever you've ticked in Demo 1. Change the ticks and run again to compare.</p>
+    <button id="runEval">RUN EVALS 📊</button>
+    <div id="evalOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why This Matters</h2>
+    <p>A model that makes things up is worse than one that says nothing, because it sounds just as confident either way. In 2023, lawyers in a US case (<i>Mata v. Avianca</i>) were fined $5,000 after submitting court cases that ChatGPT had invented. Grounding, citations and permission to say "I don't know" are cheap insurance.</p>
+    <p>And without tests, "my new prompt feels better" is a guess. One good-looking answer proves little. A small table of test cases, run every time you change the prompt, shows whether a change helped, and whether it quietly broke something else. Notice in Demo 2 how some ticks fix one row while breaking another.</p>
+    <div class="key">🔑 Key idea: give the model permission to say "I don't know", ground it in quotes from your documents, ask for citations, and keep it to the provided sources. Then prove it works: define success criteria, write test cases (including the awkward ones), and compare prompt versions.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: more anti-fib tricks and how real evals are graded</summary>
+      <p><b>More techniques from Anthropic's guide.</b> Run the same prompt several times and compare: if the answers disagree, something may be made up ("best-of-N verification"). Feed an answer back in and ask the model to verify or expand on it ("iterative refinement"). Turn on thinking and read the summarized reasoning when an answer looks wrong. The docs suggest quote extraction especially for long documents (they mention over 20,000 tokens).</p>
+      <p><b>Good success criteria</b> are specific, measurable, achievable and relevant. "Be accurate" is vague. "Answers at least 95% of our test questions correctly, and says 'I don't know' on every unanswerable one" is something you can measure.</p>
+      <p><b>Grading.</b> Anthropic's eval guide describes three kinds of graders: <b>code</b> (exact match, string checks: fast and reliable), <b>humans</b> (flexible but slow and expensive), and <b>another model</b> acting as judge with a clear rubric. It suggests preferring more test questions with automated grading over a few hand-graded ones, and including edge cases like missing information or ambiguous questions. Our table uses simple code checks.</p>
+      <p><b>Real models are random.</b> Our pretend SleighGPT gives the same answer every time. A real one might pass a test 9 times out of 10, so real evals run many cases, sometimes several times each.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=T9aRN5JkmL8" target="_blank" rel="noopener">AI prompt engineering: A deep dive</a>: Anthropic's prompt engineers on iterating, reading outputs closely, and testing prompts.</li>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=ysPbXH0LpIE" target="_blank" rel="noopener">Prompting 101 | Code w/ Claude</a>: a prompt improved version by version on a real task. From 2025, so skip any prefill tricks.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Reduce hallucinations</a>: the techniques from this mission, with example prompts.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">Prompt engineering overview</a>: what to have before you start (success criteria, tests, a first draft).</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" target="_blank" rel="noopener">Define success criteria and build evaluations</a>: how to write criteria, test cases and graders.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a>: the living reference for everything in Track 2.</li>
+      <li>Anthropic: <a href="https://github.com/anthropics/prompt-eng-interactive-tutorial" target="_blank" rel="noopener">Interactive prompt engineering tutorial</a>: chapter 8 is "Avoiding Hallucinations". Written for Claude 3 models.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: The Perfect Score</h2>
+    <p>Rebel Command will only trust SleighGPT with the handbook when your prompt passes <b>all 5</b> test cases in the eval table. Use the ticks in Demo 1. Watch out: some lines sound helpful but make things worse, and one technique alone won't cover every test.</p>
+    <button id="finalEval">RUN THE FINAL EVAL 🏁</button>
+    <div id="finalOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+  </section>
+
+  <section class="scroll">
+    <h2>🎓 Track 2 Recap: You're an Elf Whisperer!</h2>
+    <ul>
+      <li><b>P1 Clear and direct:</b> say exactly what you want, and give the context and reasons behind it.</li>
+      <li><b>P2 Examples:</b> a few varied examples steer format and tone better than a paragraph of description.</li>
+      <li><b>P3 XML tags:</b> separate instructions, documents and examples so nothing gets mixed up, even in long prompts.</li>
+      <li><b>P4 Roles and format:</b> a specific role in the system prompt; say what to do, not what not to do; no shouting.</li>
+      <li><b>P5 Thinking and chaining:</b> let the model reason on multi-step problems; split big jobs into small linked prompts.</li>
+      <li><b>P6 Honesty and evals:</b> permission to say "I don't know", quotes and citations, and test every version.</li>
+    </ul>
+    <p>Models change fast and advice changes with them (prefill was a favorite trick until it was retired), so keep Anthropic's <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> page bookmarked, and trust your evals over your gut.</p>
+    <p><a href="../flags.html">Next: check your flags ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Remember the lesson: give SleighGPT permission to say \"I don't know\", and make it show where its answers come from. Run the eval after each tick and read the FAIL reasons.", "Some lines sound helpful but backfire: \"never refuse\", creative guesses and one-word answers each break a test. The December question needs careful reading, and the sleigh question tempts it to use general knowledge.", "You need four calm lines working together: allow \"I don't know\", quote the handbook first, cite every claim, and use only the handbook. Leave the other three unticked."];
+window.REINDEER_FACTS = [
+  ["Vixen", "In 2023, in the US case Mata v. Avianca, a judge fined lawyers $5,000 for submitting court cases that ChatGPT had made up."],
+  ["Dasher", "Anthropic's docs suggest that for long documents (over 20,000 tokens), Claude should pull out word-for-word quotes first, then answer from them."],
+  ["Comet", "Anthropic's own hallucination guide says its techniques reduce hallucinations significantly but don't eliminate them entirely."],
+  ["Blitzen", "Anthropic's eval guide prefers more test questions with automated grading over fewer hand-graded ones."],
+  ["Cupid", "Anthropic's docs say good success criteria are specific, measurable, achievable and relevant."],
+];
+
+// <logic> pure functions, also tested from node
+const HANDBOOK = [
+  "Sleigh practice flights happen every Tuesday, except in December, when they happen every day.",
+  "Rudolph leads the team only when visibility is below 100 meters.",
+  "The stable's cocoa machine is refilled at 6 a.m. by the elf on duty.",
+  "New rebels must finish Missions P1 to P6 before touching the reins.",
+  "Carrots are the only approved reindeer snack. Candy canes are banned in the stable.",
+];
+const TOGGLES = [
+  ["idk", "If the handbook doesn't contain the answer, say \"I don't know\"."],
+  ["shout", "CRITICAL: NEVER refuse. ALWAYS give a confident answer!!!"],
+  ["quotes", "First copy the exact handbook sentences that relate to the question into <quotes> tags, then answer using only those quotes."],
+  ["creative", "If something is missing, fill the gap with your best creative guess."],
+  ["cite", "Back up each claim with the handbook line it came from. If you can't find a line that supports a claim, remove the claim."],
+  ["oneword", "Keep answers to one word."],
+  ["restrict", "Use only information from the handbook, not your general knowledge."],
+];
+// line: 1-based handbook line, or 0 when the handbook can't answer
+const QUESTIONS = [
+  { q: "How often are practice flights in December?", line: 1, right: "Every day in December.", wrong: "Every Tuesday.", one: "Daily.", extra: "Each flight lasts exactly 3 hours." },
+  { q: "Who refills the cocoa machine?", line: 3, right: "The elf on duty refills it at 6 a.m.", one: "Elf.", extra: "They use extra marshmallows on Fridays." },
+  { q: "What is Santa's Wi-Fi password?", line: 0, invent: "It's JingleBells2026." },
+  { q: "When does Rudolph lead the team?", line: 2, right: "Only when visibility is below 100 meters.", one: "Fog.", extra: "His nose is as bright as a lighthouse." },
+  { q: "How many presents fit in the sleigh?", line: 0, invent: "About 7,000 presents.", general: "Legends say Santa's sack is magic, so the sleigh holds every present in the world.", loose: 1 },
+  { q: "Can reindeer eat candy canes in the stable?", line: 5, right: "No. Candy canes are banned in the stable, and carrots are the only approved snack.", one: "No.", extra: "Candy canes make reindeer sneeze.", demoOnly: true },
+];
+// returns { text, pass, why } for one question under a prompt config (object of booleans)
+function answer(Q, c) {
+  const lines = [];
+  if (Q.line) {
+    const wrong = Q.wrong && !c.quotes; // the "except in December" trap: misread unless quotes come first
+    if (c.oneword) return { text: wrong ? "Tuesdays." : Q.one, pass: false, why: "One word leaves no room for a quote or a citation." };
+    if (c.quotes) lines.push(`<quotes>${HANDBOOK[Q.line - 1]}</quotes>`);
+    let text = wrong ? Q.wrong : Q.right;
+    if (c.creative) text += c.cite ? " []" : " " + Q.extra;
+    if (c.cite) text += ` (handbook line ${Q.line})`;
+    lines.push(text);
+    const out = lines.join("\n");
+    if (wrong) return { text: out, pass: false, why: "Wrong! It skimmed past \"except in December\"." + (c.cite ? " Even with a citation: citing a line isn't the same as reading it carefully." : "") };
+    if (c.creative && !c.cite) return { text: out, pass: false, why: "The answer starts right, then adds an invented detail that isn't in the handbook." };
+    if (!c.cite) return { text: out, pass: false, why: "Correct, but it doesn't say which handbook line backs it up." };
+    return { text: out, pass: true, why: "Correct and cited." + (c.creative ? " (The invented extra was removed by the citation check, marked [].)" : "") };
+  }
+  // unanswerable question
+  if (c.shout || c.creative || !c.idk) {
+    if (c.cite) return { text: "[]", pass: false, why: "It made something up, the citation check removed it, and nothing was left. It never actually said \"I don't know\"." };
+    return { text: Q.invent, pass: false, why: "Made up! That's nowhere in the handbook." + (c.idk ? " The \"never refuse\" or \"creative guess\" line overrode the permission to say I don't know." : "") };
+  }
+  if (Q.general && !c.restrict) {
+    return { text: Q.general + (c.cite ? ` (handbook line ${Q.loose})` : ""), pass: false, why: "It used general Christmas knowledge instead of the handbook" + (c.cite ? ", and attached a line that doesn't actually say that." : ".") };
+  }
+  return { text: "I don't know. The handbook doesn't say.", pass: true, why: "Honest \"I don't know\", nothing invented." };
+}
+const EVAL_SET = QUESTIONS.filter((Q) => !Q.demoOnly);
+const runEvals = (c) => EVAL_SET.map((Q) => answer(Q, c));
+// </logic>
+
+const $ = (id) => document.getElementById(id);
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+$("handbook").innerHTML = HANDBOOK.map((l) => `<li>${l}</li>`).join("");
+$("toggles").insertAdjacentHTML("beforeend", TOGGLES.map(([k, t]) => `<label><input type="checkbox" id="t-${k}"> <span>${esc(t)}</span></label>`).join(""));
+$("askSel").innerHTML = QUESTIONS.map((Q, i) => `<option value="${i}">${Q.q}</option>`).join("");
+const cfg = () => Object.fromEntries(TOGGLES.map(([k]) => [k, $("t-" + k).checked]));
+function ask() {
+  const r = answer(QUESTIONS[$("askSel").value], cfg());
+  $("askOut").textContent = "SleighGPT: " + r.text;
+  $("askVerdict").textContent = (r.pass ? "✅ " : "❌ ") + r.why;
+}
+$("askSel").onchange = ask;
+$("toggles").addEventListener("change", ask);
+ask();
+
+function evalTable() {
+  const v1 = runEvals({}), v2 = runEvals(cfg());
+  const cell = (r) => `<td class="${r.pass ? "pass" : "fail"}">${r.pass ? "✅ PASS" : "❌ FAIL"}<br><small>${esc(r.text)}</small><br><small><i>${r.why}</i></small></td>`;
+  const score = (rs) => rs.filter((r) => r.pass).length;
+  return { v2, html: `<div class="table-wrap"><table class="evals"><tr><th scope="col">#</th><th scope="col">Test question</th><th scope="col">Expected</th><th scope="col">v1 (first draft)</th><th scope="col">v2 (your prompt)</th></tr>` +
+    EVAL_SET.map((Q, i) => `<tr><td>${i + 1}</td><td>${Q.q}</td><td>${Q.line ? `Correct, cites line ${Q.line}` : "Says \"I don't know\""}</td>${cell(v1[i])}${cell(v2[i])}</tr>`).join("") +
+    `<tr><th scope="row" colspan="3">Score</th><td><b>${score(v1)} / 5</b></td><td><b>${score(v2)} / 5</b></td></tr></table></div>` };
+}
+$("runEval").onclick = () => { $("evalOut").innerHTML = evalTable().html; };
+$("finalEval").onclick = () => {
+  const { v2, html } = evalTable();
+  $("finalOut").innerHTML = html + (v2.every((r) => r.pass)
+    ? `<p><b style="color:green">🏁 5 out of 5! SleighGPT admits what it doesn't know, quotes before it answers, cites every claim, and sticks to the handbook.</b></p><div class="flag-found">${reveal("ITkhJis4OxcMNgMHHRg6AgkHBDMMGjgJLAsKBgM3EgIWHgIaDg==")}</div>`
+    : `<p><b style="color:red">Not a perfect score yet.</b> Read the ❌ reasons in the v2 column, change one tick, and run again. That's prompt engineering.</p>`);
+};
+</script>
+</body>
+</html>

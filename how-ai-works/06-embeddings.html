@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W6: The Word Map</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .map { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px auto; background: #f4fbff; border: 3px ridge #00a; }
+  .map .word { cursor: pointer; }
+  .map .word text { font-family: Verdana, sans-serif; font-size: 13px; fill: #111; }
+  .map .word circle { fill: #c00; stroke: #000; stroke-width: 1; }
+  .map .word:hover text, .map .word:focus text { fill: #c00; font-weight: bold; }
+  .map .word:focus { outline: none; }
+  .map .word:focus circle, .map .word.sel circle { fill: #ffd700; stroke-width: 2.5; r: 7px; }
+  .map .word.near circle { fill: #00c800; }
+  .map .zone { font-family: "Comic Sans MS", "Comic Neue", cursive; font-size: 15px; fill: #8899bb; }
+  .vec { font-family: "Courier New", monospace; background: #f0e6c8; padding: 1px 4px; }
+  .an select { font-size: 1rem; padding: 4px; max-width: 160px; }
+  .an .op { font-weight: bold; font-size: 1.3rem; }
+  table.nn { border-collapse: collapse; margin: 6px 0; }
+  table.nn td, table.nn th { border: 1px solid #999; padding: 3px 8px; text-align: left; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🗺️ MISSION W6 🗺️ ••• EVERY WORD IS A POINT ON A MAP ••• MEANING HAS A DIRECTION ••• COOKIE + BIG = CAKE ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION W6: THE WORD MAP</h1>
+  <div class="sub">Embeddings: how words become lists of numbers</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🗺️ SleighGPT's Secret Map</h2>
+    <p>Rudolph's spies broke into SleighGPT's server room and found something strange: a gigantic table of numbers, one row for every token SleighGPT knows. The elves call it <b>the Word Map</b>.</p>
+    <p>Remember Mission W1? Text gets chopped into tokens, and each token gets an ID number. But an ID is just a name tag. Token #4012 is not "more" than token #17, and the ID says nothing about what the token <i>means</i>.</p>
+    <p>So the very first thing an LLM does is look up each token ID in that giant table. Row number = token ID. Each row is a <b>list of numbers</b>, called a <b>vector</b>. That vector is the token's <b>embedding</b>.</p>
+    <p>Here is the trick: a list of numbers can be read as a <b>position</b>. Two numbers are a point on a flat map (left/right, up/down). Real models use hundreds or thousands of numbers per token, so their map has hundreds or thousands of directions. We can't picture that, so in this mission we use just 2 numbers per word.</p>
+    <div class="analogy">🏙️ <b>Think of a city map.</b> Bakeries cluster in the bakery district, ski shops cluster near the mountains. If you know where something is, you know a lot about what it is. And directions mean something too: "head north" takes you uphill, no matter where you start.</div>
+    <p>Two big ideas follow:</p>
+    <ol>
+      <li><b>Similar meanings end up near each other.</b> "cocoa" and "hot chocolate" are different tokens, but their points sit side by side. That's how a model can treat them as related.</li>
+      <li><b>Directions carry meaning.</b> On our map, the step from a small thing to its big version always points the same way. calf → reindeer, crumb → cookie, sled → sleigh: same arrow, different starting points.</li>
+    </ol>
+    <p>Nobody wrote these numbers by hand (well, except us, for this toy map). In a real LLM, every embedding starts as <b>random numbers</b>, and training (Mission W5) nudges them, step by step, until words used in similar ways end up in similar places.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo 1: Explore the Word Map</h3>
+    <p>Each dot is one word, placed at its 2-number vector. Click a word (or Tab to it and press Enter) to see its vector and its 3 nearest neighbours.</p>
+    <svg class="map" id="map1" viewBox="0 0 440 440" role="group" aria-label="Word map with clickable words"></svg>
+    <div id="info1" aria-live="polite"><i>Click a word...</i></div>
+  </section>
+
+  <section class="demo">
+    <h3>🧮 Demo 2: Word Arithmetic</h3>
+    <p>Take the arrow from <b>B</b> to <b>A</b>, then walk that same arrow starting from <b>C</b>. Where do you land? In numbers: <b>A - B + C</b>. We report the nearest word, not counting A, B or C.</p>
+    <div class="row an">
+      <label for="anA" class="demo-label">A</label><select id="anA"></select>
+      <span class="op" aria-hidden="true">-</span>
+      <label for="anB" class="demo-label">B</label><select id="anB"></select>
+      <span class="op" aria-hidden="true">+</span>
+      <label for="anC" class="demo-label">C</label><select id="anC"></select>
+    </div>
+    <div class="output" id="anOut" aria-live="polite"></div>
+    <svg class="map" id="map2" viewBox="0 0 440 440" role="img" aria-label="Word map showing the analogy arrows"></svg>
+    <p style="font-size:.9rem">Blue arrow: B → A. Pink arrow: the same step, starting from C. ⭐ = where you land.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why This Matters</h2>
+    <p>The whole rest of the model never sees words. It only sees these vectors. Every later step (attention in Mission W7, the neural network layers from Mission W4) is just multiplying and adding these lists of numbers.</p>
+    <p>That's why embeddings are so powerful. If the model learns something about "cocoa" (it's hot, it's sweet, you drink it), that knowledge partly carries over to "hot chocolate", because the two live in the same neighbourhood. The model doesn't need to learn every fact separately for every word.</p>
+    <p>And directions let the model represent <i>relationships</i>: big vs small, young vs grown-up, and in real models things like singular vs plural or country vs capital city.</p>
+    <div class="key">🔑 Key idea: an embedding turns each token into a list of numbers, a point in "meaning space". Close points = related meanings. Directions = relationships. The model learns these positions during training.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: the embedding matrix, cosine similarity, and honest caveats</summary>
+      <p><b>The embedding matrix.</b> The giant table is a matrix with one row per token and one column per dimension: size <code>vocab_size × d_model</code>. GPT-3 (2020) used a vocabulary of about 50,000 tokens (50,257) and 12,288 numbers per token, so its table alone holds about 618 million numbers. Looking up token ID <code>i</code> just means "grab row <code>i</code>".</p>
+      <p><b>Distance vs cosine similarity.</b> On our map we measure straight-line (Euclidean) distance:</p>
+      <pre>distance(a, b) = √((a1 - b1)² + (a2 - b2)²)</pre>
+      <p>Researchers often prefer <b>cosine similarity</b>, which only cares about the <i>direction</i> the vectors point, not their length:</p>
+      <pre>cos(a, b) = (a · b) / (|a| × |b|)
+a · b = a1×b1 + a2×b2 + ... (the "dot product")</pre>
+      <p>It ranges from 1 (same direction) through 0 (unrelated, at right angles) to -1 (opposite). The dot product shows up again in Mission W7: it's how attention measures "how well do these match?"</p>
+      <p><b>How training shapes the map.</b> The embedding rows are weights, just like the neural net weights in Mission W4. During training, the model predicts the next token, measures its loss, and gradient descent nudges every weight that helped cause the mistake, including the rows of the tokens involved. Words that appear in similar contexts get nudged in similar ways, so they drift together. Andrej Karpathy's makemore Part 2 video shows a tiny version of this, with 2D letter embeddings you can actually plot.</p>
+      <p><b>The famous example, honestly.</b> In 2013, Tomas Mikolov and colleagues (the team behind word2vec) showed that <code>king - man + woman</code> lands near <code>queen</code>. It's a real result, but messier than it sounds: the nearest point is often <code>king</code> itself, so the trick only works because the input words are excluded (exactly what our calculator does). Some relationships form clean directions, many don't. Our map is hand-made so the arrows line up nicely; real maps are lumpier.</p>
+      <p><b>One more twist.</b> The table gives each token the <i>same</i> starting vector everywhere. But "bank" in "river bank" and "bank account" should mean different things. Fixing that is the job of attention, which mixes in context. That's Mission W7. Also, a phrase like "hot chocolate" is probably more than one token in a real model; the layers after the lookup combine the pieces. On our toy map, each phrase gets one point.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">Transformers, the tech behind LLMs</a>: beautiful animations of embeddings, directions and the embedding matrix.</li>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=LPZh9BOjkQs" target="_blank" rel="noopener">Large Language Models explained briefly</a>: the 8-minute big picture, if you want to see where embeddings fit.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=TCH_1BHY58I" target="_blank" rel="noopener">Building makemore Part 2: MLP</a>: trains real embeddings from scratch and plots them in 2D.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Jay Alammar: <a href="https://jalammar.github.io/illustrated-word2vec/" target="_blank" rel="noopener">The Illustrated Word2vec</a>: a friendly, picture-heavy walk through how word vectors are learned.</li>
+      <li>TensorFlow: <a href="https://projector.tensorflow.org/" target="_blank" rel="noopener">Embedding Projector</a>: explore real word embeddings in 3D and search for a word's neighbours.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: What Does a Snowball Grow Up Into?</h2>
+    <p>The rebels intercepted a riddle that guards SleighGPT's map room:</p>
+    <div class="analogy">🛷 <i>"A sled grows up into a sleigh.<br>On my map, what does a snowball grow up into?"</i></div>
+    <p>Careful: SleighGPT doesn't answer with common sense. It answers with its map. Turn the riddle into word arithmetic, use Demo 2 to find where you land, and type that word.</p>
+    <details>
+      <summary>💡 Hint</summary>
+      <p>"grows up" is the arrow from <b>sled</b> to <b>sleigh</b>. That's A = sleigh, B = sled. Now start from the snowball.</p>
+    </details>
+    <form id="riddleForm" class="row">
+      <label for="riddleIn" class="demo-label">The snowball grows up into:</label>
+      <input type="text" id="riddleIn" autocomplete="off" style="max-width:220px">
+      <button type="submit">CHECK 🔍</button>
+    </form>
+    <div id="riddleOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="07-attention.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Meaning on the map is a direction. 'Grows up' is the arrow you walk from sled to sleigh, and you need to walk that same arrow starting from the snowball.","Use Demo 2, not common sense: A - B + C means 'start at C and move by the A minus B arrow'. Snowman is only the snowball's neighbour, not where the arrow lands.","In Demo 2 pick A = sleigh, B = sled, C = snowball, then type the nearest word to the star. It's a big snowy word on the right side of the map."];
+// Hand-made 2D embeddings. The small -> big step is about (+3.1, +1.0) in every group.
+const W = {
+  calf: [-8.2, 5.1], reindeer: [-5.1, 6.0], rudolph: [-4.2, 7.6], dasher: [-6.0, 8.4], antlers: [-8.4, 7.4],
+  elf: [3.0, 5.4], santa: [6.1, 6.5], child: [2.2, 7.8], grinch: [7.4, 8.6],
+  crumb: [-9.0, -5.9], cookie: [-6.1, -5.0], cake: [-3.0, -4.2], cocoa: [-7.2, -7.6], "hot chocolate": [-6.8, -8.4], "candy cane": [-8.4, -2.8], milk: [-4.4, -7.6],
+  snowflake: [2.4, -3.2], blizzard: [5.4, -2.0], snowball: [3.1, -6.6], avalanche: [6.3, -5.4], snowman: [3.6, -9.0], icicle: [8.4, -8.0],
+  sled: [-2.4, -0.1], sleigh: [0.7, 1.0], rocket: [3.8, 2.0], skates: [-1.0, -2.2],
+};
+const WORDS = Object.keys(W);
+const LABEL_UP = new Set(["cocoa"]); // labels drawn above the dot to avoid overlaps
+const ZONES = [["🦌 reindeer", -6.5, 9.6], ["🧝 people", 4.5, 9.6], ["🍪 treats", -6, -1.4], ["❄️ snow", 5, -0.8], ["🛷 vehicles", -0.6, 2.6]];
+const px = ([x, y]) => [20 + (x + 10) * 20, 20 + (10 - y) * 20];
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const fmt = (v) => `[${v.map((n) => n.toFixed(1)).join(", ")}]`;
+const SVG = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.appendChild(e); return e; };
+
+function drawMap(svg, clickable) {
+  svg.innerHTML = `<defs>
+    ${["0055ff", "ff00cc"].map((c) => `<marker id="${svg.id}-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#${c}"/></marker>`).join("")}</defs>`;
+  el("line", { x1: 20, y1: 220, x2: 420, y2: 220, stroke: "#ccd", "stroke-dasharray": "4 4" }, svg);
+  el("line", { x1: 220, y1: 20, x2: 220, y2: 420, stroke: "#ccd", "stroke-dasharray": "4 4" }, svg);
+  for (const [t, x, y] of ZONES) { const [X, Y] = px([x, y]); el("text", { x: X, y: Y, class: "zone", "text-anchor": "middle" }, svg).textContent = t; }
+  const nodes = {};
+  for (const w of WORDS) {
+    const [X, Y] = px(W[w]);
+    const g = el("g", { class: "word", "data-w": w }, svg);
+    el("circle", { cx: X, cy: Y, r: 5 }, g);
+    el("text", { x: X, y: LABEL_UP.has(w) ? Y - 9 : Y + 17, "text-anchor": "middle" }, g).textContent = w;
+    if (clickable) {
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", `${w}, vector ${fmt(W[w])}`);
+    }
+    nodes[w] = g;
+  }
+  return nodes;
+}
+
+// --- Demo 1: neighbours ---
+const map1 = document.getElementById("map1");
+const nodes1 = drawMap(map1, true);
+function nearest(v, exclude, n) {
+  return WORDS.filter((w) => !exclude.includes(w)).map((w) => [w, dist(W[w], v)]).sort((a, b) => a[1] - b[1]).slice(0, n);
+}
+function pick(w) {
+  for (const g of Object.values(nodes1)) g.classList.remove("sel", "near");
+  nodes1[w].classList.add("sel");
+  const nn = nearest(W[w], [w], 3);
+  for (const [n] of nn) nodes1[n].classList.add("near");
+  document.getElementById("info1").innerHTML =
+    `<p>🔎 Token "<b>${w}</b>" is row #${WORDS.indexOf(w)} of our toy table. Its embedding: <span class="vec">${fmt(W[w])}</span></p>
+     <table class="nn"><tr><th>Nearest neighbour</th><th>Vector</th><th>Distance</th></tr>` +
+    nn.map(([n, d]) => `<tr><td>🟢 ${n}</td><td class="vec">${fmt(W[n])}</td><td>${d.toFixed(2)}</td></tr>`).join("") + "</table>";
+}
+map1.addEventListener("click", (e) => { const g = e.target.closest(".word"); if (g) pick(g.dataset.w); });
+map1.addEventListener("keydown", (e) => {
+  const g = e.target.closest(".word");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(g.dataset.w); }
+});
+
+// --- Demo 2: analogy calculator ---
+const map2 = document.getElementById("map2");
+const sel = ["anA", "anB", "anC"].map((id) => document.getElementById(id));
+for (const s of sel) s.innerHTML = WORDS.map((w) => `<option>${w}</option>`).join("");
+[sel[0].value, sel[1].value, sel[2].value] = ["reindeer", "calf", "cookie"];
+function analogy(a, b, c) {
+  const v = [W[a][0] - W[b][0] + W[c][0], W[a][1] - W[b][1] + W[c][1]];
+  return { v, best: nearest(v, [a, b, c], 1)[0] };
+}
+function arrow(from, to, color) {
+  const [x1, y1] = px(from), [x2, y2] = px(to);
+  el("line", { x1, y1, x2, y2, stroke: color, "stroke-width": 3.5, "marker-end": `url(#map2-${color.slice(1)})` }, map2);
+}
+function runAnalogy() {
+  const [a, b, c] = sel.map((s) => s.value);
+  const out = document.getElementById("anOut");
+  const nodes = drawMap(map2, false);
+  if (new Set([a, b, c]).size < 3) { out.textContent = "Pick three different words."; return; }
+  const { v, best } = analogy(a, b, c);
+  arrow(W[b], W[a], "#0055ff");
+  arrow(W[c], v, "#ff00cc");
+  const [X, Y] = px(v);
+  el("text", { x: X, y: Y + 6, "text-anchor": "middle", "font-size": 20 }, map2).textContent = "⭐";
+  for (const w of [a, b, c]) nodes[w].classList.add("sel");
+  nodes[best[0]].classList.add("near");
+  out.textContent =
+    `${a} ${fmt(W[a])}\n- ${b} ${fmt(W[b])}\n+ ${c} ${fmt(W[c])}\n= ${fmt(v)}\n\nNearest word: ${best[0]} ${fmt(W[best[0]])}, distance ${best[1].toFixed(2)}`;
+}
+for (const s of sel) s.onchange = runAnalogy;
+runAnalogy();
+
+// --- Flag challenge: the answer is computed from the map, never stored ---
+document.getElementById("riddleForm").onsubmit = (e) => {
+  e.preventDefault();
+  const guess = document.getElementById("riddleIn").value.trim().toLowerCase();
+  const box = document.getElementById("riddleOut");
+  const answer = analogy("sleigh", "sled", "snowball").best[0];
+  if (guess === answer) {
+    box.innerHTML = `<p><b style="color:green">✅ Correct! sleigh - sled + snowball lands on "${answer}".</b> The "grow up" arrow points the same way everywhere on the map. Meaning is a direction!</p>
+      <div class="flag-found">${reveal("ITkhJis4OxcIDAYGGgICNg4bLA06DQ4aFg8RAAgGDg==")}</div>`;
+  } else if (guess === "snowman") {
+    box.innerHTML = `<p><b style="color:#b00000">⛄ Close, but that's common sense talking.</b> Snowman is the snowball's nearest <i>neighbour</i> (check Demo 1). The riddle asks you to follow a <i>direction</i>. Try Demo 2.</p>`;
+  } else {
+    box.innerHTML = `<p><b style="color:red">❌ Not quite.</b> Turn "grows up" into an arrow (from B to A), then walk that arrow from the snowball in Demo 2. Where does the star land?</p>`;
+  }
+};
+</script>
+</body>
+</html>

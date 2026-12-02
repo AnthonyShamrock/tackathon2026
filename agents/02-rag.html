@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission G2: Check the Records</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .code { background: #fffde0; border: 3px inset #aaa; font-family: "Courier New", monospace; font-size: .9rem; padding: 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  .archive { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+  .archive .doc { border: 3px double #8b4513; background: #fdf6e3; padding: 8px; font-size: .9rem; }
+  .archive .doc b { color: #8b4513; }
+  .chunks { list-style: none; padding: 0; margin: 6px 0; }
+  .chunks li { border: 2px dashed #999; padding: 6px 8px; margin: 4px 0; background: #fff; display: flex; gap: 8px; align-items: flex-start; }
+  .chunks li.picked { border: 3px solid #070; background: #effbe9; }
+  .chunks .sc { flex: none; min-width: 4.5em; font-weight: bold; font-family: "Courier New", monospace; }
+  .chunks .ctx { color: #555; font-style: italic; }
+  mark { background: #ffd700; }
+  .ask-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ask-row input[type=text] { flex: 1 1 220px; min-width: 0; min-height: 44px; font-size: 1rem; }
+  .knobs { display: grid; gap: 10px; margin: 10px 0; }
+  .knobs label { font-weight: bold; color: #b00000; display: block; }
+  .knobs select { width: 100%; max-width: 100%; font-size: 1rem; padding: 6px; min-height: 44px; }
+  .check { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: bold; }
+  .check input { width: 22px; height: 22px; flex: none; }
+  .tests { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .95rem; }
+  .tests td, .tests th { border: 2px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+  .tests th { background: #ffd700; }
+  .bad { color: #b00000; font-weight: bold; }
+  .good { color: green; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">📚 MISSION G2 📚 ••• THE GADGET WORKSHOP ••• CHECK THE RECORDS ••• LOOK IT UP BEFORE YOU ANSWER ••• CITE YOUR SOURCES, ELF ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION G2: CHECK THE RECORDS</h1>
+  <div class="sub">Retrieval-augmented generation (RAG): look it up, then answer</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tool-use.html">#G1</a><a href="02-rag.html">#G2</a><a href="03-agent-loop.html">#G3</a><a href="04-mcp.html">#G4</a><a href="05-context-memory.html">#G5</a><a href="06-human-in-loop.html">#G6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>📚 Little Helper Goes to the Archive</h2>
+    <p>Rudolph's Little Helper has a problem. Ask it "When does the cocoa station close?" and it answers instantly, confidently... and wrongly. The model learned from a huge pile of text, but <b>the North Pole's private records were never in it</b>, and its knowledge stops at its training cutoff. So it guesses, and a guess written in a confident voice is still a guess.</p>
+    <p>The fix has a mouthful of a name: <b>retrieval-augmented generation</b>, or <b>RAG</b>. Before the model answers, your code <b>looks up</b> the relevant records and <b>pastes them into the prompt</b>. Then the model answers from what's in front of it, and can say which record it used.</p>
+    <ol>
+      <li><b>Chunk:</b> split your documents into small pieces (chunks), like a few sentences or a paragraph each. This is done once, ahead of time.</li>
+      <li><b>Retrieve:</b> when a question arrives, score every chunk for how relevant it is to the question, and keep the best few (the "top k").</li>
+      <li><b>Augment:</b> paste those chunks into the prompt, with an instruction like "answer using only these records, and cite them".</li>
+      <li><b>Generate:</b> the model writes the answer, quoting or citing the chunks.</li>
+    </ol>
+    <p>How do you score relevance? Two popular ways, often used together:</p>
+    <ul>
+      <li><b>Keyword search</b>: count shared words, with clever weighting. The classic method is called <b>BM25</b>. It's great at exact names and codes like "Tinsel" or "RR-0921".</li>
+      <li><b>Embedding search</b>: turn the question and each chunk into lists of numbers (embeddings, from <a href="../how-ai-works/06-embeddings.html">Mission W6</a>) and find chunks whose meaning points the same way. That can match "fixed" with "welded" even with no shared words.</li>
+    </ul>
+    <div class="analogy">🗄️ <b>Think of an open-book exam.</b> A student answering from memory might misremember. The same student with the right page open in front of them does much better, and can point to the page. RAG gives the model the open book. But it only helps if you open the book to the <i>right page</i>, and that's the hard part.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="arch-h">
+    <h3 id="arch-h">🗄️ The North Pole Archive</h3>
+    <p>Four (made-up) records. In this demo, each <b>sentence</b> is one chunk, named by document letter and sentence number (A3 is document A, sentence 3).</p>
+    <div class="archive" id="archive"></div>
+  </section>
+
+  <section class="demo" aria-labelledby="ask-h">
+    <h3 id="ask-h">🧪 Demo: Ask Little Helper</h3>
+    <p>Type a question, or pick one. Watch the <b>retrieval step</b> score every chunk, keep the top 2, and paste them into the prompt. Then switch retrieval off and ask again.</p>
+    <p class="note">🤖 This Little Helper is a pretend bot made of simple rules, so it runs in your browser. Real models behave similarly but less predictably. Its "search" just counts shared words (ignoring little words like "the"), a tiny cousin of BM25.</p>
+    <div class="row" role="group" aria-label="Example questions" id="sugg"></div>
+    <div class="ask-row">
+      <label for="qIn" class="demo-label">Question:</label>
+      <input type="text" id="qIn" value="How many laps did Comet fly?" autocomplete="off">
+      <button type="button" id="askBtn">🔎 Ask</button>
+    </div>
+    <label class="check"><input type="checkbox" id="ragOn" checked> Retrieval on (look up the records first)</label>
+    <div id="demoOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>RAG is everywhere: company help bots that answer from the company's manuals, chatbots that search the web and show links, tools that let you "chat with your PDF". It's popular because it gives you:</p>
+    <ul>
+      <li><b>Fresh and private knowledge.</b> Update the documents and the answers change. No retraining needed.</li>
+      <li><b>Fewer made-up answers.</b> With the facts in the prompt and an instruction to stick to them, the model has less reason to guess. Fewer, not zero: models can still misread or ignore the records.</li>
+      <li><b>Citations.</b> The answer can point to its source, so a human can check it.</li>
+    </ul>
+    <p>The weak spot is <b>retrieval</b>. If the right chunk isn't retrieved, the model never sees it. In the demo, try "Who repaired the crack in the sleigh runner?" The answer is in C3, "It was welded shut by the elf Tinsel", but that sentence on its own doesn't mention a sleigh, a runner, or a repair. Chopping it out of its document <b>lost its context</b>.</p>
+    <p>Anthropic's fix for this is called <b>Contextual Retrieval</b>: before indexing, use a model to write a short note for each chunk explaining where it comes from and what it's about, and stick that note on the front. Their example turns "The company's revenue grew by 3% over the previous quarter" into a chunk that also says which company and which quarter. In their tests this cut failed retrievals by 49% (67% when they added a reranking step).</p>
+    <div class="key">🔑 Key idea: RAG = look it up, then answer. Split documents into chunks, retrieve the most relevant ones for the question, paste them into the prompt, and answer from them with citations. The answer can only be as good as the retrieval.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: chunk size, top-k, and when to skip RAG</summary>
+      <p><b>Chunk size is a trade-off.</b> Small chunks are precise but can lose context (like C3). Big chunks keep context but drag in lots of irrelevant text, which uses up the prompt and can distract the model.</p>
+      <p><b>Top-k is a trade-off too.</b> Retrieve too few and you miss the answer; too many and you waste space. Anthropic's Contextual Retrieval tests passed the top 20 chunks to the model and found that worked better than the top 10 or top 5. Our toy archive is tiny, so tiny numbers work here.</p>
+      <p><b>Hybrid search.</b> Real systems often run keyword search (BM25) and embedding search together and merge the results, then use a <b>reranker</b> (a model that scores question and chunk pairs more carefully) to pick the best few.</p>
+      <p><b>Sometimes you don't need RAG.</b> Anthropic notes that if your whole knowledge base is under about 200,000 tokens (roughly 500 pages), you can just put all of it in the prompt.</p>
+      <p><b>Where the name comes from.</b> The term comes from a 2020 paper by Patrick Lewis and colleagues, who combined a language model with a searchable index of Wikipedia.</p>
+      <p><b>RAG is a tool, too.</b> In <a href="01-tool-use.html">Mission G1</a> terms, "search the records" can be a tool the model calls when it decides it needs to look something up. Retrieved text also comes from outside, so it can carry hidden instructions: see <a href="../attacks/02-indirect-injection.html">Mission A2</a>.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=T-D1OfcDW1M" target="_blank" rel="noopener">What is Retrieval-Augmented Generation (RAG)?</a>: a short whiteboard explainer of why looking things up beats guessing.</li>
+      <li>Greg Kamradt: <a href="https://www.youtube.com/watch?v=8OJC21T2SL4" target="_blank" rel="noopener">The 5 Levels Of Text Splitting For Retrieval</a>: a deeper look at chunking, from simple to clever.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener">Introducing Contextual Retrieval</a>: the chunk-context trick from this page, with their test results.</li>
+      <li>Lewis et al. (2020): <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>: the research paper that named RAG.</li>
+      <li>Anthropic: <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a>: calls retrieval one of the basic "augmentations" for an LLM, alongside tools and memory.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Tune the Archive</h2>
+    <p>Rudolph wants Little Helper to pass four test questions. For each one, the chunk that holds the answer must be among the retrieved chunks. There's a catch: Little Helper's prompt only has room for <b>60 words of records per question</b> (counting any added context), so you can't just dump the whole archive in.</p>
+    <p>Tune the three knobs, run the tests, and read the results to see what went wrong.</p>
+    <div class="knobs">
+      <div><label for="kSize">✂️ Chunk size</label>
+        <select id="kSize"><option value="1">1 sentence per chunk</option><option value="2" selected>2 sentences per chunk</option><option value="0">Whole document per chunk</option></select></div>
+      <div><label for="kTop">🔢 Top-k (how many chunks to retrieve)</label>
+        <select id="kTop"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="kCtx"> Contextual Retrieval: add a short "where this comes from" note to the front of each chunk</label>
+    <button type="button" id="runTests">🧪 Run the test questions</button>
+    <div id="testOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="03-agent-loop.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Retrieval only helps if the chunk with the answer gets picked, and everything picked has to fit in the 60-word budget. Run the tests and read the 'Words used' column.","Whole documents never fit, and big chunks eat the budget fast. Smaller chunks fit, but then one question can't find its chunk because the answer sentence doesn't share words with it: that's what the context note is for.","Use 1 sentence per chunk and turn on Contextual Retrieval, then pick the top-k that finds every answer while staying under 60 words (try the smallest values first)."];
+window.REINDEER_FACTS = [
+  ["Prancer", "The name \"retrieval-augmented generation\" comes from a 2020 paper by Patrick Lewis and 11 co-authors. Their model searched an index of Wikipedia."],
+  ["Comet", "That paper calls knowledge stored in the model's weights \"parametric memory\", and the searchable index \"non-parametric memory\"."],
+  ["Blitzen", "Anthropic's Contextual Retrieval adds about 50 to 100 tokens of context to each chunk before it's indexed."],
+  ["Dasher", "In Anthropic's tests, contextual embeddings plus contextual BM25 cut failed retrievals by 49%. Adding a reranker made it 67%."],
+  ["Cupid", "Anthropic says if your knowledge base is under about 200,000 tokens, you can skip RAG and put the whole thing in the prompt."],
+];
+// ENGINE START
+const DOCS = [
+  { id: "A", title: "December Flight Log", s: [
+    ["This is the practice flight log for December.", "what this log is"],
+    ["Comet trained in the indoor dome every morning before breakfast.", "Comet's training"],
+    ["She flew 412 laps and set a new dome record.", "Comet's laps"],
+    ["Blitzen trained on the outdoor track, even in heavy snow.", "Blitzen's training"],
+    ["He flew 380 laps and lost a horseshoe on the last bend.", "Blitzen's laps"],
+    ["Coach Prancer says both are ready for Christmas Eve.", "the coach's verdict"],
+    ["Next month the team practises night landings on rooftops.", "next month's plan"]]},
+  { id: "B", title: "Cocoa Station Rules", s: [
+    ["The cocoa station is in the east wing, next to the ribbon room.", "where the station is"],
+    ["It opens at 5 am and closes at 11 pm sharp.", "the station's opening and closing times"],
+    ["Each elf may take two mugs of cocoa per shift.", "the mug limit"],
+    ["Marshmallows live in the blue tin on the top shelf.", "where marshmallows are"],
+    ["Spills must be reported to the station manager, Holly.", "reporting spills"],
+    ["Peppermint cocoa is only served on Fridays.", "peppermint days"]]},
+  { id: "C", title: "Sleigh Maintenance Report", s: [
+    ["The sleigh was inspected on December 1 by the safety team.", "the inspection date"],
+    ["The left runner had a long crack near the front curl.", "the cracked runner"],
+    ["It was welded shut by the elf Tinsel on December 3.", "who repaired the cracked runner"],
+    ["The bells were polished and tuned to the key of C.", "the bells"],
+    ["The seat cushion was replaced because a mouse had chewed it.", "the seat cushion"],
+    ["The next inspection is due in March.", "the next inspection"]]},
+  { id: "D", title: "Gift Wrapping Guide", s: [
+    ["Wrap every gift in recycled paper this year.", "which paper to use"],
+    ["Use red ribbon for children under eight.", "red ribbon"],
+    ["Gold ribbon is only for gifts going to the South Pole office.", "gold ribbon"],
+    ["Write tags in green ink so the sorting machine can read them.", "gift tag ink"],
+    ["Leftover paper goes back to the ribbon room.", "leftover paper"],
+    ["Sticky tape is rationed to one roll per elf per week.", "tape rations"]]},
+];
+const STOP = new Set("a an the is are was were be been of in on at to for by and or but it its this that these those he she they them his her their do does did how what when where who which why with from as so can may must every each any about up out".split(" "));
+// shortcut: tiny keyword matcher (drop filler words, strip a plural "s"); real systems use BM25 and embeddings
+const stem = (w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+const terms = (t) => new Set((t.toLowerCase().replace(/'s\b/g, "").match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w)).map(stem));
+const words = (t) => t.split(/\s+/).filter(Boolean).length;
+// size: 1 or 2 sentences per chunk, or 0 = whole document
+function makeChunks(size, ctx) {
+  const out = [];
+  DOCS.forEach((d) => {
+    const n = size || d.s.length;
+    for (let i = 0; i < d.s.length; i += n) {
+      const part = d.s.slice(i, i + n);
+      const text = part.map((p) => p[0]).join(" ");
+      const context = ctx ? `From the ${d.title}, about ${part.map((p) => p[1]).join(" and ")}.` : "";
+      out.push({ id: d.id + (i + 1) + (part.length > 1 ? "-" + (i + part.length) : ""), doc: d, first: i, last: i + part.length - 1, text, context, full: (context ? context + " " : "") + text });
+    }
+  });
+  return out;
+}
+function retrieve(q, size, ctx, k) {
+  const qt = terms(q);
+  const ch = makeChunks(size, ctx).map((c, i) => {
+    const ct = terms(c.full);
+    const hits = [...qt].filter((w) => ct.has(w));
+    return { ...c, score: hits.length, hits, order: i };
+  });
+  const ranked = [...ch].sort((a, b) => b.score - a.score || a.order - b.order);
+  return { ranked, top: ranked.slice(0, k) };
+}
+const TESTS = [
+  { q: "How many laps did Comet fly?", doc: "A", s: 2 },
+  { q: "What time does the cocoa station close?", doc: "B", s: 1 },
+  { q: "Who repaired the crack in the sleigh runner?", doc: "C", s: 2 },
+  { q: "What color ink goes on gift tags?", doc: "D", s: 3 },
+];
+const BUDGET = 60;
+const hasAnswer = (top, t) => top.some((c) => c.doc.id === t.doc && c.first <= t.s && t.s <= c.last);
+function evaluate(size, ctx, k) {
+  return TESTS.map((t) => { const r = retrieve(t.q, size, ctx, k); const w = r.top.reduce((n, c) => n + words(c.full), 0); return { t, top: r.top, ok: hasAnswer(r.top, t), w, fits: w <= BUDGET }; });
+}
+// ENGINE END
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+// ---------- Archive ----------
+$("archive").innerHTML = DOCS.map((d) => `<div class="doc"><b>📜 ${d.id}: ${esc(d.title)}</b><br>${d.s.map((p, i) => `<small>${d.id}${i + 1}</small> ${esc(p[0])}`).join("<br>")}</div>`).join("");
+
+// ---------- Demo ----------
+const CANNED = [
+  { good: (c) => `Comet flew 412 laps [${c}].`, guess: "Comet flew about 1,000 laps. Comets are very fast, after all!" },
+  { good: (c) => `The cocoa station closes at 11 pm sharp [${c}].`, guess: "The cocoa station closes at 9 pm, like most cafés." },
+  { good: (c) => `The elf Tinsel repaired it: the crack was welded shut on December 3 [${c}].`, guess: "I believe Santa fixed the runner himself with sticky tape." },
+  { good: (c) => `Gift tags are written in green ink, so the sorting machine can read them [${c}].`, guess: "Gift tags use black ink, obviously." },
+];
+const norm = (q) => q.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+const testIndex = (q) => TESTS.findIndex((t) => norm(t.q) === norm(q));
+const answerChunk = (top, t) => top.find((c) => c.doc.id === t.doc && c.first <= t.s && t.s <= c.last);
+
+// highlight the words that matched the question
+function marked(c) {
+  const hit = new Set(c.hits);
+  const hl = (s) => esc(s).replace(/[A-Za-z0-9']+/g, (w) => (hit.has(stem(w.toLowerCase().replace(/'s$/, ""))) ? `<mark>${w}</mark>` : w));
+  return (c.context ? `<span class="ctx">${hl(c.context)}</span> ` : "") + hl(c.text);
+}
+function chunkList(ranked, k, limit) {
+  return `<ul class="chunks">${ranked.slice(0, limit).map((c, i) => `<li class="${i < k ? "picked" : ""}"><span class="sc">${c.id}<br>score ${c.score}</span><span>${i < k ? "✅ " : ""}${marked(c)}</span></li>`).join("")}</ul>`;
+}
+
+TESTS.forEach((t) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = t.q;
+  b.onclick = () => { $("qIn").value = t.q; ask(); };
+  $("sugg").appendChild(b);
+});
+
+function ask() {
+  const q = $("qIn").value.trim();
+  const out = $("demoOut");
+  if (!q || !terms(q).size) { out.innerHTML = `<p class="bad">Type a question with at least one real word in it.</p>`; return; }
+  const ti = testIndex(q);
+  if (!$("ragOn").checked) {
+    const guess = ti >= 0 ? CANNED[ti].guess : "I don't have the North Pole records, but I'm sure it's Tuesday, and it was probably Dasher.";
+    out.innerHTML = `<p class="demo-label">Retrieval is OFF. Prompt sent to the model:</p><div class="code">Question: ${esc(q)}</div>
+      <p class="demo-label">Little Helper says:</p><div class="output">${esc(guess)}</div>
+      <p><i>Sounds confident, doesn't it? It's a guess. No records were looked up, so there's nothing to cite.</i></p>`;
+    return;
+  }
+  const r = retrieve(q, 1, false, 2);
+  let ans;
+  if (ti >= 0) {
+    const c = answerChunk(r.top, TESTS[ti]);
+    ans = c ? CANNED[ti].good(c.id) : "The records I was given don't say. (The answer may be in the archive, but retrieval didn't find it.)";
+  } else if (r.top[0].score === 0) {
+    ans = "I couldn't find anything about that in the records, so I won't guess.";
+  } else {
+    const c = r.top[0];
+    ans = `The closest record I found is from the ${c.doc.title} [${c.id}]: "${c.text}"`;
+  }
+  const prompt = `Answer using ONLY these records. Cite the chunk id.\n\n${r.top.map((c) => `[${c.id}] ${c.full}`).join("\n")}\n\nQuestion: ${q}`;
+  out.innerHTML = `<p class="demo-label">Step 1, retrieval: every chunk scored by shared words (top 6 shown, top 2 kept ✅):</p>${chunkList(r.ranked, 2, 6)}
+    <p class="demo-label">Step 2, the augmented prompt:</p><div class="code">${esc(prompt)}</div>
+    <p class="demo-label">Step 3, Little Helper says:</p><div class="output">${esc(ans)}</div>`;
+}
+$("askBtn").onclick = ask;
+$("qIn").onkeydown = (e) => { if (e.key === "Enter") ask(); };
+$("ragOn").onchange = ask;
+
+// ---------- Flag challenge ----------
+$("runTests").onclick = () => {
+  const size = +$("kSize").value, k = +$("kTop").value, ctx = $("kCtx").checked;
+  const res = evaluate(size, ctx, k);
+  const rows = res.map((x, i) => {
+    const status = x.ok ? (x.fits ? `<span class="good">✅ found</span>` : `<span class="bad">📏 found, but too long</span>`) : `<span class="bad">❌ answer chunk missed</span>`;
+    return `<tr><td>${esc(x.t.q)}</td><td>${status}</td><td>${x.w} / ${BUDGET}</td></tr>`;
+  }).join("");
+  let html = `<table class="tests"><thead><tr><th scope="col">Test question</th><th scope="col">Answer retrieved?</th><th scope="col">Words used</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const firstBad = res.find((x) => !x.ok || !x.fits);
+  if (firstBad) {
+    const r = retrieve(firstBad.t.q, size, ctx, k);
+    html += `<p class="bad">Not yet. Here's what was retrieved for "${esc(firstBad.t.q)}" (top ${k} ✅):</p>${chunkList(r.ranked, k, Math.min(k + 2, r.ranked.length))}`;
+  } else {
+    html += `<p class="good">✅ All four answers retrieved, and every prompt fits in ${BUDGET} words. Little Helper can now cite the records instead of guessing.</p>
+      <div class="flag-found">${reveal("ITkhJis4OxcJBggDLAURNhIYLA4ADwgaFjMcBhI3EgIWHgIaDg==")}</div>`;
+  }
+  $("testOut").innerHTML = html;
+};
+</script>
+</body>
+</html>

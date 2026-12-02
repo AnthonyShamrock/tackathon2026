@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R4: Credit Where It's Due</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .policy { background: #fffde0; border: 3px double #b00000; padding: 8px 14px; margin: 10px 0; }
+  .policy h4 { margin: 4px 0; }
+  .policy ol { margin: 6px 0; padding-left: 22px; }
+  .cases { display: grid; gap: 10px; margin: 10px 0; }
+  .case { border: 2px solid #000; background: #fff; padding: 6px 10px; margin: 0; min-width: 0; }
+  .case legend { font-weight: bold; padding: 0 4px; }
+  .case p { margin: 4px 0 8px; word-break: break-word; }
+  .case .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .case label { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; border: 2px dashed #bbb; cursor: pointer; }
+  .case input { width: 22px; height: 22px; flex: none; }
+  .case.right { background: #eaffea; }
+  .case.wrong { background: #ffe0e0; border-color: var(--red); }
+  .case .why { font-size: .92rem; border-top: 1px dotted #999; margin-top: 6px; padding-top: 4px; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .legal { background: #ffe9c7; border: 3px dashed #b06000; padding: 8px 12px; margin: 10px 0; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">📰 MISSION R4 📰 ••• THE REBEL CODE OF HONOR ••• CREDIT WHERE IT'S DUE ••• CHECK THE LICENSE ••• GIVE CREDIT ••• SAY WHEN AI HELPED ••• FOLLOW THE HOUSE RULES ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R4: CREDIT WHERE IT'S DUE</h1>
+  <div class="sub">Copyright, credit and telling people when AI helped: the basics</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>📰 Who Made This, Anyway?</h2>
+    <p>The rebels have started the <b>North Pole Gazette</b>, a little newspaper to keep the workshop informed. Everyone is using AI to help: some for spelling, some to draw pictures, some to write whole articles. Rudolph calls a meeting. "AI helping is fine," he says. "But a rebel is honest about <b>who made what</b>, and doesn't take other people's work without asking."</p>
+    <div class="legal">⚖️ <b>This is general information, not legal advice.</b> Copyright and AI rules differ from country to country, and they are still changing as courts decide cases and governments write new rules. The details below are mostly about the United States, as an example. For anything that really matters, check the rules where you live, and ask your school, employer or publisher.</div>
+    <p>Three separate questions get mixed up a lot:</p>
+    <ul>
+      <li><b>©️ Copyright: who owns it?</b> Copyright protects original creative work (writing, pictures, music, code) and lets the owner decide who may copy it.</li>
+      <li><b>🙏 Credit: who gets named?</b> Even when copying is allowed, it's often required (and always polite) to say where something came from.</li>
+      <li><b>🏷️ Disclosure: did AI help?</b> Many schools, employers and publishers now ask you to say when AI was used, and some ban certain uses.</li>
+    </ul>
+    <p><b>Can you own something an AI made?</b> In the US, the Copyright Office's position is that copyright protects only material made by a <b>human</b> author. Its registration guidance (published March 16, 2023) says that when you register a work, you must disclose AI-generated content that is more than a tiny bit, and that the AI-made parts are excluded. Its report <i>Copyright and Artificial Intelligence, Part 2: Copyrightability</i> (January 29, 2025) adds that work made with AI <i>as a tool</i> can be protected, in whole or in part, where a human determined the expressive elements: for example your own writing or drawing, or your creative selection, arrangement or changes. But it concludes that, at this stage, <b>prompts alone</b> are unlikely to be enough. Decisions are made case by case. In March 2025 a US federal appeals court (in <i>Thaler v. Perlmutter</i>) agreed that the US Copyright Act requires a human author, and in March 2026 the US Supreme Court declined to hear an appeal. Other countries can and do handle this differently.</p>
+    <p><b>What about the stuff AI learned from?</b> AI models are trained on huge amounts of text and images, much of it copyrighted. Authors, artists, news organizations and music companies have sued AI companies in several countries over this. Some cases have settled, many are still going, and the answers so far depend on the facts of each case. The US Copyright Office's pre-publication Part 3 report (May 9, 2025) says some training uses are likely to be fair use and others are not. Nobody can tell you today how all of this will end, so we won't guess.</p>
+    <p><b>The practical bit:</b> an AI can also reproduce chunks of someone else's work (a song lyric, a famous photo's style, a paragraph from an article). "The AI gave it to me" doesn't make it yours.</p>
+    <div class="analogy">🔑 <b>Think of a school bake sale.</b> If you baked the cake, it's yours. If a bakery machine baked it while you pressed the button, the label should say so. If you're selling Grandma's famous recipe, you ask her first and put her name on the card. And if the sale says "homemade only", a shop-bought cake isn't allowed, however nice it is.</div>
+    <p>Everyday habits that keep you out of trouble:</p>
+    <ul>
+      <li><b>📜 Read the house rules first.</b> Your school, employer, publisher or competition may have an AI policy. Follow <i>that</i>; it's the rule that applies to you, and they differ a lot.</li>
+      <li><b>🔍 Check licenses and terms.</b> Before reusing a picture, text or code, look for its license. Free to see is not free to use. Creative Commons licenses, for example, all require you to credit the creator (and some add conditions such as non-commercial use only). Also skim the terms of the AI tool you use: they say what you may do with its outputs, and they differ between tools.</li>
+      <li><b>🙏 Give credit.</b> Name the creator, link the source, and say which license it's under. Creative Commons suggests "TASL": Title, Author, Source, License.</li>
+      <li><b>🏷️ Label AI help when the rules ask for it.</b> A short note like "Image made with an AI image tool" or "Draft written with AI help, edited by me" is often all it takes.</li>
+      <li><b>🙅 Never pass off fakes as real.</b> An AI picture shown as a real photo of a real event, or a made-up quote put in a real person's mouth, is misleading, whatever the copyright rules say.</li>
+    </ul>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The North Pole Gazette Submission Desk</h3>
+    <p>You're the editor today. Read the Gazette's AI policy (it's made up for this game, so it has clear answers), then decide what to do with each submission.</p>
+    <div class="policy" id="policy">
+      <h4>📜 North Pole Gazette AI Policy (fictional)</h4>
+      <ol>
+        <li><b>Small help is fine.</b> Using AI only to check spelling and grammar, or to brainstorm ideas that you then write up yourself, is OK with no label.</li>
+        <li><b>Label AI-made content.</b> If AI generated a substantial part of the published text or images (even if you edited it afterwards), the piece must carry the label "🏷️ Made with AI help".</li>
+        <li><b>Respect other people's work.</b> If a piece uses someone else's work (a photo, artwork, recipe, lyrics, long quotes), you need permission or a license that allows it, and you must credit the creator. This applies even if an AI tool produced the copy for you.</li>
+        <li><b>No fakes, and respect AI-free sections.</b> Never present AI-generated images as real news photos, and never invent quotes for real people. The <i>Young Elves' Essay Prize</i> accepts only entries written without AI.</li>
+      </ol>
+      <p style="margin:4px 0">If more than one rule applies, the strictest one decides: rule 4 beats rule 3, rule 3 beats rule 2.</p>
+    </div>
+    <div class="cases" id="cases"></div>
+    <p><button type="button" id="checkDesk">📰 Send my decisions to the printer</button></p>
+    <div id="deskOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Credit and disclosure are about <b>trust</b>. Readers want to know what's real and who stands behind it. Creators deserve to be named and, often, paid. And your teacher, boss or editor needs to know what you actually did, so they can judge your work fairly.</p>
+    <p>None of this means "don't use AI". Most policies are happy with AI help, as long as you're honest about it and don't take other people's work without permission. The awkward cases come from skipping the label, or from assuming that anything you can find online (or anything an AI hands you) is free to use.</p>
+    <div class="key">🔑 Key idea: use AI openly, not sneakily. Follow the AI policy of whoever you're doing the work for, label AI help when they ask for it, check licenses before reusing other people's work, credit your sources, and never present AI fakes as real. Copyright rules for AI differ by country and are still changing.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: what the US Copyright Office actually said</summary>
+      <p><b>The 2023 registration guidance</b> (Federal Register, March 16, 2023): applicants have a duty to disclose AI-generated material in a work they register, and AI-generated content that is more than "de minimis" (trivial) should be explicitly excluded. The human-made parts (your text, your arrangement of AI images, your edits) can still be registered.</p>
+      <p><b>The <i>Copyright and Artificial Intelligence</i> report</b> comes in parts: Part 1 on digital replicas (deepfakes of real people, July 31, 2024), Part 2 on copyrightability (January 29, 2025) and Part 3 on training generative AI (released as a pre-publication version on May 9, 2025). Part 2's conclusion: existing law is adequate, outputs can be copyrightable where AI is used as a tool and a human determined the expressive elements, and prompts alone are, at this stage, unlikely to be enough. Using AI to assist (say, to brainstorm or to tidy up your own work) does not by itself stop your own contribution from being protected.</p>
+      <p><b>Fair use</b> is a US legal idea that allows some uses of copyrighted work without permission, judged case by case. Other countries have different exceptions (for example "fair dealing", or specific rules about text and data mining), so the same act can be treated differently across borders.</p>
+      <p><b>Licenses of AI tools</b> are contracts, not copyright law. One tool may say you may use outputs commercially, another may add limits. They can change, so check the current terms of the tool you actually use.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>CrashCourse: <a href="https://www.youtube.com/watch?v=Tamoj84j64I" target="_blank" rel="noopener">Copyright Basics: Crash Course Intellectual Property #2</a>: what copyright protects and for how long (US focus, made before the AI boom).</li>
+      <li>U.S. Copyright Office: <a href="https://www.youtube.com/watch?v=dzlsx0hL0N8" target="_blank" rel="noopener">Application Process for Registration of Works with Artificial Intelligence-Generated Content</a>: the Office's own webinar on its 2023 guidance.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>U.S. Copyright Office: <a href="https://www.copyright.gov/ai/" target="_blank" rel="noopener">Copyright and Artificial Intelligence</a>: the hub page with the registration guidance and all parts of the report.</li>
+      <li>U.S. Copyright Office: <a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf" target="_blank" rel="noopener">Part 2: Copyrightability (PDF)</a>: the January 2025 report on when AI-assisted work can be protected.</li>
+      <li>Creative Commons: <a href="https://creativecommons.org/share-your-work/cclicenses/" target="_blank" rel="noopener">About CC Licenses</a>: the six licenses and what each one lets you do.</li>
+      <li>Creative Commons wiki: <a href="https://wiki.creativecommons.org/wiki/Recommended_practices_for_attribution" target="_blank" rel="noopener">Recommended practices for attribution</a>: how to credit properly, with good and bad examples.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Editor of the Day</h2>
+    <p>Apply the Gazette's AI policy correctly to <b>every</b> submission on the desk above, then send your decisions to the printer. If every call is right, the flag appears in the demo.</p>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="05-energy.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "The US Copyright Office's AI registration guidance was published on March 16, 2023. It asks applicants to disclose AI-generated material that is more than trivial."],
+  ["Dancer", "Part 2 of the Copyright Office's AI report (January 29, 2025) says prompts alone are, at this stage, unlikely to be enough for copyright."],
+  ["Prancer", "In March 2025, a US federal appeals court ruled in Thaler v. Perlmutter that the Copyright Act requires a human author. In March 2026 the Supreme Court declined to take the case."],
+  ["Vixen", "All six Creative Commons licenses require you to credit the creator. That's the \"BY\" in names like CC BY 4.0."],
+  ["Comet", "The Copyright Office released Part 3 of its AI report, on training, as a pre-publication version on May 9, 2025."],
+];
+window.HINTS = [
+  "Read each case against the four policy rules, and remember the tie-breaker: the strictest rule that applies wins.",
+  "Spelling help or brainstorming is fine with no label. Anything where AI produced a big chunk of what gets published needs a label. Anything containing someone else's work needs permission or credit, even if an AI copied it for you.",
+  "Exactly two submissions break rule 4 (a fake news photo and an entry in an AI-free contest), and three need permission or credit (a found photo, pasted song lyrics, and a licensed recipe that forgot to name its creator).",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const CHOICES = [["ok", "✅ OK as is"], ["label", "🏷️ Needs AI label"], ["credit", "🙏 Needs permission or credit"], ["no", "⛔ Not allowed"]];
+const CASES = [
+  { id: "cocoa", title: "☕ Cocoa review by Pepper Minty", text: "Pepper wrote the whole review herself, then ran it through an AI spelling and grammar checker.", ans: "ok", why: "Rule 1: spelling and grammar help only. No label needed." },
+  { id: "weather", title: "🌨️ Weekly weather column by Jingle", text: "Jingle gave an AI the weather data and it wrote the whole column. Jingle fixed two sentences.", ans: "label", why: "Rule 2: the AI wrote most of the text. Editing a bit doesn't change that, so it needs the label." },
+  { id: "market", title: "🎄 Holiday market feature", text: "Uses a lovely photo of the market that the writer found on a professional photographer's website. \"It was on the internet, so it's free.\"", ans: "credit", why: "Rule 3: free to see is not free to use. Ask the photographer (or check the license) and credit them." },
+  { id: "mayor", title: "📸 \"Mayor slips on ice!\"", text: "A funny AI-generated picture of the real North Pole mayor falling over, captioned as a news photo from yesterday.", ans: "no", why: "Rule 4: an AI image presented as a real news photo of a real person is a fake. Not allowed, even with a label." },
+  { id: "comic", title: "🖍️ Tinsel's comic strip", text: "Tinsel wrote the story and jokes, then made all the pictures with an AI image generator.", ans: "label", why: "Rule 2: the images are AI-generated and they're a big part of the piece. Label it." },
+  { id: "recipe", title: "🍪 Gingerbread recipe column", text: "Reprints a recipe from another baker's blog. The blog says the recipe is shared under a CC BY license, which requires credit. The column doesn't name the baker.", ans: "credit", why: "Rule 3: the license allows reuse, but only with credit. Add the baker's name, a link and the license." },
+  { id: "essay", title: "✍️ Young Elves' Essay Prize entry", text: "An entry for the essay prize. The young elf admits an AI chatbot wrote it.", ans: "no", why: "Rule 4: this contest accepts only entries written without AI. A label doesn't fix it." },
+  { id: "song", title: "🎶 \"Our favorite carol\" page", text: "The writer asked an AI for the full lyrics of a popular modern Christmas song (still under copyright) and pasted them all in.", ans: "credit", why: "Rule 3: the lyrics are someone else's work. An AI copying them for you doesn't make them yours. Get permission, or quote a line and credit it." },
+  { id: "sled", title: "🛷 Sled race report by Holly", text: "Holly asked an AI for ten headline ideas, didn't use any of them, and wrote the report and headline herself.", ans: "ok", why: "Rule 1: brainstorming ideas, then writing it yourself, is fine with no label." },
+];
+function grade(picks) {
+  const res = CASES.map((c) => ({ id: c.id, ok: picks[c.id] === c.ans, answered: !!picks[c.id] }));
+  const right = res.filter((r) => r.ok).length;
+  return { res, right, total: CASES.length, perfect: right === CASES.length };
+}
+// ---- logic end
+
+const box = $("cases");
+box.innerHTML = CASES.map((c, i) => `<fieldset class="case" id="case-${c.id}"><legend>#${i + 1} ${esc(c.title)}</legend><p>${esc(c.text)}</p><div class="opts">${CHOICES.map(([v, l]) => `<label><input type="radio" name="c-${c.id}" value="${v}"><span>${l}</span></label>`).join("")}</div><div class="why" hidden></div></fieldset>`).join("");
+const readPicks = () => Object.fromEntries(CASES.map((c) => [c.id, (box.querySelector(`input[name="c-${c.id}"]:checked`) || {}).value]));
+
+$("checkDesk").onclick = () => {
+  const g = grade(readPicks());
+  g.res.forEach((r, i) => {
+    const fs = $("case-" + r.id), why = fs.querySelector(".why");
+    fs.classList.toggle("right", r.ok);
+    fs.classList.toggle("wrong", !r.ok);
+    why.hidden = false;
+    // shortcut: wrong cases only get a nudge, not the answer, so the challenge stays a challenge
+    why.textContent = r.ok ? "✅ " + CASES[i].why : (r.answered ? "❌ Not quite. Which policy rule is the strictest one that applies here?" : "❓ No decision yet.");
+  });
+  $("deskOut").innerHTML = g.perfect
+    ? `<p><b style="color:green">✅ ${g.right}/${g.total}: a perfect edition!</b> Every piece is honest about AI help, every creator gets credit, and no fakes reach the readers.</p><div class="flag-found">${reveal("ITkhJis4OxcGGwIMGhg6Hg8NAQk6ChUNFwURNg4bLAgQDBo=")}</div>`
+    : `<p><b style="color:#b00000">${g.right}/${g.total} correct.</b> Fix the red ones and send it again.</p>`;
+};
+</script>
+</body>
+</html>

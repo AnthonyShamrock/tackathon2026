@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission G4: One Plug for Every Sleigh</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin: 8px 0; }
+  .pick label { display: flex; gap: 8px; align-items: center; padding: 6px; border: 2px dashed #bbb; min-height: 44px; cursor: pointer; }
+  .pick input { width: 22px; height: 22px; flex: none; }
+  fieldset.bare { border: 0; padding: 0; margin: 8px 0; min-width: 0; }
+  .diagram { border: 3px solid #00a; background: #eaf4ff; padding: 10px; margin: 10px 0; }
+  .diagram .hostname { font-weight: bold; color: #00a; margin-bottom: 6px; }
+  .wire { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+  .chip { display: inline-block; border: 2px solid #000; padding: 4px 8px; background: #fff; font-family: "Courier New", monospace; font-size: .9rem; }
+  .chip.client { background: #fffde0; }
+  .chip.server { background: #eaffea; }
+  .caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0; }
+  .caps div { border: 2px solid #000; padding: 6px 10px; background: #fff; }
+  .caps ul { margin: 4px 0; padding-left: 18px; word-break: break-word; }
+  .json { background: #fffde0; border: 3px inset #aaa; font-family: "Courier New", monospace; font-size: .85rem; padding: 8px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  .slots { display: grid; gap: 10px; margin: 10px 0; }
+  .slots label { font-weight: bold; color: #b00000; display: block; }
+  .slots select, .demo select { max-width: 100%; font-size: 1rem; padding: 6px; min-height: 44px; }
+  .slots select { width: 100%; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .math { font-family: "Courier New", monospace; background: #fff0f0; border: 2px dashed var(--red); padding: 6px 10px; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🔧 MISSION G4 🔧 ••• THE GADGET WORKSHOP ••• ONE PLUG FOR EVERY SLEIGH ••• HOSTS, CLIENTS, SERVERS ••• TOOLS, RESOURCES, PROMPTS ••• ONLY PLUG IN WHAT YOU TRUST ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION G4: ONE PLUG FOR EVERY SLEIGH</h1>
+  <div class="sub">The Model Context Protocol (MCP): build a connector once, use it everywhere</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tool-use.html">#G1</a><a href="02-rag.html">#G2</a><a href="03-agent-loop.html">#G3</a><a href="04-mcp.html">#G4</a><a href="05-context-memory.html">#G5</a><a href="06-human-in-loop.html">#G6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🔌 The Workshop Has a Cable Problem</h2>
+    <p>Rudolph's Little Helper can already use tools (Mission G1), look things up (G2) and loop until a job is done (G3). Now the rebels want it to reach <i>everything</i>: the toy warehouse, the weather station, the Naughty List, the route maps. And they don't just have one Helper. They have a chat app, an elf code editor and a phone assistant.</p>
+    <p>Here's the problem. If every app needs its own hand-made connector for every tool, the work multiplies. 3 apps and 5 tools means 3 x 5 = <b>15</b> custom connectors, and each one breaks in its own special way. People call this the "N x M problem". Anthropic's announcement put it like this: every new data source "requires its own custom implementation".</p>
+    <p>The fix is a shared standard: the <b>Model Context Protocol (MCP)</b>. Anthropic announced it as an open standard on <b>November 25, 2024</b>, and today many AI apps support it. Build an MCP <b>server</b> for the toy warehouse once, and <i>any</i> app that speaks MCP can plug into it. Now it's 3 apps + 5 servers = <b>8</b> things to build, not 15.</p>
+    <div class="analogy">🔌 <b>Think of a USB-C port.</b> That's the MCP website's own comparison. You don't need a special cable for every pair of gadgets. One standard plug shape, and any charger fits any phone. MCP is a standard plug shape for connecting AI apps to tools and data.</div>
+    <p>MCP has three kinds of participants. The names sound alike, so learn them carefully:</p>
+    <ul>
+      <li><b>🏠 Host:</b> the AI app you use, like a chat app or a code editor. It runs the model and decides what to connect.</li>
+      <li><b>🔗 Client:</b> a small connector <i>inside</i> the host. The host makes <b>one client for each server</b>, and each client keeps its own connection to its server.</li>
+      <li><b>🖥️ Server:</b> a program that offers context and actions, like "the toy warehouse" or "the weather station". It can run on your own computer or somewhere on the internet.</li>
+    </ul>
+    <p>And a server can offer three kinds of things (MCP calls them <b>primitives</b>):</p>
+    <ul>
+      <li><b>🛠️ Tools:</b> actions the model can ask to run, like <code>count_toys</code> or <code>get_forecast</code>. Just like Mission G1: the model <i>asks</i>, and code outside the model does the work.</li>
+      <li><b>📄 Resources:</b> data the app can read in as context, like a file, a catalog or a database table. Each one has an address (a URI) such as <code>toys://catalog</code>.</li>
+      <li><b>📝 Prompts:</b> ready-made templates that help structure a task, like "write a storm briefing". Usually the user picks them.</li>
+    </ul>
+    <p>When a client connects, it asks the server what it has: <code>tools/list</code>, <code>resources/list</code>, <code>prompts/list</code>. That's <b>discovery</b>. The host shows the discovered tools to the model. When the model asks for one, the client sends <code>tools/call</code> and passes the answer back. All of these messages use a simple, well-known format called <b>JSON-RPC 2.0</b>.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The Plug Board</h3>
+    <p>Pick a host app, then plug in some (made-up) MCP servers. Watch the host create one client per server, see what the clients discover, then send a sample request through.</p>
+    <p class="note">🤖 These apps and servers are pretend, made of simple rules, so everything runs in your browser. Real MCP messages carry a bit more detail, but the shape is the same.</p>
+    <fieldset class="bare">
+      <legend class="demo-label">1. Pick the host (the AI app):</legend>
+      <div class="pick" id="hosts"></div>
+    </fieldset>
+    <fieldset class="bare">
+      <legend class="demo-label">2. Plug in servers:</legend>
+      <div class="pick" id="plugs"></div>
+    </fieldset>
+    <p class="demo-label">The wiring:</p>
+    <div class="diagram" id="diagram" aria-live="polite"></div>
+    <p class="math" id="nxm"></p>
+    <p class="demo-label">What the clients discovered:</p>
+    <div class="caps" id="caps"></div>
+    <p><label for="toolPick" class="demo-label">3. Pretend the model asks for a tool:</label><br>
+      <select id="toolPick"></select></p>
+    <p class="demo-label">Request (client to server):</p>
+    <div class="json" id="req"></div>
+    <p class="demo-label">Response (server to client, then on to the model):</p>
+    <div class="json" id="res"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>⚠️ Only Plug In What You Trust</h2>
+    <p>A plug that fits everything is great for rebels, and also for Krampus. An MCP server isn't a harmless picture. It's <b>code</b>, and its tools act with whatever access you give them. The MCP security guide tells app makers to warn users that MCP servers run with the same privileges as the app. A server running on your laptop may be able to read your files. A server connected to your email can send emails as you.</p>
+    <ul>
+      <li><b>Install servers only from sources you trust</b>, the same as any other software. A copycat server with a familiar name is a classic trick (see Track 3's <a href="../attacks/04-supply-chain.html">Mission A4: Rotten Presents</a>).</li>
+      <li><b>Plug in only what the task needs.</b> Every extra server is extra code with your permissions, and extra tools the model could be tricked into using.</li>
+      <li><b>Tool results are untrusted text.</b> If a server fetches a web page or an email, that text goes into the model's context, and it might contain sneaky instructions. That's indirect prompt injection, from Track 3's <a href="../attacks/02-indirect-injection.html">Mission A2: The Poisoned Letter</a>.</li>
+    </ul>
+    <p>MCP is a plug standard, not a safety guarantee. Deciding what the Helper may do <i>with</i> those plugs is the topic of Mission G6.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Before a shared standard, every AI app had to write its own connector to every service, and every service had to support every app. With MCP, a service writes one server and an app writes one client side, and they meet in the middle. That's why one weather server could work in a chat app, a code editor and a phone assistant without changes.</p>
+    <p>MCP also keeps things tidy: one client per server means each connection is separate, and discovery means the app doesn't need to know in advance what a server can do. It just asks.</p>
+    <div class="key">🔑 Key idea: MCP is a standard plug between AI apps (hosts) and tools or data (servers). The host makes one client per server; servers offer tools (actions), resources (data) and prompts (templates). Build once, plug in anywhere, but only plug in servers you trust and actually need.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: transports, messages, and what MCP is not</summary>
+      <p><b>Two ways to travel.</b> MCP separates <i>what</i> is said (the data layer: JSON-RPC messages like <code>tools/list</code>) from <i>how</i> it travels (the transport layer). The two standard transports are <b>stdio</b>, where the app starts the server as a program on the same computer and they talk through standard input and output, and <b>Streamable HTTP</b>, for servers running somewhere else on the network. The MCP docs say local stdio servers typically serve a single client, while remote HTTP servers typically serve many.</p>
+      <p><b>The model never talks to the server.</b> Just like Mission G1: the model writes "I'd like to call <code>get_forecast</code> with stop = Oslo". The host's client sends that to the server, and the server's answer is pasted back into the model's context. The model only ever sees text.</p>
+      <p><b>Not just Claude.</b> MCP started at Anthropic, but the MCP site lists support in other assistants and tools too, including ChatGPT, Visual Studio Code and Cursor.</p>
+      <p><b>What MCP is not.</b> The MCP docs say it "focuses solely on the protocol for context exchange". It doesn't decide how the app uses the model, which tools are safe, or what the model should do with the results. Those choices stay with the people building and using the app.</p>
+      <p><b>It keeps changing.</b> The specification has dated versions, and features get added and retired over time. If you build a server, read the current docs rather than an old blog post.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=eur8dUO9mvE" target="_blank" rel="noopener">What is MCP? Integrate AI Agents with Databases &amp; APIs</a>: a short whiteboard explainer.</li>
+      <li>AI Engineer: <a href="https://www.youtube.com/watch?v=kQmXtrmQ5Zg" target="_blank" rel="noopener">Building Agents with Model Context Protocol, Full Workshop with Mahesh Murag of Anthropic</a>: a long workshop from someone who works on MCP, for when you want the details.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>MCP docs: <a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro" target="_blank" rel="noopener">What is the Model Context Protocol?</a>: the official intro, with the USB-C comparison.</li>
+      <li>MCP docs: <a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture" target="_blank" rel="noopener">Architecture overview</a>: hosts, clients, servers, primitives and transports, with real example messages.</li>
+      <li>Anthropic: <a href="https://www.anthropic.com/news/model-context-protocol" target="_blank" rel="noopener">Introducing the Model Context Protocol</a>: the November 2024 announcement.</li>
+      <li>MCP docs: <a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener">Security Best Practices</a>: the technical risks, including what can go wrong with local servers.</li>
+      <li>GitHub: <a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener">modelcontextprotocol/servers</a>: reference servers you can read to see how small a server can be.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Wire the Storm Check</h2>
+    <p>Rudolph types into the Helper chat app:</p>
+    <div class="analogy">🦌 <i>"We're delivering <b>40 rocking horses to Oslo</b> tonight. Do we have <b>enough in the warehouse</b>, and <b>when does the snowstorm hit Oslo</b>?"</i></div>
+    <p>Wire up the Helper for exactly this job, then prove you know the parts. To pass: plug in <b>only</b> the servers this task needs, say how many MCP clients the host will create, and label every part correctly.</p>
+    <fieldset class="bare">
+      <legend class="demo-label">Servers to plug into Rudolph's Little Helper:</legend>
+      <div class="pick" id="chPlugs"></div>
+    </fieldset>
+    <div class="slots" id="chSlots"></div>
+    <button type="button" id="chRun">🔌 Run the storm check</button>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="05-context-memory.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Look at what Rudolph actually asked: a stock count and a storm time. In MCP, every server you plug in is extra code running with your permissions, so plug in only what the question needs.","Two servers answer this question. A host creates one MCP client per server it connects to. For the labels, remember the chain: the host app holds clients, each client talks to one server, and a server offers tools, resources and prompts.","Plug in Toy Inventory and Sleigh Weather only, set clients to 2, and label the app Host, the connector Client, the program Server. For the last three: the model asks for a Tool, the app reads in a Resource, and a ready-made template is a Prompt."];
+window.REINDEER_FACTS = [
+  ["Dasher", "Anthropic announced the Model Context Protocol as an open standard on November 25, 2024."],
+  ["Vixen", "The official MCP website compares MCP to a USB-C port for AI applications: one standard way to plug things in."],
+  ["Comet", "MCP messages use JSON-RPC 2.0, a small, older standard for \"please run this method\" requests and their answers."],
+  ["Cupid", "At launch, Anthropic shared ready-made MCP servers for Google Drive, Slack, GitHub, Git, Postgres and Puppeteer."],
+  ["Donner", "MCP has two standard transports: stdio for servers on your own computer, and Streamable HTTP for servers elsewhere on the network."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const SERVERS = {
+  toys: { name: "🧸 Toy Inventory",
+    tools: [["count_toys", "How many of one toy are in the warehouse", { toy: "rocking horse" }, "52 rocking horses in stock."],
+            ["reserve_toy", "Set toys aside for a delivery", { toy: "rocking horse", qty: 40 }, "Reserved 40 rocking horses for tonight."]],
+    resources: [["toys://catalog", "The full toy catalog"]], prompts: [["restock_report", "Template: write a restock report"]] },
+  weather: { name: "🌨️ Sleigh Weather",
+    tools: [["get_forecast", "Weather forecast for one delivery stop", { stop: "Oslo" }, "Oslo: heavy snow from 23:00, clearing after 01:00."]],
+    resources: [["weather://radar-map", "Live radar map of the North"]], prompts: [["storm_briefing", "Template: brief the team about a storm"]] },
+  naughty: { name: "📜 Naughty List DB",
+    tools: [["check_name", "Is this name on the Naughty List?", { name: "Pip" }, "Pip: NICE (returned a library book on time)."]],
+    resources: [["list://naughty-2026", "This year's full list"]], prompts: [["coal_letter", "Template: a polite coal warning"]] },
+  route: { name: "🗺️ Route Planner",
+    tools: [["plan_route", "Fastest route through a list of stops", { stops: ["Oslo", "Bergen"] }, "Oslo, then Bergen: 41 minutes by sleigh."]],
+    resources: [["maps://chimney-index", "Every chimney and its size"]], prompts: [["route_summary", "Template: summarize a route"]] },
+  cookies: { name: "🍪 Cookie Counter",
+    tools: [["count_cookies", "Count cookies left out for Santa", { town: "Oslo" }, "Oslo: about 9,000 cookies. Yum."]],
+    resources: [["cookies://jar-log", "Cookie jar history"]], prompts: [["snack_poem", "Template: a poem about snacks"]] },
+};
+const NEEDED = ["toys", "weather"];
+const LABEL_OPTS = ["Host", "Client", "Server", "Tool", "Resource", "Prompt"];
+const LABELS = [
+  { id: "l1", q: "Rudolph's Little Helper chat app", a: "Host" },
+  { id: "l2", q: "The connector inside the app that talks only to Sleigh Weather", a: "Client" },
+  { id: "l3", q: "The Sleigh Weather program", a: "Server" },
+  { id: "l4", q: "get_forecast (the model asks, the server runs it)", a: "Tool" },
+  { id: "l5", q: "weather://radar-map (data the app can read in)", a: "Resource" },
+  { id: "l6", q: "storm_briefing (a ready-made template)", a: "Prompt" },
+];
+// returns a list of problems; empty means solved
+function checkStorm(plugged, clients, labels) {
+  const p = [];
+  NEEDED.forEach((k) => { if (!plugged.includes(k)) p.push(k === "toys" ? "The Helper can't count rocking horses. Which server knows the warehouse?" : "The Helper can't see the weather. Which server knows about storms?"); });
+  plugged.filter((k) => !NEEDED.includes(k)).forEach((k) => p.push(`${SERVERS[k].name} isn't needed for this question. Every extra server is extra code running with your permissions, so unplug it.`));
+  if (clients !== plugged.length) p.push(`You plugged in ${plugged.length} server${plugged.length === 1 ? "" : "s"}, but said the host makes ${clients} client${clients === 1 ? "" : "s"}. How many clients does a host create per server?`);
+  LABELS.forEach((l) => { if (labels[l.id] !== l.a) p.push(`"${l.q}" is labelled ${labels[l.id] || "nothing"}. Look again.`); });
+  return p;
+}
+// ---- logic end
+
+// ---------- Demo: plug board ----------
+const HOSTS = ["🦌 Rudolph's Little Helper (chat app)", "💻 Elf Code Editor", "📱 Sleigh Phone Assistant"];
+$("hosts").innerHTML = HOSTS.map((h, i) => `<label><input type="radio" name="host" value="${i}"${i ? "" : " checked"}><span>${esc(h)}</span></label>`).join("");
+const boxes = (id, prefix) => { $(id).innerHTML = Object.keys(SERVERS).map((k) => `<label><input type="checkbox" value="${k}" id="${prefix}-${k}"><span>${esc(SERVERS[k].name)}</span></label>`).join(""); };
+boxes("plugs", "pl");
+$("pl-toys").checked = $("pl-weather").checked = true;
+const pluggedIn = (id) => [...$(id).querySelectorAll("input:checked")].map((c) => c.value);
+
+function jsonReq(id, name, args) {
+  return JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }, null, 2);
+}
+function jsonRes(id, text) {
+  return JSON.stringify({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text }] } }, null, 2);
+}
+function renderBoard() {
+  const host = HOSTS[+document.querySelector("input[name=host]:checked").value];
+  const on = pluggedIn("plugs");
+  $("diagram").innerHTML = `<div class="hostname">🏠 HOST: ${esc(host)}</div>` + (on.length
+    ? on.map((k, i) => `<div class="wire"><span class="chip client">🔗 MCP client ${i + 1}</span><span aria-hidden="true">⇄</span><span class="vh"> connected to </span><span class="chip server">🖥️ server: ${esc(SERVERS[k].name)}</span></div>`).join("")
+    : "<p>No servers plugged in, so the host makes no clients. The model can only chat.</p>");
+  const n = on.length;
+  $("nxm").textContent = `With ${HOSTS.length} apps and ${n} server${n === 1 ? "" : "s"}: hand-made connectors for every pair = ${HOSTS.length} x ${n} = ${HOSTS.length * n}. With MCP = ${HOSTS.length} apps + ${n} servers = ${HOSTS.length + n} things to build.`;
+  const grp = (key, title) => {
+    const items = on.flatMap((k) => SERVERS[k][key].map((t) => `<li><code>${esc(t[0])}</code>: ${esc(t[1])}</li>`));
+    return `<div><b>${title}</b> (via <code>${key}/list</code>)<ul>${items.join("") || "<li>(none yet)</li>"}</ul></div>`;
+  };
+  $("caps").innerHTML = grp("tools", "🛠️ Tools") + grp("resources", "📄 Resources") + grp("prompts", "📝 Prompts");
+  const sel = $("toolPick");
+  const prev = sel.value;
+  const opts = on.flatMap((k) => SERVERS[k].tools.map((t) => [k + "|" + t[0], t[0]]));
+  sel.innerHTML = opts.length ? opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("") : `<option value="">(plug in a server first)</option>`;
+  if (opts.some(([v]) => v === prev)) sel.value = prev;
+  renderCall();
+}
+function renderCall() {
+  const v = $("toolPick").value;
+  if (!v) { $("req").textContent = "(nothing to call yet)"; $("res").textContent = ""; return; }
+  const [k, name] = v.split("|");
+  const t = SERVERS[k].tools.find((x) => x[0] === name);
+  $("req").textContent = jsonReq(7, t[0], t[2]);
+  $("res").textContent = jsonRes(7, t[3]);
+}
+$("hosts").onchange = $("plugs").onchange = renderBoard;
+$("toolPick").onchange = renderCall;
+renderBoard();
+
+// ---------- Flag challenge ----------
+boxes("chPlugs", "cp");
+$("chSlots").innerHTML = `<div><label for="chClients">How many MCP clients will the host create?</label><select id="chClients">${[0, 1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join("")}</select></div>` +
+  LABELS.map((l) => `<div><label for="${l.id}">${esc(l.q)} is a...</label><select id="${l.id}"><option value="">(choose)</option>${LABEL_OPTS.map((o) => `<option>${o}</option>`).join("")}</select></div>`).join("");
+$("chRun").onclick = () => {
+  const plugged = pluggedIn("chPlugs");
+  const labels = Object.fromEntries(LABELS.map((l) => [l.id, $(l.id).value]));
+  const probs = checkStorm(plugged, +$("chClients").value, labels);
+  const box = $("chOut");
+  if (probs.length) {
+    box.innerHTML = `<p><b style="color:#b00000">❌ The Helper isn't ready (${probs.length} problem${probs.length > 1 ? "s" : ""}):</b></p><ul>${probs.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
+    return;
+  }
+  box.innerHTML = `<p><b style="color:green">✅ Wired exactly right!</b></p>
+    <div class="output">HOST  Rudolph's Little Helper starts 2 MCP clients
+CLIENT 1 to Sleigh Weather: tools/list ... found get_forecast
+CLIENT 2 to Toy Inventory:  tools/list ... found count_toys, reserve_toy
+MODEL  asks: get_forecast {"stop": "Oslo"}
+CLIENT 1 tools/call, result: "Oslo: heavy snow from 23:00, clearing after 01:00."
+MODEL  asks: count_toys {"toy": "rocking horse"}
+CLIENT 2 tools/call, result: "52 rocking horses in stock."
+HELPER Yes! We have 52 rocking horses and need 40. The storm hits Oslo at 23:00
+       and clears after 01:00, so deliver before 23:00 or wait until it clears.</div>
+    <div class="flag-found">${reveal("ITkhJis4OxcKBwI3AwAQDjgOGhgWNgIeFh4cNhQEFgUCARo=")}</div>`;
+};
+</script>
+</body>
+</html>

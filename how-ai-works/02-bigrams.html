@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W2: Bigrams</title>
+<link rel="stylesheet" href="../css/tacky.css">
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🐾 MISSION W2 🐾 ••• BUILD YOUR OWN TINY AI ••• NO MAGIC, JUST COUNTING ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION W2: COUNT THE HOOFPRINTS</h1>
+  <div class="sub">Bigrams: the simplest <b>language model</b> ever</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🐾 Our Own Name Machine</h2>
+    <p>SleighGPT gives every new reindeer a name. We're going to build our own name machine to compete. It will be the simplest possible <b>language model</b>: a <b>bigram model</b>.</p>
+    <p>"Bigram" just means <b>a pair of neighbors</b>. In <code>rudolph</code>, the pairs are <code>r→u</code>, <code>u→d</code>, <code>d→o</code>, and so on. We also add a special <code>.</code> for start and end, so we know which letters like to begin a name (<code>.→r</code>) and end one (<code>h→.</code>).</p>
+    <div class="analogy">🐾 <b>Think hoofprints in the snow.</b> Look at thousands of reindeer tracks, and you notice patterns: after a left-front hoof, there's usually a right-back hoof. You don't need to understand <i>why</i> reindeer walk that way. You just count.</div>
+    <p>Our model does exactly that:</p>
+    <ol>
+      <li><b>Train:</b> read a list of names, count how often each letter follows each other letter.</li>
+      <li><b>Generate:</b> start at <code>.</code>, pick a next letter based on the counts, then repeat with that letter until we hit <code>.</code> again.</li>
+    </ol>
+    <p>That's it. That's a language model. A very dumb one, but a real one.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo 1: The Count Grid</h3>
+    <p>Each cell counts how many times the <b>row letter</b> was followed by the <b>column letter</b> in our <span id="nNames"></span> training names. Darker = more common. Click any cell.</p>
+    <div class="grid-wrap"><table class="bigram" id="grid"></table></div>
+    <p id="cellInfo" aria-live="polite"><i>Click a cell...</i></p>
+  </section>
+
+  <section class="demo">
+    <h3>🎰 Demo 2: The Name Generator</h3>
+    <p>Each step rolls a weighted die using one row of the grid. Common pairs are picked more often, but rare pairs can still happen.</p>
+    <div class="row">
+      <button id="gen">🎲 Generate 1 name (show steps)</button>
+      <button id="gen10">🎲🎲 Generate 10 names</button>
+    </div>
+    <div class="output" id="genOut"></div>
+    <div id="steps" style="font-family:'Courier New',monospace;font-size:.9rem;margin-top:8px"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>😬 Why It's Bad (and Why That's Important)</h2>
+    <p>Some names are cute ("Blixer", "Cocoal"). Most are nonsense. That's because the model only remembers <b>one letter back</b>. When it picks the 5th letter, it has completely forgotten letters 1 to 3.</p>
+    <p>Every better model in history is basically an answer to the question: <b>"How do we look further back?"</b></p>
+    <ul>
+      <li>Look 2 or 3 letters back (trigrams, n-grams): the table gets enormous very fast.</li>
+      <li>Use a <b>neural network</b> to squeeze the patterns into a manageable number of weights (Mission W4).</li>
+      <li>Use <b>attention</b> to look back at <i>everything</i> and choose what matters (Mission W7). That's the transformer, the T in GPT.</li>
+    </ul>
+    <div class="key">🔑 Key idea: a language model gives <b>probabilities for what comes next</b>, based on what came before. Training = learning those probabilities from data.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: from counts to probabilities, and measuring "how good"</summary>
+      <p><b>Counts → probabilities.</b> Divide each cell by its row total. Now each row adds up to 1 and is a probability distribution: "given <code>r</code>, the chance the next letter is <code>u</code>".</p>
+      <p><b>Scoring a model.</b> How do we know if a model is good? Ask how much probability it gave to the <i>real</i> names. For <code>.rudolph.</code>, multiply P(r|.) × P(u|r) × ... × P(.|h). Higher is better.</p>
+      <p>Multiplying lots of small numbers gets tiny fast, so we use logs instead and flip the sign. That gives the <b>negative log likelihood</b> (NLL), which is the <b>loss</b>. Lower loss = better model. This exact number is what every LLM minimizes during training.</p>
+      <pre>loss = -(1/N) × Σ log P(next | previous)</pre>
+      <p>Our model's average loss on its own training names: <b id="loss"></b>. A model that guesses uniformly at random (1/27 for every letter) scores <b>log(27) ≈ 3.30</b>.</p>
+      <p><b>Smoothing.</b> If a pair never appeared, its probability is 0, and log(0) = -∞. Infinite loss! So we add 1 to every count first ("add-one smoothing"). Neural nets get the same effect from "regularization".</p>
+      <p>Try it: <input type="text" id="score" value="rudolph" style="max-width:220px" aria-label="Name to score"> → <b id="scoreOut"></b></p>
+      <p><b>Spoiler for Mission W4:</b> a neural network with one layer, trained with gradient descent on this same data, ends up learning <i>the same table</i>. Karpathy shows this live in his makemore video below.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <p><b>Videos</b></p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=PaCmpygFfXo" target="_blank" rel="noopener">Andrej Karpathy: The spelled-out intro to language modeling: building makemore</a>: this whole mission in Python, plus the neural-net version</li>
+      <li><a href="https://www.youtube.com/watch?v=TCH_1BHY58I" target="_blank" rel="noopener">Andrej Karpathy: Building makemore Part 2: MLP</a>: how to look further back than one letter</li>
+    </ul>
+    <p><b>Read &amp; Play</b></p>
+    <ul>
+      <li><a href="https://github.com/karpathy/makemore" target="_blank" rel="noopener">Karpathy's makemore</a>: the name-generator code, from bigrams up to a transformer</li>
+      <li><a href="https://web.stanford.edu/~jurafsky/slp3/3.pdf" target="_blank" rel="noopener">Jurafsky and Martin: N-gram Language Models</a>: the free textbook chapter on n-grams, smoothing and perplexity</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Santa's Greedy Name</h2>
+    <p>SleighGPT doesn't roll dice. It runs in <b>greedy mode</b>: at every step it takes the <b>single most likely</b> next letter. No randomness, so it gives every new reindeer <i>the same name</i>.</p>
+    <p>Figure out that name using the <b>Count Grid</b> above:</p>
+    <ol>
+      <li>Start in row <code>.</code> (the start of a name).</li>
+      <li>Find the biggest number in that row. Its column is the next letter.</li>
+      <li>Jump to that letter's row and repeat.</li>
+      <li>Stop when the biggest number is in column <code>.</code> (the end).</li>
+    </ol>
+    <form id="greedyForm" class="row">
+      <label for="greedyIn" class="demo-label">Santa's greedy name:</label>
+      <input type="text" id="greedyIn" autocomplete="off" style="max-width:220px">
+      <button type="submit">CHECK 🔍</button>
+    </form>
+    <div id="greedyOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="03-next-token.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Greedy mode never rolls dice: at every step it takes the single biggest count in the current row of the Count Grid.","Start in row '.', find the largest number, jump to that letter's row and repeat. Click cells if the colours look too close to call, and stop when the largest number sits in column '.'.","From the start, the winners go 'c', then 'o', then 'l'. Keep following the biggest numbers: in row 'e', the end '.' is tempting but 'r' has a bigger count. Type the short name you get into the checker to reveal the flag."];
+const NAMES = `dasher dancer prancer vixen comet cupid donner blitzen rudolph
+holly ivy noel carol ginger pepper snowy bell starla aurora juniper maple clover willow
+pine cedar flurry blizzard sleet sprinkle cocoa cinnamon nutmeg clove gumdrop buttons
+garland wreath candy peppermint sugarplum twinkle glimmer glitter tundra polar arctic
+nova frost tinsel jingle sparkle chestnut marzipan comfort ember hazel bramble rosie
+cookie biscuit nibbles pudding toffee crumble sherbet merry jolly hollyberry starbright
+dash blaze ruby scarlet cherry poppy robin sable aspen birch timber glacier misty`.split(/\s+/);
+
+const A = ".abcdefghijklmnopqrstuvwxyz";
+const idx = (c) => A.indexOf(c);
+const N = A.split("").map(() => new Array(27).fill(0));
+for (const w of NAMES) {
+  const chs = ["." , ...w, "."];
+  for (let i = 0; i < chs.length - 1; i++) N[idx(chs[i])][idx(chs[i + 1])]++;
+}
+// probabilities with add-one smoothing (only used for scoring; generation samples raw counts)
+const P = N.map((row) => { const s = row.reduce((a, b) => a + b, 27); return row.map((c) => (c + 1) / s); });
+document.getElementById("nNames").textContent = NAMES.length;
+
+// --- grid ---
+const max = Math.max(...N.flat());
+const grid = document.getElementById("grid");
+grid.innerHTML = "<tr><th></th>" + [...A].map((c) => `<th scope="col">${c}</th>`).join("") + "</tr>" +
+  [...A].map((r, i) => `<tr><th scope="row">${r}</th>` + N[i].map((c, j) => {
+    const a = c / max;
+    return `<td data-i="${i}" data-j="${j}" style="background:rgba(200,0,0,${a ? 0.12 + a * 0.88 : 0});color:${a > 0.5 ? "#fff" : "#000"}">${c || ""}</td>`;
+  }).join("") + "</tr>").join("");
+grid.onclick = (e) => {
+  const td = e.target.closest("td");
+  if (!td) return;
+  const i = +td.dataset.i, j = +td.dataset.j;
+  const total = N[i].reduce((a, b) => a + b, 0);
+  document.getElementById("cellInfo").innerHTML = `After ${A[i] === "." ? "the start" : `'${A[i]}'`}, the next was ${A[j] === "." ? "the end" : `'${A[j]}'`} <b>${N[i][j]}</b> times out of ${total}. That's a <b>${total ? ((100 * N[i][j]) / total).toFixed(1) : 0}%</b> chance.`;
+};
+
+// --- generation ---
+function sampleRow(row) {
+  let r = Math.random() * row.reduce((a, b) => a + b, 0);
+  for (let j = 0; j < row.length; j++) if ((r -= row[j]) < 0) return j;
+  return 0;
+}
+function generate(pick) {
+  let i = 0, out = "";
+  const steps = [];
+  while (out.length < 15) {
+    const j = pick(N[i]);
+    const total = N[i].reduce((a, b) => a + b, 0);
+    steps.push(`${A[i]} → ${A[j]}  (${((100 * N[i][j]) / total).toFixed(0)}% chance)`);
+    if (j === 0) break;
+    out += A[j];
+    i = j;
+  }
+  return { out, steps };
+}
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+document.getElementById("gen").onclick = () => {
+  const { out, steps } = generate(sampleRow);
+  document.getElementById("genOut").textContent = "🦌 " + cap(out);
+  document.getElementById("steps").innerHTML = "<b>Steps:</b><br>" + steps.join("<br>");
+};
+document.getElementById("gen10").onclick = () => {
+  document.getElementById("genOut").textContent = Array.from({ length: 10 }, () => "🦌 " + cap(generate(sampleRow).out)).join("\n");
+  document.getElementById("steps").innerHTML = "";
+};
+// flag challenge: compare the player's hand-traced name with real argmax decoding
+document.getElementById("greedyForm").onsubmit = (e) => {
+  e.preventDefault();
+  const { out, steps } = generate((row) => row.indexOf(Math.max(...row)));
+  const guess = document.getElementById("greedyIn").value.trim().toLowerCase();
+  const box = document.getElementById("greedyOut");
+  if (guess === out) {
+    box.innerHTML = `<p><b style="color:green">✅ Correct! Greedy decoding always writes "${cap(out)}".</b> No randomness means no creativity. That's why real chatbots roll dice too (Mission W8).</p>
+      <p style="font-family:'Courier New',monospace">${steps.join("<br>")}</p>
+      <div class="flag-found">${reveal("ITkhJis4OxcCGwINFxU6GwIBHQgADBU3EgASCB4bLBwMCgw3BwQANhMHAxE=")}</div>`;
+  } else {
+    box.innerHTML = `<p><b style="color:red">❌ Not quite.</b> Start at row <code>.</code> and always follow the biggest number. Click cells to see exact counts.</p>`;
+  }
+};
+
+// --- loss ---
+function nll(word) {
+  const chs = [".", ...word.toLowerCase().replace(/[^a-z]/g, ""), "."];
+  let s = 0;
+  for (let i = 0; i < chs.length - 1; i++) s -= Math.log(P[idx(chs[i])][idx(chs[i + 1])]);
+  return s / (chs.length - 1);
+}
+document.getElementById("loss").textContent = (NAMES.reduce((a, w) => a + nll(w) * (w.length + 1), 0) / NAMES.reduce((a, w) => a + w.length + 1, 0)).toFixed(3);
+const score = document.getElementById("score");
+score.oninput = () => {
+  const w = score.value.replace(/[^a-z]/gi, "");
+  document.getElementById("scoreOut").textContent = w ? `average loss ${nll(w).toFixed(3)} (lower = the model thinks it's a more "reindeer-y" name)` : "type a name";
+};
+score.oninput();
+</script>
+</body>
+</html>

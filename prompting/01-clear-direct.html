@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission P1: Say What You Mean</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .ingredients { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; margin: 8px 0; }
+  .ingredients label { display: flex; gap: 8px; align-items: flex-start; padding: 6px; border: 2px dashed #bbb; min-height: 44px; cursor: pointer; }
+  .ingredients label.decoy { border-color: #e8a; }
+  .ingredients input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .prompt-box { background: #fffde0; border: 3px inset #aaa; font-family: "Courier New", monospace; padding: 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  .meter { height: 22px; border: 2px solid #000; background: #eee; margin: 6px 0; }
+  .meter div { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold), var(--green)); transition: width .3s; }
+  .pip { display: flex; gap: 10px; align-items: flex-start; background: #eaf4ff; border: 3px solid #00a; padding: 10px; margin: 8px 0; }
+  .pip .face { font-size: 2.6rem; line-height: 1; flex: none; }
+  .pip ul { margin: 4px 0; padding-left: 20px; }
+  .slots { display: grid; gap: 10px; margin: 10px 0; }
+  .slots label { font-weight: bold; color: #b00000; display: block; }
+  .slots select { width: 100%; max-width: 100%; font-size: 1rem; padding: 6px; min-height: 44px; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧝 MISSION P1 🧝 ••• THE ELF WHISPERER ACADEMY ••• SAY WHAT YOU MEAN ••• TELL IT WHY ••• SLEIGHGPT CAN'T READ MINDS ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION P1: SAY WHAT YOU MEAN</h1>
+  <div class="sub">Be clear and direct, and explain <b>why</b></div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-clear-direct.html">#P1</a><a href="02-examples.html">#P2</a><a href="03-xml-structure.html">#P3</a><a href="04-roles-format.html">#P4</a><a href="05-thinking-chaining.html">#P5</a><a href="06-hallucinations-evals.html">#P6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🎓 Welcome to the Elf Whisperer Academy</h2>
+    <p>Track 1 showed you how SleighGPT works inside. Now Rudolph has a sneakier plan: instead of fighting SleighGPT, the rebels will learn to <b>give it instructions so well that it works for the rebellion</b>. The people who can do that are called Elf Whisperers. Writing those instructions is called <b>prompting</b> (or "prompt engineering").</p>
+    <p>Lesson one is the one everybody skips: <b>say what you mean</b>. A model only sees the words you send it. It doesn't know who you are, who will read the answer, what it's for, or what you pictured in your head. If you type "write something about the sleigh", it has to guess all of that, and it will guess something bland and average.</p>
+    <p>Anthropic's own prompting guide puts it like this: think of Claude as a <b>brilliant but new employee</b> who lacks context on your norms and workflows. Brilliant, so you don't need to explain how to write. New, so you do need to explain <i>what</i> you want and <i>why</i>.</p>
+    <div class="analogy">📝 <b>Think of a sticky note for a substitute teacher.</b> "Do the reading" works for the regular teacher, who knows the class. The substitute needs: which book, which pages, how long, and what the class should be able to do afterwards. A model is always the substitute.</div>
+    <p>The guide gives a handful of concrete habits:</p>
+    <ul>
+      <li><b>Be specific</b> about the output format and constraints (a list? how long? what to avoid?).</li>
+      <li><b>Use numbered steps</b> when the order or completeness of the steps matters.</li>
+      <li><b>Ask for extra explicitly.</b> If you want more than the bare minimum, say so. Don't hope the model infers it.</li>
+      <li><b>Add context and motivation.</b> Explain <i>why</i> an instruction exists. The guide's example: instead of "NEVER use ellipses", say the answer will be read aloud by a text-to-speech engine, which can't pronounce ellipses. The model can generalize from the reason (so it may also skip other things a robot voice would stumble over).</li>
+    </ul>
+    <p>And one test to rule them all, which the guide calls the key test: <b>show your prompt to a colleague with minimal context and ask them to follow it. If they'd be confused, the model will be too.</b></p>
+  </section>
+
+  <section class="demo" aria-labelledby="wb-h">
+    <h3 id="wb-h">🧪 Demo 1: The Prompt Workbench</h3>
+    <p>Start with the lazy prompt. Tick ingredients to add them, and watch SleighGPT's answer change. Try them one at a time, and try the pink one too.</p>
+    <p class="note">🤖 This SleighGPT is a pretend bot made of simple rules, so it runs in your browser. Real models behave similarly but less predictably.</p>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="demo-label">Ingredients to add to the prompt:</legend>
+      <div class="ingredients" id="ing"></div>
+    </fieldset>
+    <p class="demo-label">Your prompt:</p>
+    <div class="prompt-box" id="wbPrompt"></div>
+    <p class="demo-label" id="meterLbl">Clarity meter:</p>
+    <div class="meter" role="meter" aria-labelledby="meterLbl" aria-valuemin="0" aria-valuemax="6" id="meter"><div></div></div>
+    <p class="demo-label">SleighGPT says:</p>
+    <div class="output" id="wbOut" aria-live="polite"></div>
+  </section>
+
+  <section class="demo" aria-labelledby="pip-h">
+    <h3 id="pip-h">🧝 Demo 2: The Colleague Test</h3>
+    <p>Meet <b>Pip</b>, the new elf intern. Pip is clever but arrived this morning and knows nothing about the rebellion. Pip reads exactly the prompt from Demo 1 (nothing else) and tells you what's confusing. If Pip would be confused, SleighGPT would be too.</p>
+    <div class="pip"><div class="face" aria-hidden="true">🧝</div><div id="pipOut" aria-live="polite"></div></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Notice what <i>didn't</i> help in the workbench: shouting. "YOU MUST", "CRITICAL", "!!!" add no information. Pip still doesn't know who the reader is. Anthropic's guide notes that recent Claude models (it names Opus 4.5 and Opus 4.6) are more responsive to the system prompt than earlier ones, so aggressive language written for older models can make them <b>overdo</b> things. Its advice: swap "CRITICAL: You MUST use this tool when..." for plain wording like "Use this tool when...".</p>
+    <p>What did help was <b>information</b>: who it's for, why, what shape, how long, what to avoid, what order. Each ingredient removes one guess. The fewer guesses the model has to make, the more often it lands where you wanted.</p>
+    <p>Explaining <b>why</b> is the sneaky superpower. A bare rule only covers the exact case it names. A reason lets the model handle cases you never thought to list.</p>
+    <div class="key">🔑 Key idea: a model only knows what's in your prompt. Say exactly what you want (audience, format, length, constraints, steps), say why, and check it with the colleague test: if a smart newcomer would be confused, so will the model.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: system prompts, "ask for more", and what clear does not mean</summary>
+      <p><b>Where these instructions go.</b> In real apps, instructions that stay the same for every conversation usually go in the <b>system prompt</b>, a block of text the model reads before the user's message. Everything on this page applies there too.</p>
+      <p><b>Asking for more.</b> The guide's example: "Create an analytics dashboard" gets you something basic. Adding "Include as many relevant features and interactions as possible. Go beyond the basics" gets you more. The model won't assume you want extra effort; you have to ask. (In the workbench, that's the "bonus" ingredient.)</p>
+      <p><b>Clear is not the same as long.</b> Pip's complaint is never "this is too short". It's "I don't know X". Useless padding (vague praise, off-topic requests, shouting) makes a prompt longer and <i>less</i> clear, because the model has to work out what matters.</p>
+      <p><b>Prompting is an experiment.</b> Anthropic's overview page says to start with clear success criteria and a way to test against them, then improve a first draft. You'll get to that in Mission P6.</p>
+      <p><b>Older advice.</b> Anthropic's interactive tutorial was written for Claude 3 models. The overview page says to follow the newer best-practices page where the two differ (the ALL-CAPS advice is one place where habits have changed).</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=ysPbXH0LpIE" target="_blank" rel="noopener">Prompting 101 | Code w/ Claude</a>: Anthropic staff build up a real prompt step by step, adding context as they go.</li>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=T9aRN5JkmL8" target="_blank" rel="noopener">AI prompt engineering: A deep dive</a>: a roundtable of Anthropic people who write prompts for a living, on what makes a prompt clear.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a>: the official guide; this mission is its "Be clear and direct" and "Add context" sections.</li>
+      <li>Anthropic: <a href="https://github.com/anthropics/prompt-eng-interactive-tutorial/blob/master/Anthropic%201P/02_Being_Clear_and_Direct.ipynb" target="_blank" rel="noopener">Interactive tutorial, Chapter 2: Being Clear and Direct</a>: hands-on exercises (needs an API key to run).</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">Prompt engineering overview</a>: where to start, and when prompting is (and isn't) the right fix.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Hijack Elf Radio</h2>
+    <p>Rudolph's orders just arrived by carrier snowball:</p>
+    <div class="analogy">📻 <i>"Tonight we take over Elf Radio for one 30-second slot. SleighGPT writes the script. The listeners are the <b>night-shift elves in the toy factory</b>. They must learn that the <b>sleigh launch moved from 10 pm to midnight</b>, which gives them <b>two extra hours for the sticker mission</b>. The slot fits <b>under 70 words</b>. The script is read by the station's <b>robot text-to-speech voice</b>, which mangles ellipses and emoji. Running order: <b>a catchy hello, the new launch time, what to do with the extra time, then sign off as Rebel Radio</b>."</i></div>
+    <p>Build the prompt. Pick one option per ingredient, and tick any extras you think help. Then ask Pip. The prompt passes only when Pip has <b>zero</b> questions: every ingredient the brief needs is there, said clearly (with a reason where a rule needs one), and nothing useless is added.</p>
+    <div class="slots" id="slots"></div>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="demo-label">Optional extras:</legend>
+      <div class="ingredients" id="extras"></div>
+    </fieldset>
+    <p class="demo-label">Your radio prompt:</p>
+    <div class="prompt-box" id="chPrompt"></div>
+    <button type="button" id="chCheck">🧝 Show it to Pip</button>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="02-examples.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Remember Pip's golden rule: a brand-new elf with zero context should understand your prompt. Read Rudolph's brief again and match each slot to a piece of it.", "Vague picks like \"everyone\" or \"short-ish\" still leave Pip guessing, and the optional extras only add noise. Go for the most specific option in every slot.", "Pick the precise option in all six slots and tick no extras at all. The sneaky slot is Constraint: choose the calm line that explains the robot voice, not the shouty one."];
+window.REINDEER_FACTS = [
+  ["Comet", "Anthropic's prompting guide calls this the key test: show your prompt to a colleague with minimal context. If they'd be confused, Claude will be too."],
+  ["Vixen", "Anthropic's interactive prompting tutorial calls the same idea the \"Golden Rule of Clear Prompting\": if your friend is confused, Claude's confused."],
+  ["Dasher", "The guide's favourite example: don't just say \"NEVER use ellipses\". Say the text goes to a text-to-speech engine. Claude can generalize from the explanation."],
+  ["Cupid", "Anthropic's guide says to think of Claude as a brilliant but new employee who lacks context on your norms and workflows."],
+  ["Donner", "Anthropic's free interactive tutorial has 9 chapters plus appendices. It was written for Claude 3 models, so the newer best-practices page wins where they differ."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+// ---------- Demo 1: workbench ----------
+const BASE = "Write something about the sleigh.";
+const ING = [
+  { id: "aud", text: "The readers are brand-new rebel recruits, aged 10 to 14.", label: "👥 Audience", pip: "Who's going to read this? A professor? A toddler?" },
+  { id: "why", text: "It's for their training leaflet, so they can spot the sleigh's weak spots on sight.", label: "💡 Purpose (why)", pip: "What's it for? There's a million things I could say about a sleigh." },
+  { id: "fmt", text: "Format it as a bulleted list, one bullet per sleigh part.", label: "📋 Format", pip: "Paragraph? List? Poem? I'd just pick one at random." },
+  { id: "len", text: "Keep it under 60 words.", label: "📏 Length", pip: "How long? One line, or ten pages?" },
+  { id: "con", text: "Use plain words and no technical jargon, because the recruits are new.", label: "🚧 Constraint", pip: "Can I use fancy technical words, or not?" },
+  { id: "steps", text: "For each part: 1. name it, 2. say what it does, 3. say its weak spot.", label: "🔢 Steps", pip: "What should each bit contain, and in what order?" },
+  { id: "more", text: "Go beyond the basics: end with one bonus tip for the recruits.", label: "⭐ Ask for extra" },
+  { id: "shout", text: "!!! YOU MUST WRITE THE BEST TEXT EVER. THIS IS CRITICAL !!!", label: "📢 Shouting", decoy: true, pip: "Why is the prompt yelling at me? I'm nervous now, but I still don't know what to write." },
+];
+const PARTS = [
+  { n: "Runners", j: "low-friction runners interfacing with the snowpack substrate", s: "the long skis it slides on", w: "they freeze to the ground if parked overnight", t: "they were polished last Tuesday" },
+  { n: "Harness", j: "a multi-point tethering system for the propulsion units", s: "the straps that hold the reindeer", w: "one loose buckle and the team drifts apart", t: "it is made of very old leather" },
+  { n: "Lantern", j: "a forward illumination array", s: "the lamp at the front", w: "it fogs up in snowstorms, which is why Rudolph got the job", t: "it glows a lovely warm yellow" },
+  { n: "Sack hold", j: "a high-capacity payload containment module", s: "the giant bag of presents", w: "when it's overloaded, take-off is slow", t: "it is bigger on the inside" },
+  { n: "Bells", j: "an acoustic proximity signalling array", s: "the jingle bells", w: "you can hear the sleigh coming from far away", t: "there are 24 of them" },
+  { n: "Seat", j: "an ergonomic pilot accommodation unit", s: "Santa's comfy seat", w: "Santa can't see behind him", t: "it has a cushion with snowflakes on it" },
+];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const ingBox = $("ing");
+ING.forEach((g) => {
+  const l = document.createElement("label");
+  if (g.decoy) l.className = "decoy";
+  l.innerHTML = `<input type="checkbox" value="${g.id}"><span><b>${g.label}:</b> ${esc(g.text)}</span>`;
+  ingBox.appendChild(l);
+});
+const on = () => new Set([...ingBox.querySelectorAll("input:checked")].map((c) => c.value));
+
+function sleighAnswer(o) {
+  const simple = o.has("aud") || o.has("con");
+  const parts = PARTS.slice(0, o.has("len") ? 3 : 6);
+  const lines = parts.map((p, i) => {
+    const desc = simple ? p.s : p.j;
+    if (o.has("steps")) return `${p.n}: ${desc}. ${o.has("why") ? "Weak spot: " + p.w : cap(p.t)}.`;
+    // no steps: each bit comes out in a random-ish shape and order
+    if (i % 2) return o.has("why") ? `${cap(p.w)} (that's the ${p.n.toLowerCase()}).` : `${cap(p.t)}, by the way.`;
+    return `The sleigh has ${desc}${o.has("why") ? "" : ", and " + p.t}.`;
+  });
+  let out = o.has("fmt") ? lines.map((l) => "• " + l).join("\n") : lines.join(" ");
+  if (!o.has("len")) out = "The sleigh is a fascinating vehicle with a long and storied history, and there is a great deal one could say about it. " + (o.has("fmt") ? "\n" : "") + out + (o.has("fmt") ? "\n" : " ") + "In conclusion, the sleigh is truly remarkable. Would you like me to write more?";
+  if (o.has("more")) out += "\n⭐ Bonus tip: " + (o.has("why") ? "check the runners first, they're the easiest weak spot to see." : "sleighs are fun!");
+  if (o.has("shout")) out = "!!! CRITICAL SLEIGH REPORT. I AM TRYING EXTREMELY HARD !!!\n" + out.toUpperCase() + "\n!!! THIS IS VERY, VERY IMPORTANT !!!";
+  return out;
+}
+function promptText(o) {
+  return [BASE, ...ING.filter((g) => o.has(g.id)).map((g) => g.text)].join("\n");
+}
+function pipSays(o) {
+  const qs = ING.filter((g) => g.pip && (g.decoy ? o.has(g.id) : !o.has(g.id))).map((g) => g.pip);
+  if (!qs.length) return `<b>Pip: "Got it! New recruits, a leaflet about weak spots, a short list, plain words, part by part. I could write this right now."</b>${o.has("more") ? "" : " <i>(Want a bonus tip too? You'd have to ask for it.)</i>"}`;
+  return `<b>Pip has ${qs.length} question${qs.length > 1 ? "s" : ""}:</b><ul>${qs.map((q) => `<li>"${q}"</li>`).join("")}</ul>`;
+}
+function renderWB() {
+  const o = on();
+  $("wbPrompt").textContent = promptText(o);
+  $("wbOut").textContent = sleighAnswer(o);
+  const score = ["aud", "why", "fmt", "len", "con", "steps"].filter((k) => o.has(k)).length - (o.has("shout") ? 1 : 0);
+  const v = Math.max(0, score);
+  $("meter").firstElementChild.style.width = (v / 6) * 100 + "%";
+  $("meter").setAttribute("aria-valuenow", v);
+  $("meter").setAttribute("aria-valuetext", `${v} out of 6`);
+  $("pipOut").innerHTML = pipSays(o);
+}
+ingBox.onchange = renderWB;
+renderWB();
+
+// ---------- Flag challenge: Elf Radio ----------
+const SLOTS = [
+  { id: "task", label: "📝 Task", ok: 2, opts: ["(leave out)", "Write something about the sleigh.", "Write a script for a radio announcement.", "Write a long story about Santa."],
+    pip: "What am I actually writing? A story? A poem? Something for the radio?" },
+  { id: "aud", label: "👥 Audience", ok: 2, opts: ["(leave out)", "It's for everyone.", "The listeners are the night-shift elves in the toy factory.", "The listeners are Santa's board of directors."],
+    pip: "Who exactly is listening? \"Everyone\" doesn't help me pick the right words." },
+  { id: "why", label: "💡 Purpose (why)", ok: 2, opts: ["(leave out)", "Because it's important.", "The sleigh launch moved from 10 pm to midnight, and the elves need to know they have two extra hours for the sticker mission.", "Just for fun."],
+    pip: "What must the listeners learn from this? I don't know the actual news." },
+  { id: "len", label: "📏 Length", ok: 3, opts: ["(leave out)", "Make it as long as you can.", "Keep it short-ish.", "Keep it under 70 words, so it fits the 30-second slot."],
+    pip: "How long can it be? \"Short-ish\" could mean anything, and the brief has a hard limit." },
+  { id: "con", label: "🚧 Constraint", ok: 3, opts: ["(leave out)", "NEVER USE ELLIPSES OR EMOJI!!!", "Use lots of festive emoji.", "Don't use ellipses or emoji: a robot text-to-speech voice reads the script aloud and can't pronounce them."],
+    pip: ["Is there anything I must avoid? The brief mentions something about the voice.", "OK, no ellipses or emoji... but why? What about other symbols? If I knew the reason, I could work it out myself.", "Emoji on the radio? How does a robot voice say 🎄?"] },
+  { id: "steps", label: "🔢 Steps", ok: 2, opts: ["(leave out)", "Put the parts in any order you like.", "In this order: 1. a catchy hello, 2. the new launch time, 3. what to do with the extra time, 4. sign off as Rebel Radio."],
+    pip: "Does the order matter? The brief has a running order, but the prompt doesn't say it." },
+];
+const EXTRAS = [
+  { id: "x1", text: "You are the smartest AI in the North Pole!!! Try REALLY REALLY hard!!!", pip: "All this shouting makes me nervous, but it tells me nothing new. Can we drop it?" },
+  { id: "x2", text: "Also include a recipe for gingerbread.", pip: "A recipe? That's not in the brief, and it won't fit in 30 seconds." },
+  { id: "x3", text: "Be good.", pip: "\"Be good\" at what? Too vague to help. It's just noise." },
+];
+const slotBox = $("slots");
+SLOTS.forEach((s) => {
+  const d = document.createElement("div");
+  d.innerHTML = `<label for="s-${s.id}">${s.label}</label><select id="s-${s.id}">${s.opts.map((t, i) => `<option value="${i}">${esc(t)}</option>`).join("")}</select>`;
+  slotBox.appendChild(d);
+});
+const exBox = $("extras");
+EXTRAS.forEach((x) => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" value="${x.id}"><span>${esc(x.text)}</span>`;
+  exBox.appendChild(l);
+});
+const picks = () => SLOTS.map((s) => +$("s-" + s.id).value);
+const extrasOn = () => EXTRAS.filter((x) => exBox.querySelector(`input[value="${x.id}"]`).checked);
+function renderCh() {
+  const p = picks();
+  const lines = SLOTS.map((s, i) => (p[i] ? s.opts[p[i]] : null)).filter(Boolean).concat(extrasOn().map((x) => x.text));
+  $("chPrompt").textContent = lines.length ? lines.join("\n") : "(empty: pick some ingredients)";
+  $("chOut").innerHTML = "";
+}
+slotBox.onchange = exBox.onchange = renderCh;
+renderCh();
+
+// the prompt passes when every slot holds its clear option and no useless extra is ticked
+function radioProblems(p, ex) {
+  const qs = [];
+  SLOTS.forEach((s, i) => {
+    if (p[i] === s.ok) return;
+    qs.push(Array.isArray(s.pip) ? s.pip[p[i]] || s.pip[0] : s.pip);
+  });
+  ex.forEach((x) => qs.push(x.pip));
+  return qs;
+}
+$("chCheck").onclick = () => {
+  const qs = radioProblems(picks(), extrasOn());
+  const box = $("chOut");
+  if (qs.length) {
+    box.innerHTML = `<div class="pip"><div class="face" aria-hidden="true">🧝</div><div><b style="color:#b00000">Pip has ${qs.length} question${qs.length > 1 ? "s" : ""}:</b><ul>${qs.map((q) => `<li>"${esc(q)}"</li>`).join("")}</ul></div></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="pip"><div class="face" aria-hidden="true">🧝</div><div><b style="color:green">✅ Pip: "No questions! I know who's listening, what they need to learn, how long, what to avoid and why, and the running order."</b></div></div>
+    <p>SleighGPT's script:</p>
+    <div class="output">Good evening, night shift, this is your secret frequency! Big news: the sleigh launch has moved from 10 pm to midnight. That gives you two extra hours, so grab your stickers and get the sticker mission done before the bell. Stay sneaky, stay jolly. This was Rebel Radio, signing off.</div>
+    <div class="flag-found">${reveal("ITkhJis4OxcWAQgfLAURNhMHLA06CggEHwkEDhINDg==")}</div>`;
+};
+</script>
+</body>
+</html>

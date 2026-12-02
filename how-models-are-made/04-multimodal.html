@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M4: Seeing in Tokens</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  canvas.pix { width: 100%; max-width: 420px; height: auto; display: block; margin: 8px auto; border: 3px ridge #00a; image-rendering: pixelated; }
+  .readout { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+  input[type=range] { width: min(100%, 420px); min-height: 44px; }
+  .chk { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .imgs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .imgs button { font-size: 1.6rem; min-width: 64px; }
+  .imgs button[aria-pressed="true"] { background: linear-gradient(#f6f, #a0a); border-style: inset; }
+  .space { width: 100%; max-width: 420px; height: auto; display: block; margin: 8px auto; background: #f4fbff; border: 3px ridge #00a; }
+  .space text { font-family: Verdana, sans-serif; font-size: 11px; }
+  table.nn { border-collapse: collapse; margin: 6px 0; font-size: .92rem; }
+  table.nn td, table.nn th { border: 1px solid #999; padding: 3px 8px; text-align: left; word-break: break-word; }
+  .recap { background: #eaf4ff; border: 3px solid #00a; padding: 8px 14px; margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">👁️ BONUS MISSION M4 👁️ ••• SEEING IN TOKENS ••• AN IMAGE IS WORTH 16x16 WORDS ••• PATCHES IN, ATTENTION AS USUAL ••• KEEP THE NOSE IN ONE PIECE ••• 🦌🔴</marquee></div>
+<header class="site">
+  <h1>MISSION M4: SEEING IN TOKENS</h1>
+  <div class="sub">Multimodal models: how pictures and sounds become tokens</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>👁️ The Eye Workshop</h2>
+    <p>The last stop on Tinsel's tour is the noisiest: the <b>Eye Workshop</b>, where elves are teaching SleighGPT to look at photos of chimneys and listen to sleigh-bell recordings. "But SleighGPT only reads tokens," says Rudolph. "How can it see?"</p>
+    <p>"Easy," says Tinsel. "We turn the picture into tokens."</p>
+    <p>Here's how a Vision Transformer (ViT, Dosovitskiy et al., 2020, "An Image is Worth 16x16 Words") does it:</p>
+    <ol>
+      <li><b>✂️ Cut the image into patches.</b> Square tiles, like 16×16 pixels. A 224×224 image becomes a 14×14 grid: 196 patches.</li>
+      <li><b>📍 Turn each patch into a vector.</b> The patch's pixel values are flattened into one long list and multiplied by a learned matrix, giving an <b>embedding</b>, just like a word's embedding in <a href="../how-ai-works/06-embeddings.html">Mission W6</a>.</li>
+      <li><b>🔢 Add position information,</b> so the model knows which patch was top-left and which was bottom-right.</li>
+      <li><b>🔁 Run the same transformer.</b> Attention (Mission W7) lets every patch look at every other patch. The red patch "looks at" the furry patches around it and works out "that's a nose, on a reindeer".</li>
+    </ol>
+    <div class="analogy">🧩 <b>Think of a jigsaw puzzle.</b> The model gets the pieces in a row, each with a sticker saying where it belongs. Each piece alone is just a blob of color; attention lets the pieces compare notes until the whole picture makes sense. Smaller pieces show more detail, but there are many more of them.</div>
+    <p>Chat models that accept images work on the same idea: an image encoder turns the picture into a sequence of vectors, and the language model reads them along with your text tokens. That's why <b>images cost tokens</b>, and bigger images cost more. Anthropic's docs, for example, say Claude processes images in 28×28-pixel patches, so an image costs about ⌈width / 28⌉ × ⌈height / 28⌉ visual tokens: a 200×200 image is 64 tokens and a 1000×1000 image is 1,296. Very large images are scaled down first, which caps the cost (the exact limits depend on the model).</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo 1: The Patch Cutter</h3>
+    <p>Here's a 32×32-pixel Rudolph. Choose a patch size and see how the picture is cut into tokens. If the size doesn't divide 32 evenly, the image is padded with gray, like the rounding up (⌈ ⌉) in the formula above.</p>
+    <div class="row">
+      <label for="patch" class="demo-label">Patch size: <span id="patchOut"></span> pixels</label>
+      <input type="range" id="patch" min="1" max="32" value="4" aria-describedby="patchRead">
+    </div>
+    <label class="chk"><input type="checkbox" id="avg"> Show each patch as its average color (a rough idea of how much detail one token holds)</label>
+    <canvas class="pix" id="pix" width="320" height="320" role="img" aria-label="Pixel-art reindeer with a patch grid drawn over it"></canvas>
+    <div class="readout" id="patchRead" aria-live="polite"></div>
+    <p class="note">ℹ️ The average-color view is a simplification. A real patch embedding is a learned mix of <i>all</i> the pixel values in the patch, so it keeps more than the average. But one token per patch is still a squeeze: small details have to share a token with their neighbours.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d2-h">
+    <h3 id="d2-h">🧪 Demo 2: The Shared Picture-and-Caption Map</h3>
+    <p>OpenAI's <b>CLIP</b> (Radford et al., 2021) trained an image encoder and a text encoder together on 400 million image-caption pairs from the internet. The training task: given a batch of images and captions, figure out which caption goes with which image. Matching pairs get pulled close together, mismatched ones pushed apart. The result is a <b>shared space</b> where a photo of a reindeer and the words "a reindeer in the snow" land near each other.</p>
+    <p class="note">🤖 These vectors are hand-made, 2 numbers each, so you can see them. Real CLIP vectors have hundreds of numbers. Pick an image to see which caption is closest (cosine similarity, from Mission W6: 1 = same direction, 0 = unrelated, negative = opposite).</p>
+    <div class="imgs" role="group" aria-label="Pick an image" id="imgs"></div>
+    <svg class="space" id="space" viewBox="0 0 420 420" role="img" aria-label="2D map with image points and caption points"></svg>
+    <div id="matchOut" aria-live="polite"><i>Pick an image...</i></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Once anything can become a sequence of vectors, the same transformer can work with it. Pictures become patch tokens. <b>Sound</b> works too: OpenAI's Whisper (2022), trained on 680,000 hours of audio, splits audio into 30-second chunks and turns each into a <b>log-Mel spectrogram</b>, a picture of which pitches are loud at each moment (one column every 10 milliseconds). A couple of small layers turn those columns into vectors, and a transformer turns them into text.</p>
+    <p>Practical lessons for using AI with images: tiny details may get lost (a small label on a big photo shares its patch with lots of other stuff), so crop to what matters. And big images cost more tokens, so don't send a 4K screenshot when a smaller one would do.</p>
+    <div class="key">🔑 Key idea: multimodal models turn other kinds of data into tokens. Images are cut into patches, each patch becomes an embedding, position info is added, and the same transformer attention runs over them. Models like CLIP put images and captions in a shared space. Bigger images mean more patches, which means more tokens.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: class tokens, data hunger, and spectrogram math</summary>
+      <p><b>The [class] token.</b> ViT adds one extra learnable token at the start of the sequence, borrowed from the BERT language model. After the transformer, that token's vector is used as the summary of the whole image. ViT uses learnable position embeddings; the authors saw no big gain from fancier 2D-aware ones.</p>
+      <p><b>Transformers are data-hungry.</b> The ViT paper found that trained only on mid-sized datasets like ImageNet, ViT scored a few percentage points below comparable convolutional networks (ResNets). Convolutional networks have built-in assumptions about images (nearby pixels matter together), and transformers have to learn that from data. Pre-trained on much bigger datasets, ViT matched or beat them.</p>
+      <p><b>CLIP's party trick: zero-shot.</b> To classify a photo, you write captions like "a photo of a dog" and "a photo of a cat" and pick the closest. CLIP matched the original ResNet-50's ImageNet accuracy this way without training on any of ImageNet's 1.28 million labelled examples.</p>
+      <p><b>Whisper's numbers.</b> Audio is resampled to 16,000 samples per second, then cut into 25-millisecond windows every 10 milliseconds, each described by 80 Mel frequency channels. So 30 seconds is about 3,000 columns. Two small convolution layers (the second with stride 2) halve that to about 1,500 vectors before the transformer.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Yannic Kilcher: <a href="https://www.youtube.com/watch?v=TrdevFK_am4" target="_blank" rel="noopener">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (Paper Explained)</a>: the ViT paper, walked through.</li>
+      <li>Yannic Kilcher: <a href="https://www.youtube.com/watch?v=T9XSU0pKX2E" target="_blank" rel="noopener">OpenAI CLIP: Connecting Text and Images (Paper Explained)</a>: how the shared space is trained.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Dosovitskiy et al.: <a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener">An Image is Worth 16x16 Words</a> (2020): the Vision Transformer.</li>
+      <li>OpenAI: <a href="https://openai.com/index/clip/" target="_blank" rel="noopener">CLIP: Connecting text and images</a> (2021), and the paper, Radford et al.: <a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">Learning Transferable Visual Models From Natural Language Supervision</a>.</li>
+      <li>OpenAI: <a href="https://openai.com/index/whisper/" target="_blank" rel="noopener">Introducing Whisper</a> (2022), and the paper: <a href="https://arxiv.org/abs/2212.04356" target="_blank" rel="noopener">Robust Speech Recognition via Large-Scale Weak Supervision</a>.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/vision" target="_blank" rel="noopener">Vision</a>: how Claude counts image tokens, with a size and cost table.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Keep the Nose in One Piece</h2>
+    <p>SleighGPT's new eye has a strict budget: exactly <b>16 tokens</b> for this 32×32 picture (fewer and it can't make out the antlers, more and Santa's accountant faints). And Tinsel's rule: Rudolph's <b>red nose must land in a single patch</b>, not sliced between two or more, so one token clearly holds "red nose".</p>
+    <p>Use the Patch Cutter to find a patch size that does both. The pink outline shows which patches the nose touches.</p>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <div class="recap">
+      <h3>🏭 Bonus Recap: The Model Factory</h3>
+      <ul>
+        <li><b>M1 Teach it or tell it:</b> prompt first, RAG for knowledge, fine-tune for consistent behavior at scale.</li>
+        <li><b>M2 RLHF:</b> people rank answers, a reward model learns their taste, the model optimizes for it (watch for reward hacking and sycophancy).</li>
+        <li><b>M3 Scaling laws:</b> loss falls predictably with more parameters, data and compute; balance size and data (about 20 tokens per parameter).</li>
+        <li><b>M4 Multimodal:</b> images become patch tokens, sound becomes spectrogram frames, and the same transformer reads them.</li>
+      </ul>
+    </div>
+    <p><a href="../prompting/01-clear-direct.html">Next: Track 2 ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "The ViT paper's title: \"An Image is Worth 16x16 Words\". A 224x224 image cut into 16x16 patches gives 196 patches."],
+  ["Vixen", "OpenAI's CLIP learned from 400 million image-and-caption pairs collected from the internet."],
+  ["Comet", "Whisper was trained on 680,000 hours of audio, chopped into 30-second chunks."],
+  ["Cupid", "Anthropic's docs: Claude sees images as 28x28-pixel patches, so a 1000x1000 image costs 1,296 visual tokens."],
+  ["Rudolph", "That 32x32 Rudolph in the demo is exactly 1,024 pixels. With 1-pixel patches, that's 1,024 tokens for one tiny reindeer."],
+];
+window.HINTS = [
+  "With padding, the number of tokens is ⌈32 / patch size⌉ squared. Which patch sizes give exactly 16?",
+  "A 4 by 4 grid of patches gives 16 tokens. Patch sizes 8, 9 and 10 all round up to a 4 by 4 grid.",
+  "Try each of those three. The nose is 2 pixels wide and 2 tall; only one of them doesn't put a patch border through it.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+function drawDeer() {
+  const g = Array.from({ length: 32 }, () => Array(32).fill("."));
+  const set = (r, c, ch) => { if (r >= 0 && r < 32 && c >= 0 && c < 32) g[r][c] = ch; };
+  [[2, 3], [5, 10], [1, 28], [13, 29], [4, 1], [8, 6], [16, 27], [24, 25], [11, 2], [20, 30]].forEach(([r, c]) => set(r, c, "*"));
+  for (let r = 30; r < 32; r++) for (let c = 0; c < 32; c++) set(r, c, "g");
+  for (let r = 12; r < 23; r++) for (let c = 2; c < 23; c++) if (((r - 17) / 4.5) ** 2 + ((c - 12) / 9) ** 2 <= 1) set(r, c, r >= 19 ? "l" : "b");
+  for (let r = 10; r < 16; r++) for (let c = 17; c < 21; c++) set(r, c, "b");
+  for (let r = 6; r < 13; r++) for (let c = 16; c < 25; c++) if (((r - 9) / 2.5) ** 2 + ((c - 20) / 3.6) ** 2 <= 1) set(r, c, "b");
+  for (let r = 9; r < 12; r++) for (let c = 21; c < 23; c++) set(r, c, "b");
+  set(8, 20, "k"); set(6, 17, "b"); set(14, 3, "l"); set(13, 2, "l");
+  [[5, 19], [4, 18], [3, 18], [2, 17], [1, 17], [3, 16], [2, 15], [1, 19], [2, 19], [5, 21], [4, 22], [3, 22], [2, 23], [1, 23], [3, 24], [2, 25], [1, 21]].forEach(([r, c]) => set(r, c, "d"));
+  for (const c of [5, 6, 9, 10, 15, 16, 18, 19]) { for (let r = 21; r < 29; r++) set(r, c, "d"); set(29, c, "k"); }
+  for (let r = 9; r < 11; r++) for (let c = 23; c < 25; c++) set(r, c, "r");
+  return g;
+}
+const DEER = drawDeer();
+const NOSE = [];
+DEER.forEach((row, r) => row.forEach((ch, c) => { if (ch === "r") NOSE.push([r, c]); }));
+const gridSize = (p) => Math.ceil(32 / p);
+const tokens = (p) => gridSize(p) ** 2;
+const nosePatches = (p) => [...new Set(NOSE.map(([r, c]) => `${Math.floor(r / p)},${Math.floor(c / p)}`))];
+const solved = (p) => tokens(p) === 16 && nosePatches(p).length === 1;
+// ---- logic end
+
+const COLORS = { ".": [11, 29, 74], "*": [255, 255, 255], g: [240, 244, 255], b: [139, 90, 43], l: [198, 156, 109], d: [74, 44, 18], k: [0, 0, 0], r: [255, 26, 26] };
+const PAD = [150, 150, 150];
+const CELL = 10;
+
+function renderPatches() {
+  const p = +$("patch").value, n = gridSize(p), size = n * p, cv = $("pix"), ctx = cv.getContext("2d");
+  cv.width = cv.height = size * CELL;
+  const px = (r, c) => (r < 32 && c < 32 ? COLORS[DEER[r][c]] : PAD);
+  for (let pr = 0; pr < n; pr++) for (let pc = 0; pc < n; pc++) {
+    let avg = null;
+    if ($("avg").checked) {
+      avg = [0, 0, 0];
+      for (let r = 0; r < p; r++) for (let c = 0; c < p; c++) px(pr * p + r, pc * p + c).forEach((v, k) => { avg[k] += v / (p * p); });
+    }
+    for (let r = 0; r < p; r++) for (let c = 0; c < p; c++) {
+      const col = avg || px(pr * p + r, pc * p + c);
+      ctx.fillStyle = `rgb(${col.map(Math.round).join(",")})`;
+      ctx.fillRect((pc * p + c) * CELL, (pr * p + r) * CELL, CELL, CELL);
+    }
+  }
+  ctx.strokeStyle = "#ffd700"; ctx.lineWidth = 2;
+  for (let i = 0; i <= n; i++) {
+    ctx.beginPath(); ctx.moveTo(i * p * CELL, 0); ctx.lineTo(i * p * CELL, size * CELL); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * p * CELL); ctx.lineTo(size * CELL, i * p * CELL); ctx.stroke();
+  }
+  const np = nosePatches(p);
+  ctx.strokeStyle = "#ff00cc"; ctx.lineWidth = 5;
+  np.forEach((k) => { const [r, c] = k.split(",").map(Number); ctx.strokeRect(c * p * CELL + 3, r * p * CELL + 3, p * CELL - 6, p * CELL - 6); });
+  $("patchOut").textContent = `${p} × ${p}`;
+  const padded = size - 32;
+  $("patchRead").textContent = `Grid: ${n} × ${n} patches = ${tokens(p)} tokens\nPixels per token: ${p * p}${padded ? `\nPadding: ${padded} gray pixel${padded > 1 ? "s" : ""} added on the right and bottom` : ""}\nThe red nose touches ${np.length} patch${np.length > 1 ? "es" : ""}`;
+  $("chOut").innerHTML = solved(p)
+    ? `<p><b style="color:green">✅ 16 tokens, and the whole nose sits in one patch!</b> SleighGPT's eye sees "red nose" clearly, and Santa's accountant stays upright.</p><div class="flag-found">${reveal("ITkhJis4OxcENhcBEBgQGwI3Gh86HggaBwQ6BAYGCjMRBgwNHR8Y")}</div>`
+    : `<p>Right now: <b>${tokens(p)}</b> tokens ${tokens(p) === 16 ? "✅" : "❌"}, nose in <b>${np.length}</b> patch${np.length > 1 ? "es" : ""} ${np.length === 1 ? "✅" : "❌"}.</p>`;
+}
+$("patch").oninput = renderPatches;
+$("avg").onchange = renderPatches;
+renderPatches();
+
+// ---- caption map (hand-made 2D vectors: x = object ... animal, y = cozy indoors ... snowy outdoors)
+const IMAGES = [
+  { e: "🦌", name: "photo of a reindeer in a snowy field", v: [0.9, 0.8] },
+  { e: "🍪", name: "photo of cookies on a plate", v: [-0.8, -0.7] },
+  { e: "🛷", name: "photo of a sleigh on a hill", v: [-0.7, 0.8] },
+  { e: "🐈", name: "photo of a cat by the fireplace", v: [0.8, -0.8] },
+];
+const CAPTIONS = [
+  { t: "a reindeer standing in the snow", v: [0.85, 0.75] },
+  { t: "a plate of cookies by the fire", v: [-0.75, -0.8] },
+  { t: "an empty sleigh on a snowy hill", v: [-0.8, 0.7] },
+  { t: "a sleepy cat next to the fireplace", v: [0.75, -0.7] },
+  { t: "a reindeer-shaped cookie", v: [0.1, -0.6] },
+];
+const cos = (a, b) => (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b));
+const sx = (x) => 210 + x * 170, sy = (y) => 210 - y * 170;
+function drawSpace(sel) {
+  let s = `<line x1="20" y1="210" x2="400" y2="210" stroke="#99a"/><line x1="210" y1="20" x2="210" y2="400" stroke="#99a"/>
+    <text x="24" y="226" fill="#667">object</text><text x="352" y="226" fill="#667">animal</text><text x="214" y="34" fill="#667">snowy outdoors</text><text x="214" y="396" fill="#667">cozy indoors</text>`;
+  CAPTIONS.forEach((c) => { s += `<circle cx="${sx(c.v[0])}" cy="${sy(c.v[1])}" r="5" fill="#00a"/><text x="${sx(c.v[0]) + 7}" y="${sy(c.v[1]) + 14}" fill="#00a">"${esc(c.t.length > 22 ? c.t.slice(0, 20) + "..." : c.t)}"</text>`; });
+  IMAGES.forEach((im, i) => { s += `<text x="${sx(im.v[0]) - 11}" y="${sy(im.v[1]) - 2}" font-size="${i === sel ? 28 : 20}px">${im.e}</text>`; });
+  if (sel != null) { const im = IMAGES[sel]; s += `<circle cx="${sx(im.v[0])}" cy="${sy(im.v[1])}" r="30" fill="none" stroke="#ff00cc" stroke-width="3"/>`; }
+  $("space").innerHTML = s;
+}
+$("imgs").innerHTML = IMAGES.map((im, i) => `<button type="button" aria-pressed="false" data-i="${i}" aria-label="${esc(im.name)}">${im.e}</button>`).join("");
+$("imgs").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const i = +b.dataset.i, im = IMAGES[i];
+  $("imgs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  drawSpace(i);
+  const ranked = CAPTIONS.map((c) => ({ ...c, s: cos(im.v, c.v) })).sort((a, b) => b.s - a.s);
+  $("matchOut").innerHTML = `<p>${im.e} <b>${esc(im.name)}</b>: captions ranked by similarity in the shared space:</p><table class="nn"><tr><th>Caption</th><th>Cosine similarity</th></tr>${ranked.map((c, k) => `<tr><td>${k === 0 ? "🏆 " : ""}"${esc(c.t)}"</td><td>${c.s.toFixed(2)}</td></tr>`).join("")}</table>`;
+};
+drawSpace(null);
+</script>
+</body>
+</html>

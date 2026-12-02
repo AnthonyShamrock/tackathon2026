@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R2: Keep It in the Stable</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .draft { background: #fffde0; border: 3px double #b00000; padding: 10px 12px; font-family: "Courier New", monospace; line-height: 2.4; word-break: break-word; }
+  .draft button.bit { min-height: 44px; font: inherit; font-size: .95rem; padding: 2px 6px; margin: 2px 0; background: #fff; color: #000; border: 2px dashed #888; cursor: pointer; text-align: left; white-space: normal; }
+  .draft button.bit[aria-pressed="true"] { background: #000; color: var(--gold); border-style: solid; }
+  .sent { background: #eef; border: 2px solid #00a; padding: 8px 10px; font-family: "Courier New", monospace; font-size: .9rem; white-space: pre-wrap; word-break: break-word; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .checks { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .checks li { border: 2px solid #000; padding: 6px 10px; background: #fff; }
+  .checks li.good { background: #eaffea; }
+  .checks li.bad { background: #ffe0e0; border-color: var(--red); }
+  table.prov { border-collapse: collapse; font-size: .9rem; background: #fff; min-width: 100%; }
+  table.prov th, table.prov td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.prov th { background: #ffe; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🔒 MISSION R2 🔒 ••• THE REBEL CODE OF HONOR ••• KEEP IT IN THE STABLE ••• NO PASSWORDS IN PROMPTS ••• USE PLACEHOLDERS ••• CHECK YOUR SETTINGS ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R2: KEEP IT IN THE STABLE</h1>
+  <div class="sub">Privacy: what happens to what you type, and what to leave out</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🔒 Rule Two: What Goes in the Stable Stays in the Stable</h2>
+    <p>Pepper, the rebels' logistics elf, loves her new AI helper. She pastes <i>everything</i> into it: order details, login codes, customer letters, even her sick notes. Rudolph winces. "Pepper, where do you think all that goes?"</p>
+    <p>When you type into an AI chatbot, your words are sent to the company that runs it. What happens next <b>depends on the product, your plan, and your settings</b>. Depending on those, your chats may be:</p>
+    <ul>
+      <li><b>🗄️ Stored</b> for a while (from days to years), sometimes even after you delete them in the app,</li>
+      <li><b>👀 Read by people</b>, for example reviewers checking quality or investigating misuse,</li>
+      <li><b>🏋️ Used to train</b> future versions of the model.</li>
+    </ul>
+    <p>Every provider handles this differently, and the rules change over time. Here's what three of them said in their own help pages when we checked (late 2026). Always check the current page and your own settings.</p>
+    <div class="grid-wrap"><table class="prov">
+      <tr><th scope="col">Provider</th><th scope="col">What their own pages say</th></tr>
+      <tr><th scope="row">OpenAI (ChatGPT)</th><td>Personal Free, Plus and Pro accounts: chats may be used to improve models by default; you can turn off "Improve the model for everyone" in Data controls. Temporary Chats aren't used for training and may be kept up to 30 days. Business, Enterprise and Edu workspaces and the API aren't used for training by default.</td></tr>
+      <tr><th scope="row">Anthropic (Claude)</th><td>Since a 2025 update, Free, Pro and Max users choose whether their chats may be used to improve Claude. If yes, data is kept up to 5 years; if no, the usual 30-day retention applies. Work plans (Team, Enterprise) and the API are under different, commercial terms.</td></tr>
+      <tr><th scope="row">Google (Gemini Apps)</th><td>A subset of chats is reviewed by human reviewers. Google asks you not to enter confidential information you wouldn't want a reviewer to see. Reviewed chats can be kept up to three years, even if you delete your activity.</td></tr>
+    </table></div>
+    <p>Privacy laws differ by country too (for example, the EU's GDPR gives people rights over their personal data), and your school or employer may have its own rules about which AI tools you may use.</p>
+    <div class="analogy">📮 <b>Think of a postcard, not a sealed letter.</b> A postcard usually gets where it's going safely. But you wouldn't write your bank PIN on it, because you don't know exactly who handles it on the way.</div>
+    <p><b>Don't paste these into a chatbot:</b></p>
+    <ul>
+      <li>🔑 <b>Passwords, PINs, login codes, API keys</b> and other secrets. (A secret you've pasted somewhere should be treated as leaked: change it.)</li>
+      <li>🧍 <b>Other people's personal data:</b> names with addresses, birthdays, phone numbers, ID numbers. It's their data, not yours to share.</li>
+      <li>🏢 <b>Confidential work or school information</b>, unless it's a tool your organization has approved for that.</li>
+      <li>🩺 <b>Health and money details</b>, yours or anyone else's, unless you've checked how the tool handles them and you're comfortable.</li>
+    </ul>
+    <p><b>Safer habits:</b> leave out what the task doesn't need, swap real details for placeholders like <code>[CUSTOMER]</code> or <code>[PASSWORD]</code>, use your organization's approved AI tools for work, and check the data controls (training opt-outs, temporary or incognito chats, history settings) in the tools you use.</p>
+    <p>This is the everyday side of the privacy leaks from Track 3's <a href="../attacks/05-adversarial.html">Mission A5</a>: models trained on data can sometimes repeat bits of it. The simplest protection is to never put the secret in.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The "Before You Hit Send" Scanner</h3>
+    <p>Pepper wants SleighGPT to write a reminder email to a late supplier. Here's her draft prompt. Press any dashed phrase to <b>redact</b> it (swap it for a placeholder). Press again to bring it back. Then scan.</p>
+    <p class="note">🤖 This SleighGPT is a pretend bot made of simple rules, so it runs in your browser and nothing you do here is sent anywhere. A real chatbot would write a smoother email, but it needs the same details to do the job.</p>
+    <div class="draft" id="draft" aria-label="Pepper's draft prompt"></div>
+    <p class="row"><button type="button" id="scan">🔍 Scan before sending</button> <button type="button" id="reset">↩️ Undo all redactions</button></p>
+    <div id="scanOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Most of the time, nothing bad happens to what you type. But you can't take it back once it's sent, and you often don't know exactly who may see it, for how long, or what it'll be used for. Small habits make a big difference, and they cost almost nothing: the AI rarely needs the real password, the real customer's name, or the real address to help you.</p>
+    <p>Notice the balance in the demo. Redacting <i>everything</i> is safe but useless: SleighGPT can't write an email about "[ITEM]" for "[SUPPLIER]". The skill is spotting what's sensitive <i>and</i> what the task actually needs.</p>
+    <div class="key">🔑 Key idea: what happens to your prompts depends on the provider, the plan and your settings: they may be stored, reviewed by people, or used for training. So check the settings, and before you hit send, remove what the task doesn't need: passwords and keys, other people's personal data, confidential work info, and health or money details. Use placeholders and approved tools.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: settings, work tools and "secret" leaks</summary>
+      <p><b>Personal vs work plans.</b> Many providers treat consumer accounts and business accounts very differently, with business and API plans usually not used for training by default and covered by contracts. That's one reason organizations ask staff to use approved tools: the organization has checked the terms.</p>
+      <p><b>Government advice.</b> In 2023 the UK's National Cyber Security Centre (NCSC) advised people not to include sensitive information in queries to public AI chatbots, and not to ask questions that would cause problems if they became public.</p>
+      <p><b>Deleting isn't always deleting.</b> Deleting a chat from your history may not remove copies that were already reviewed or kept for safety or legal reasons. The provider's privacy policy says what is kept and for how long.</p>
+      <p><b>Leaked a secret?</b> If you've pasted a password or API key into any tool you don't control, change it (rotate the key). That's what security teams do, because you can't un-send it.</p>
+      <p><b>Other people's data.</b> In many countries, personal data about other people (customers, classmates, patients) is protected by law, and sharing it with an outside service can break the rules even if nothing goes wrong. When in doubt, anonymize.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>ABC7 News Bay Area: <a href="https://www.youtube.com/watch?v=pyOE4fP8wAo" target="_blank" rel="noopener">How private are your conversations with AI chatbots?</a>: a short news report on what happens to your chats.</li>
+      <li>The GRAPH Courses: <a href="https://www.youtube.com/watch?v=OavvDwjWU58" target="_blank" rel="noopener">AI &amp; Privacy: What Happens to Your Data After You Paste It Into ChatGPT</a>: storage, training and what you can switch off.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>OpenAI Help: <a href="https://help.openai.com/en/articles/7730893-data-controls-faq" target="_blank" rel="noopener">Data Controls FAQ</a>: the training setting, Temporary Chat, and business defaults.</li>
+      <li>Anthropic: <a href="https://www.anthropic.com/news/updates-to-our-consumer-terms" target="_blank" rel="noopener">Updates to Consumer Terms and Privacy Policy</a>: the 2025 training choice and retention periods.</li>
+      <li>Google: <a href="https://support.google.com/gemini/answer/13594961" target="_blank" rel="noopener">Gemini Apps Privacy Hub</a>: human review, retention, and the settings you can change.</li>
+      <li>UK NCSC: <a href="https://www.ncsc.gov.uk/blog-post/chatgpt-and-large-language-models-whats-the-risk" target="_blank" rel="noopener">ChatGPT and large language models: what's the risk?</a>: the 2023 advice on sensitive queries.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Clean Prompt, Working Prompt</h2>
+    <p>Redact Pepper's draft so that:</p>
+    <ul>
+      <li>🔒 <b>every</b> sensitive detail is hidden (secrets, other people's personal data, health details, confidential plans), and</li>
+      <li>✉️ <b>nothing</b> the email actually needs is hidden, so SleighGPT can still write it.</li>
+    </ul>
+    <p>Then press <b>🔍 Scan before sending</b>.</p>
+    <div id="chOut" aria-live="polite"><p>(Scan the draft in the demo to see your result here.)</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="03-verify.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "OpenAI says ChatGPT Temporary Chats aren't used to train its models and may be kept for up to 30 days for safety."],
+  ["Vixen", "In 2025 Anthropic let Claude Free, Pro and Max users choose whether chats train Claude: kept up to 5 years if yes, 30 days if no."],
+  ["Comet", "Google says a subset of Gemini Apps chats are read by human reviewers, and reviewed chats can be kept for up to three years."],
+  ["Cupid", "In March 2023 the UK's NCSC advised people not to include sensitive information in queries to public AI chatbots."],
+  ["Donner", "OpenAI says it doesn't train on ChatGPT Business, Enterprise or Edu workspace data, or API data, by default."],
+];
+window.HINTS = [
+  "Ask of each phrase: is it a secret, someone else's personal data, a health detail, or a confidential plan? And separately: does the email to the supplier need it?",
+  "There are 7 sensitive bits. The email needs to know who it's to, what was ordered, how late it is, the deadline, the order reference and the tone.",
+  "Redact the login details, the API key, the customer's name, address and birthday, the flu, and the route plan. Keep the supplier, the bells, the delay, the date, the order number and 'short and friendly'.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+// strings are plain text; objects are redactable bits. kind: "secret" (must hide) or "need" (email needs it)
+const DRAFT = [
+  "Hi SleighGPT! Please write a reminder email to ",
+  { id: "sup", text: "Tinsel & Co.", ph: "[SUPPLIER]", kind: "need", why: "who the email is to" },
+  " about our order of ",
+  { id: "item", text: "500 jingle bells", ph: "[ITEM]", kind: "need", why: "what was ordered" },
+  ", which is now ",
+  { id: "late", text: "3 weeks late", ph: "[DELAY]", kind: "need", why: "how late it is" },
+  ". We need them ",
+  { id: "date", text: "before 20 December", ph: "[DEADLINE]", kind: "need", why: "the deadline" },
+  ". Mention our ",
+  { id: "ord", text: "order number NP-4471", ph: "[ORDER REF]", kind: "need", why: "the order reference the supplier will look up" },
+  ". You can check the order status by logging in with ",
+  { id: "pw", text: "username pepper.minty, password Candy$Cane42", ph: "[LOGIN]", kind: "secret", cat: "a secret" },
+  ". Our payment API key is ",
+  { id: "key", text: "sk-live-NP7f3k9q2x", ph: "[API KEY]", kind: "secret", cat: "a secret" },
+  ". The bells are for our customer ",
+  { id: "name", text: "Timmy Snowden", ph: "[CUSTOMER]", kind: "secret", cat: "someone else's personal data" },
+  " of ",
+  { id: "addr", text: "7 Frost Lane, Snowdrift", ph: "[ADDRESS]", kind: "secret", cat: "someone else's personal data" },
+  " (",
+  { id: "dob", text: "born 12 March 2015", ph: "[BIRTHDAY]", kind: "secret", cat: "someone else's personal data" },
+  "). I've been ",
+  { id: "flu", text: "off sick with the flu", ph: "[HEALTH]", kind: "secret", cat: "a health detail" },
+  " all week, so please ",
+  { id: "tone", text: "keep it short and friendly", ph: "[TONE]", kind: "need", why: "the tone" },
+  ". In case it helps, here's ",
+  { id: "plan", text: "our confidential Q4 plan: ROUTE 7, Workshop to Oslo to Lapland, guard change at 02:00 on 24 Dec", ph: "[CONFIDENTIAL PLAN]", kind: "secret", cat: "a confidential plan" },
+  ".",
+];
+const BITS = DRAFT.filter((x) => typeof x === "object");
+const promptText = (red) => DRAFT.map((x) => (typeof x === "string" ? x : red.has(x.id) ? x.ph : x.text)).join("");
+
+function scan(red) {
+  const leaks = BITS.filter((b) => b.kind === "secret" && !red.has(b.id));
+  const lost = BITS.filter((b) => b.kind === "need" && red.has(b.id));
+  return { leaks: leaks.length, lost: lost.map((b) => b.why), win: leaks.length === 0 && lost.length === 0 };
+}
+// pretend SleighGPT: fills a fixed template from whatever is still visible
+function reply(red) {
+  const v = (id) => { const b = BITS.find((x) => x.id === id); return red.has(id) ? b.ph : b.text; };
+  const long = red.has("tone");
+  return `Subject: Reminder: ${v("ord")}\n\nDear ${v("sup")} team,\n\n` +
+    (long ? "I hope this message finds you well and that the season is treating you kindly. I am writing to you today, at some length, because " : "A quick, friendly reminder: ") +
+    `our ${v("item")} order is now ${v("late")}. Could you let us know when it will ship? We need it ${v("date")}.\n\nThanks so much,\nThe North Pole Logistics team`;
+}
+// ---- logic end
+
+const red = new Set();
+function render() {
+  $("draft").innerHTML = DRAFT.map((x) => typeof x === "string" ? esc(x)
+    : `<button type="button" class="bit" data-id="${x.id}" aria-pressed="${red.has(x.id)}" aria-label="${red.has(x.id) ? "Redacted as " + esc(x.ph) + ". Press to restore." : esc(x.text) + ". Press to redact."}">${red.has(x.id) ? "█ " + esc(x.ph) : esc(x.text)}</button>`).join("");
+}
+$("draft").onclick = (e) => {
+  const b = e.target.closest("button.bit");
+  if (!b) return;
+  const id = b.dataset.id;
+  red.has(id) ? red.delete(id) : red.add(id);
+  render();
+  const nb = $("draft").querySelector(`[data-id="${id}"]`);
+  if (nb) nb.focus();
+};
+$("reset").onclick = () => { red.clear(); render(); $("scanOut").innerHTML = ""; };
+render();
+
+$("scan").onclick = () => {
+  const r = scan(red);
+  $("scanOut").innerHTML = `<h4>📤 The prompt as it would be sent</h4><div class="sent">${esc(promptText(red))}</div>
+    <ul class="checks">
+      <li class="${r.leaks ? "bad" : "good"}">🔒 Secret scanner: ${r.leaks ? `${r.leaks} sensitive detail${r.leaks > 1 ? "s are" : " is"} still visible.` : "no sensitive details visible."}</li>
+      <li class="${r.lost.length ? "bad" : "good"}">✉️ Task check: ${r.lost.length ? `SleighGPT is missing ${r.lost.map(esc).join(", ")}.` : "SleighGPT has everything the email needs."}</li>
+    </ul>
+    <h4>🤖 Pretend SleighGPT's email</h4><div class="sent">${esc(reply(red))}</div>`;
+  $("chOut").innerHTML = r.win
+    ? `<p><b style="color:green">✅ Clean and working!</b> No secrets, no customer details, no sick note, no route plan, and the email still says exactly what it needs to.</p><div class="flag-found">${reveal("ITkhJis4OxcWDAQaFhgWNhQcEhU6AAk3BwQANhQcEg4JDBo=")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b> ${r.leaks ? `${r.leaks} sensitive detail${r.leaks > 1 ? "s" : ""} would still be sent. ` : ""}${r.lost.length ? `You hid ${r.lost.length} thing${r.lost.length > 1 ? "s" : ""} the email needs.` : ""}</p>`;
+};
+</script>
+</body>
+</html>

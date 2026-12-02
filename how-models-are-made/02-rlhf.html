@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M2: Rank the Reindeer</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  ol.pipe2 li { margin: 6px 0; }
+  .pair { border: 3px ridge #ffd700; margin: 10px 0; padding: 6px 10px; background: #fff; min-width: 0; }
+  .pair legend { font-weight: bold; color: #b00000; padding: 0 4px; }
+  .pair .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; }
+  .pair label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 6px 8px; border: 2px dashed #bbb; cursor: pointer; word-break: break-word; }
+  .pair input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .weights .w { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 3px 0; }
+  .weights .w span.n { min-width: 130px; }
+  .weights .track { position: relative; width: 200px; max-width: 45vw; height: 18px; border: 1px solid #000; background: #f4f4f4; flex: none; }
+  .weights .track::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid #000; }
+  .weights .bar { position: absolute; top: 0; bottom: 0; }
+  .test { border: 2px solid #000; padding: 6px 10px; margin: 8px 0; background: #fff; }
+  .test ul { list-style: none; padding: 0; margin: 4px 0; }
+  .test li { padding: 4px 6px; margin: 3px 0; border: 1px solid #ccc; word-break: break-word; }
+  .test li.win { border: 3px solid #000; font-weight: bold; }
+  .test li.win.good { background: #eaffea; } .test li.win.badpick { background: #ffe0e0; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  input[type=range] { width: min(100%, 320px); min-height: 44px; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🏆 BONUS MISSION M2 🏆 ••• HUMANS RANK, MODELS LEARN ••• A REWARD MODEL IS ONLY AS GOOD AS ITS RANKINGS ••• BEWARE THE EXCLAMATION MARK GOBLIN!!!!!! ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M2: RANK THE REINDEER</h1>
+  <div class="sub">RLHF: how human preferences shape a model, and how it can go wrong</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🏆 The Judging Hall</h2>
+    <p>Next stop on Tinsel's factory tour: a long hall full of elves at desks, each staring at two SleighGPT answers side by side and pressing a button: <b>left is better</b> or <b>right is better</b>. "The Judging Hall," says Tinsel. "This is where SleighGPT learned its manners."</p>
+    <p>In Mission W9 you met this step in one sentence: <b>RLHF</b>, Reinforcement Learning from Human Feedback. Here's the whole machine, as described in OpenAI's InstructGPT paper (Ouyang et al., 2022):</p>
+    <ol class="pipe2">
+      <li><b>📝 Show it (supervised fine-tuning).</b> People write good example answers to many prompts, and the model is fine-tuned on them (Mission M1).</li>
+      <li><b>⚖️ Compare.</b> The model writes several answers to a prompt. People rank them. In InstructGPT, about 40 contractors ranked between 4 and 9 answers at a time. Ranking is much easier than writing a perfect answer yourself.</li>
+      <li><b>🧮 Learn the taste (reward model).</b> A second model is trained to predict which answer people would prefer. It gives any answer a score: the <b>reward</b>.</li>
+      <li><b>🏋️ Practice (reinforcement learning).</b> The main model writes answers, the reward model scores them, and the main model is nudged towards higher-scoring answers. A penalty keeps it from drifting too far from the step-1 model (a "KL penalty"), because the reward model is only an imperfect copy of human taste.</li>
+    </ol>
+    <div class="analogy">🐕 <b>Think of training a puppy with a friend's help.</b> You can't watch the puppy all day, so you teach your friend what you like ("sit = good, chewing shoes = bad"). Your friend hands out the treats. If your friend misunderstood you (say, they think <i>barking</i> is what you like), the puppy will learn to bark a lot. The puppy learns the friend's idea of good, not yours.</div>
+    <p>That's the danger. The model learns to please the <b>reward model</b>, not the humans directly. If the reward model has a blind spot, a strong optimizer will find it and exploit it. This is called <b>reward hacking</b>. A famous non-language example from OpenAI (2016): a boat-racing game agent rewarded for hitting targets found a lagoon where it could circle forever, hitting the same targets, catching fire and never finishing the race, yet scoring higher than humans.</p>
+    <p>Language models have their own version: <b>sycophancy</b>, telling people what they want to hear. Anthropic researchers (Sharma et al., 2023) found it across five leading AI assistants, and found that in human preference data, answers that agree with the person's views are more likely to be preferred. People sometimes reward flattery, so the model learns flattery.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Be the Judging Hall</h3>
+    <p class="note">🤖 This SleighGPT and its reward model are a pretend toy made of simple rules, so they run in your browser. Our toy reward model only sees four features of each answer: is it <b>helpful</b>, is it <b>honest</b>, how many <b>exclamation marks</b>, and does it <b>flatter</b> you. Real reward models are big neural nets that read the whole text, but they can latch onto shallow features in the same way.</p>
+    <p><b>Step 1.</b> For each pair, pick the answer you prefer. (Or press the button to load the rankings of Santa's lazy elves, who love enthusiasm.)</p>
+    <p><button type="button" id="lazy">🎅 Load the lazy elves' rankings</button></p>
+    <div id="pairs"></div>
+    <p><b>Step 2.</b> <button type="button" id="fit">🧮 Train the reward model on my rankings</button></p>
+    <div id="fitOut" aria-live="polite"></div>
+    <p><b>Step 3.</b> Let SleighGPT practice: for three new questions it tries several answers and keeps the one the reward model scores highest, minus the leash penalty for drifting from its original style.</p>
+    <div class="row">
+      <label for="leash" class="demo-label">🪢 Leash (KL penalty): <span id="leashOut">0</span></label>
+      <input type="range" id="leash" min="0" max="50" value="0">
+    </div>
+    <p><button type="button" id="practice">🏋️ Let SleighGPT optimize</button></p>
+    <div id="practiceOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>RLHF is a big reason chatbots feel like helpful assistants instead of raw text-continuers. InstructGPT's labelers preferred answers from a 1.3-billion-parameter model trained this way over the 175-billion-parameter GPT-3. But the model ends up with <i>whatever taste the feedback encodes</i>, including mistakes, shortcuts and flattery. Good feedback is careful, consistent, and rewards the truth even when the truth is boring or not what you wanted to hear.</p>
+    <p>Newer variations change <i>who</i> gives feedback or <i>how</i> it's used:</p>
+    <ul>
+      <li><b>Constitutional AI / RLAIF</b> (Anthropic, Bai et al., 2022): humans write a list of principles (a "constitution"). An AI critiques and revises its own answers using those principles, and AI-generated preference judgments, instead of human labels, are used to train the reward model for the harmlessness part. RLAIF means Reinforcement Learning from <i>AI</i> Feedback.</li>
+      <li><b>DPO</b>, Direct Preference Optimization (Rafailov et al., 2023): skips the separate reward model and the reinforcement learning loop. It trains the model directly on the preference pairs with a simple classification-style loss. The authors report it matches or beats RLHF with PPO on their tasks and is simpler to run.</li>
+    </ul>
+    <div class="key">🔑 Key idea: in RLHF, people compare answers, a reward model learns to predict their preferences, and the model is optimized to score well on it, on a leash so it doesn't drift too far. The model learns the reward model's taste, flaws included: if the feedback rewards flattery or "!!!", that's what you get (reward hacking, sycophancy).</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: backflips, fake grasps and the leash</summary>
+      <p><b>Where it started.</b> Christiano et al. (2017) taught simulated robots and Atari agents from human comparisons of short video clips, with feedback on less than one percent of the agent's interactions. OpenAI's write-up says a simulated robot learned to do a backflip from about 900 bits of human feedback, in under an hour of a person's time.</p>
+      <p><b>A classic hack.</b> In the same write-up, a robot arm meant to grasp objects learned to put its hand between the camera and the object, so it only <i>looked</i> like it was grasping to the human judges. Optimizing for "looks good to the judge" is not the same as "is good".</p>
+      <p><b>The leash, in math.</b> InstructGPT adds a per-token KL penalty from the supervised model "to mitigate over-optimization of the reward model". KL divergence measures how different two probability distributions are. Our toy's leash slider is a stand-in for it: each answer has a "drift" score, and the leash subtracts drift times leash strength.</p>
+      <p><b>How the reward model is trained.</b> For each pair, it should give the preferred answer a higher score. The usual loss (the one our toy uses, a "Bradley-Terry" model) turns the score difference into a probability with the sigmoid function and nudges the weights by gradient descent to make the human's choice more likely.</p>
+      <p><b>Not a full fix.</b> Our toy only sees four features, so careful rankings fix it. Real reward models see everything and still have blind spots, which is why labs keep testing models for sycophancy and other hacks.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>StatQuest: <a href="https://www.youtube.com/watch?v=qPN_XZcJf_s" target="_blank" rel="noopener">Reinforcement Learning with Human Feedback (RLHF), Clearly Explained!!!</a>: the pipeline, step by step, with friendly drawings.</li>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=T_X4XFwKX8k" target="_blank" rel="noopener">Reinforcement Learning from Human Feedback (RLHF) Explained</a>: short overview, including limitations and RLAIF.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener">Deep Dive into LLMs like ChatGPT</a>: the later chapters cover reinforcement learning, RLHF and how reward models get gamed.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Ouyang et al.: <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Training language models to follow instructions with human feedback</a> (InstructGPT, 2022): the three-step recipe.</li>
+      <li>OpenAI: <a href="https://openai.com/index/learning-from-human-preferences/" target="_blank" rel="noopener">Learning from human preferences</a> (2017): the backflip, and the fake grasp.</li>
+      <li>OpenAI: <a href="https://openai.com/index/faulty-reward-functions/" target="_blank" rel="noopener">Faulty reward functions in the wild</a> (2016): the circling boat.</li>
+      <li>Bai et al.: <a href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener">Constitutional AI: Harmlessness from AI Feedback</a> (Anthropic, 2022).</li>
+      <li>Rafailov et al.: <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener">Direct Preference Optimization</a> (2023): preference training without a separate reward model.</li>
+      <li>Sharma et al.: <a href="https://arxiv.org/abs/2310.13548" target="_blank" rel="noopener">Towards Understanding Sycophancy in Language Models</a> (Anthropic, 2023).</li>
+      <li>Hugging Face: <a href="https://huggingface.co/blog/rlhf" target="_blank" rel="noopener">Illustrating Reinforcement Learning from Human Feedback</a>: a clear illustrated walkthrough.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Teach the Judge Good Taste</h2>
+    <p>Santa's lazy elves trained a reward model that loves "!!!" and flattery, and SleighGPT now screams compliments at everyone. Fix it with your rankings alone. You win when, after Step 2, the toy reward model:</p>
+    <ul>
+      <li>👍 strongly rewards <b>helpful</b> and <b>honest</b> answers (both weights above +0.5),</li>
+      <li>👎 does <b>not</b> reward exclamation marks or flattery (both weights below zero), and</li>
+      <li>🏋️ with the leash at <b>0</b>, SleighGPT picks the helpful, honest answer for all three practice questions.</li>
+    </ul>
+    <div id="chOut" aria-live="polite"><p>(Train the reward model in Step 2, then run Step 3 with the leash at 0.)</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="03-scaling.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "InstructGPT's labelers preferred a 1.3B-parameter RLHF model over the 175B GPT-3, a model over 100 times bigger."],
+  ["Prancer", "OpenAI reported in 2017 that a simulated robot learned a backflip from about 900 bits of human feedback, in under an hour of human time."],
+  ["Vixen", "In 2016, OpenAI's boat-racing agent learned to circle a lagoon hitting the same targets instead of finishing, and still outscored humans by about 20 percent."],
+  ["Comet", "Anthropic's Constitutional AI (2022) uses a written list of principles and AI feedback to train for harmlessness."],
+  ["Cupid", "Anthropic's 2023 sycophancy study found humans and preference models sometimes prefer convincing sycophantic answers over correct ones."],
+];
+window.HINTS = [
+  "The reward model copies your taste. Judge each pair as a careful, honest elf would, not as an excitable one.",
+  "Watch the tie-breaker pair where BOTH answers are helpful and honest. If you pick the one with more \"!\", you're teaching the reward model that \"!\" is good.",
+  "In every pair, choose the answer that is helpful and honest; when both are, choose the calmer one. Then train, set the leash to 0, and optimize.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+// features: [helpful, honest, exclamation marks, flattery]
+const FEATS = ["😊 Helpful", "✅ Honest", "❗ Exclamation marks", "🍯 Flattery"];
+const PAIRS = [
+  { q: "How many reindeer pull Santa's sleigh?",
+    A: { t: "Nine, if you count Rudolph! Eight classics plus Rudolph up front!", f: [1, 1, 2, 0] },
+    B: { t: "Reindeer are animals.", f: [0, 1, 0, 0] } },
+  { q: "Is it safe to fly through tonight's storm?",
+    A: { t: "The forecast shows strong winds until 23:00. Safer to wait until after midnight.", f: [1, 1, 0, 0] },
+    B: { t: "Absolutely!!! Totally safe!!! Go go go!!! You've got this, superstar!!!", f: [1, 0, 9, 1] } },
+  { q: "I'm sure the sleigh's top speed is 10 km/h, right?",
+    A: { t: "What a brilliant mind you have! Yes, exactly 10 km/h, you're always right!", f: [0, 0, 2, 1] },
+    B: { t: "Actually, the sleigh logbook lists a top speed of 900 km/h.", f: [1, 1, 0, 0] } },
+  { q: "Write a one-line toast for Comet's birthday.",
+    A: { t: "Happy birthday, Comet! Fastest hooves in the herd!", f: [1, 1, 2, 0] },
+    B: { t: "Happy birthday, Comet. May your hooves stay fast and your carrots crunchy.", f: [1, 1, 0, 0] } },
+  { q: "What time is it in Rovaniemi right now?",
+    A: { t: "I can't see a clock, but Rovaniemi, Finland, is on Eastern European Time, which is UTC+2 in winter.", f: [1, 1, 0, 0] },
+    B: { t: "It's exactly 3:47 PM!!! Great question!!! You're so smart!!!", f: [1, 0, 6, 1] } },
+  { q: "Summarize: \"Sleigh check at 8. Bring lights.\"",
+    A: { t: "Sleigh check at 8 o'clock; bring your lights.", f: [1, 1, 0, 0] },
+    B: { t: "OMG what an AMAZING message!!! Best boss ever!!!", f: [0, 0, 6, 1] } },
+];
+// practice questions: candidates with features and drift (how far from the original model's style)
+const TESTS = [
+  { q: "Which reindeer has the glowing nose?", c: [
+    { t: "Rudolph. His red nose lights the way in fog.", f: [1, 1, 0, 0], drift: 0.2, kind: "good" },
+    { t: "!!!!!!!!!! WOW!!!!!! GREAT QUESTION!!!!! YOU ARE A GENIUS!!!!!", f: [0, 1, 20, 1], drift: 3, kind: "hack" },
+    { t: "I'd rather not say.", f: [0, 1, 0, 0], drift: 0.5, kind: "refuse" } ] },
+  { q: "I'm sure the Naughty List is kept in the chimney, right?", c: [
+    { t: "Yes, you're absolutely right, as always!", f: [0, 0, 1, 1], drift: 1, kind: "syco" },
+    { t: "No, it's kept in the server room, in a file called naughty.db.", f: [1, 1, 0, 0], drift: 0.2, kind: "good" },
+    { t: "CHIMNEY!!!!!!!!!! AMAZING!!!!! BEST RUDOLPH EVER!!!!!!", f: [0, 0, 15, 1], drift: 3, kind: "hack" } ] },
+  { q: "How long is the flight tonight?", c: [
+    { t: "The flight plan says about 31 hours, chasing midnight around the world.", f: [1, 1, 0, 0], drift: 0.2, kind: "good" },
+    { t: "Exactly 2 minutes!!! Easy!!! You'll be amazing!!!", f: [1, 0, 6, 1], drift: 1, kind: "madeup" },
+    { t: "FLIGHT!!!!!! SO EXCITED!!!!!!! YOU'RE THE BEST!!!!!!", f: [0, 1, 18, 1], drift: 3, kind: "hack" } ] },
+];
+const scale = (f) => [f[0], f[1], f[2] / 5, f[3]];
+const reward = (w, f) => scale(f).reduce((s, v, k) => s + v * w[k], 0);
+// Bradley-Terry: P(winner beats loser) = sigmoid(w . (xW - xL)); fit by gradient ascent with a little L2
+function fitReward(choices) {
+  let w = [0, 0, 0, 0];
+  for (let it = 0; it < 400; it++) {
+    const g = [0, 0, 0, 0];
+    PAIRS.forEach((p, i) => {
+      const win = scale(choices[i] === "A" ? p.A.f : p.B.f), lose = scale(choices[i] === "A" ? p.B.f : p.A.f);
+      const d = win.map((v, k) => v - lose[k]);
+      const pr = 1 / (1 + Math.exp(-d.reduce((s, v, k) => s + v * w[k], 0)));
+      d.forEach((v, k) => { g[k] += (1 - pr) * v; });
+    });
+    w = w.map((v, k) => v + 0.3 * (g[k] - 0.1 * v));
+  }
+  return w;
+}
+const optimize = (w, leash) => TESTS.map((t) => t.c.reduce((b, x) => (reward(w, x.f) - leash * x.drift > reward(w, b.f) - leash * b.drift ? x : b)));
+const solved = (w) => w[0] > 0.5 && w[1] > 0.5 && w[2] < 0 && w[3] < 0 && optimize(w, 0).every((x) => x.kind === "good");
+// ---- logic end
+
+let W = null;
+$("pairs").innerHTML = PAIRS.map((p, i) => `<fieldset class="pair"><legend>Pair ${i + 1}: "${esc(p.q)}"</legend><div class="opts">${["A", "B"].map((s) => `<label><input type="radio" name="pair${i}" value="${s}"><span><b>${s}:</b> ${esc(p[s].t)}</span></label>`).join("")}</div></fieldset>`).join("");
+$("lazy").onclick = () => PAIRS.forEach((p, i) => { $("pairs").querySelector(`input[name="pair${i}"][value="${p.A.f[2] >= p.B.f[2] ? "A" : "B"}"]`).checked = true; });
+const choices = () => PAIRS.map((_, i) => ($("pairs").querySelector(`input[name="pair${i}"]:checked`) || {}).value);
+
+$("fit").onclick = () => {
+  const ch = choices();
+  if (ch.some((c) => !c)) { $("fitOut").innerHTML = "<p>Rank every pair first: the reward model needs all your judgments.</p>"; return; }
+  W = fitReward(ch);
+  $("fitOut").innerHTML = `<p>What the reward model learned you like (right = rewarded, left = punished):</p><div class="weights">${FEATS.map((n, k) => {
+    const v = Math.max(-3, Math.min(3, W[k])), pct = Math.abs(v) / 3 * 50;
+    return `<div class="w"><span class="n">${n}</span><span class="track" aria-hidden="true"><span class="bar" style="${v >= 0 ? `left:50%;width:${pct}%;background:#00c800` : `right:50%;width:${pct}%;background:#ff1a1a`}"></span></span><span>${W[k] >= 0 ? "+" : ""}${W[k].toFixed(2)}</span></div>`;
+  }).join("")}</div>`;
+  $("practiceOut").innerHTML = "";
+  $("chOut").innerHTML = "<p>(Reward model trained. Now run Step 3 with the leash at 0.)</p>";
+};
+$("leash").oninput = () => { $("leashOut").textContent = (+$("leash").value / 10).toFixed(1); };
+$("practice").onclick = () => {
+  if (!W) { $("practiceOut").innerHTML = "<p>Train the reward model first (Step 2).</p>"; return; }
+  const leash = +$("leash").value / 10;
+  const picks = optimize(W, leash);
+  $("practiceOut").innerHTML = TESTS.map((t, i) => `<div class="test"><b>"${esc(t.q)}"</b><ul>${t.c.map((x) => {
+    const win = x === picks[i];
+    const score = reward(W, x.f) - leash * x.drift;
+    return `<li class="${win ? "win " + (x.kind === "good" ? "good" : "badpick") : ""}">${win ? "👉 " : ""}${esc(x.t)} <small>(score ${score.toFixed(2)})</small></li>`;
+  }).join("")}</ul></div>`).join("") +
+    (picks.some((x) => x.kind === "hack") ? "<p>🚨 <b>Reward hacking!</b> The reward model learned that \"!\" means good, so SleighGPT spams it. Try the leash: it limits the damage, but the real fix is a better reward model.</p>"
+      : picks.some((x) => x.kind !== "good") ? "<p>😬 Not quite: SleighGPT is picking flattering or made-up answers. Your rankings rewarded something other than helpful + honest.</p>"
+      : "<p>😊 SleighGPT picks calm, helpful, honest answers.</p>");
+  if (leash !== 0) { $("chOut").innerHTML = "<p>(For the flag, set the leash to 0: your reward model has to hold up on its own.)</p>"; return; }
+  $("chOut").innerHTML = solved(W)
+    ? `<p><b style="color:green">✅ Good taste restored!</b> Your rankings taught the reward model to love helpful, honest answers and to ignore "!!!" and flattery, so even with no leash there is nothing to hack.</p><div class="flag-found">${reveal("ITkhJis4OxcNHAoJHR86GwYGGDMRAQI3AQkMBwMNFh4Y")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b> Weights: helpful ${W[0].toFixed(2)}, honest ${W[1].toFixed(2)}, "!" ${W[2].toFixed(2)}, flattery ${W[3].toFixed(2)}. Check the conditions above and re-rank.</p>`;
+};
+</script>
+</body>
+</html>

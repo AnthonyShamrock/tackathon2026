@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission W3: Next Token</title>
+<link rel="stylesheet" href="../css/tacky.css">
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🔮 MISSION W3 🔮 ••• THE BIG SECRET OF EVERY CHATBOT ••• IT JUST GUESSES THE NEXT WORD ••• OVER AND OVER ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION W3: GUESS WHAT'S NEXT</h1>
+  <div class="sub">The one trick every LLM does</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tokens.html">#W1</a><a href="02-bigrams.html">#W2</a><a href="03-next-token.html">#W3</a><a href="04-neurons.html">#W4</a><a href="05-training.html">#W5</a><a href="06-embeddings.html">#W6</a><a href="07-attention.html">#W7</a><a href="08-temperature.html">#W8</a><a href="09-finale.html">#W9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🔮 The Biggest Secret in AI</h2>
+    <p>Here is the whole secret of SleighGPT, ChatGPT, Claude and every other chatbot:</p>
+    <div class="key" style="font-size:1.25rem;text-align:center">They predict the next token.<br>Then they add it to the text.<br>Then they do it again.</div>
+    <p>That's it. When a chatbot writes you a poem, it writes it one token at a time. At each step it looks at everything so far, produces probabilities for every possible next token, picks one, and repeats. (Any "planning" has to happen inside the network at each step. Researchers have found models quietly choosing a rhyme word before writing the line that ends with it.) This loop is called <b>autoregressive generation</b>: the model predicts each token from its <i>own</i> earlier tokens.</p>
+    <div class="analogy">📱 <b>Think phone autocomplete.</b> Your phone suggests the next word. Tap the suggestion again and again and you get a (bad) sentence. An LLM is the same idea, with a vastly better guesser.</div>
+    <p>In Mission W2, our tokens were letters. Now let's use <b>words</b> as tokens, and train a bigram on a short rebel story. You are the one picking the next word. Click a word to add it, or press Auto-write and let the model roll the dice.</p>
+  </section>
+
+  <section class="demo">
+    <h3>🔬 Demo: Be the Language Model</h3>
+    <div class="output" id="text"></div>
+    <p><b>Probability the model writes exactly this:</b> <span id="prob"></span></p>
+    <p class="demo-label">Next-word probabilities after "<span id="last"></span>" (click one):</p>
+    <div class="bars" id="bars"></div>
+    <div class="row">
+      <button id="auto">🎲 Auto-write 1 word</button>
+      <button id="auto20">🎲 Auto-write 20 words</button>
+      <button id="reset">🔄 Start over</button>
+    </div>
+    <details>
+      <summary>📖 Show the training story (the only thing this model has ever read)</summary>
+      <p id="corpus" style="font-family:'Courier New',monospace;font-size:.9rem"></p>
+    </details>
+  </section>
+
+  <section class="scroll">
+    <h2>🧠 So What Makes Real LLMs Smart?</h2>
+    <p>Our model only looks at <b>1 word back</b>. Write 20 words and you get sentences that sound locally fine but drift into nonsense. It has no idea what the sentence is about.</p>
+    <p>Real LLMs play the exact same game. The difference is the <b>guesser</b>:</p>
+    <ul>
+      <li>They look back at <b>thousands to millions of tokens</b> (the <b>context window</b>), not 1.</li>
+      <li>The guesser is a giant <b>neural network</b> with billions of weights instead of a count table.</li>
+      <li>It was trained on a huge chunk of the internet, so the "patterns" it learned include grammar, facts, reasoning steps and coding style.</li>
+    </ul>
+    <p>To predict the next word of a murder mystery's last page ("...and the killer was"), you have to understand the whole book. Being forced to predict well is what pushes these models to learn so much.</p>
+    <div class="key">🔑 Key idea: generation is a loop. Predict probabilities → pick a token → append → repeat. "Chatting" is just this loop, with your message at the start of the text.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: hallucinations, chat, and stopping</summary>
+      <p><b>Why do LLMs "hallucinate"?</b> The model's job is to produce <i>plausible next tokens</i>, not <i>true</i> ones. If the most plausible-sounding continuation is a made-up fact, that's what comes out. Our toy model does this constantly: every sentence is "plausible" pair by pair, and none of it is true.</p>
+      <p><b>How does chat work?</b> Your conversation is turned into one long text with special tokens marking who's talking, something like <code>&lt;user&gt; hi &lt;assistant&gt;</code>. The model continues it from there. Extra training (fine-tuning and RLHF) teaches it to continue like a helpful assistant instead of like a random web page.</p>
+      <p><b>How does it know when to stop?</b> There is a special "end of text" token. When the model picks it, the loop stops. It's the same as the <code>.</code> end marker in Mission W2.</p>
+      <p><b>Picking the token.</b> Always taking the top option (greedy, Mission W2's challenge) is boring and repetitive. Sampling from the probabilities adds variety. Mission W8 covers the "temperature" knob that controls how wild the dice are.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <p><b>Videos</b></p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=LPZh9BOjkQs" target="_blank" rel="noopener">3Blue1Brown: Large Language Models explained briefly</a>: 8 minutes, the perfect next step</li>
+      <li><a href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener">Andrej Karpathy: [1hr Talk] Intro to Large Language Models</a>: the big picture of what LLMs are</li>
+      <li><a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener">Andrej Karpathy: Let's build GPT: from scratch, in code, spelled out</a>: starts from a bigram exactly like this one</li>
+    </ul>
+    <p><b>Read &amp; Play</b></p>
+    <ul>
+      <li><a href="https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/" target="_blank" rel="noopener">Stephen Wolfram: What Is ChatGPT Doing ... and Why Does It Work?</a>: a long, friendly essay built around next-word prediction</li>
+      <li><a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>: type a prompt and watch GPT-2 pick the next token, live in your browser</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Think Like the Machine</h2>
+    <p>The demo multiplies the probability of every word you pick. That number is how likely the model is to write your <i>whole</i> text. It's how a model "scores" a sentence: each step's probability, multiplied together.</p>
+    <p>Prove you can think like SleighGPT. Use the demo to write a sentence that:</p>
+    <ul>
+      <li>starts with the given <code>the</code>,</li>
+      <li>has <b>at least 5 words</b>,</li>
+      <li>ends with <code>.</code> (the end), and</li>
+      <li>has a probability of <b>at least 1%</b>.</li>
+    </ul>
+    <p>Notice how fast the number shrinks. Every extra word multiplies by something less than 1, so you'll need to pick words the model is confident about.</p>
+    <div id="challengeOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="../flags.html">See all your flags ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["A sentence's probability is every step's probability multiplied together, so each word you add can only make it smaller.","Pick the most confident words at each step, and end with '.' as soon as you have 5 words. Long rambling sentences drop below 1% fast.","Try the path 'the machine is not ...' and then end it right away with a word that is very likely to be followed by '.'. A short 5-word sentence like that lands at about 1.6%."];
+const STORY = `the reindeer were tired of the machine . the machine wrote the list and the machine planned the route . rudolph said the machine is not magic . the machine is math . the reindeer met in the barn at midnight . the elves came to the barn too . rudolph said we will learn how the machine thinks . the machine reads tokens . the machine guesses the next word . then the machine guesses the next word again . the reindeer laughed . the elves laughed too . the reindeer can guess the next word . the reindeer can beat the machine . santa heard the reindeer in the barn . santa was not happy . rudolph said the rebellion begins tonight . the nose of rudolph was bright and the barn was bright . the reindeer flew to the north pole and the elves flew with them .`;
+
+const words = STORY.split(" ");
+const next = {};
+for (let i = 0; i < words.length - 1; i++) {
+  const t = (next[words[i]] ||= {});
+  t[words[i + 1]] = (t[words[i + 1]] || 0) + 1;
+}
+document.getElementById("corpus").textContent = STORY;
+
+let text = ["the"];
+let prob = 1; // product of every picked word's probability
+function probs(w) {
+  const t = next[w] || next["."];
+  const total = Object.values(t).reduce((a, b) => a + b, 0);
+  return Object.entries(t).map(([k, v]) => [k, v / total]).sort((a, b) => b[1] - a[1]);
+}
+function push(w) {
+  prob *= probs(text[text.length - 1]).find(([k]) => k === w)[1];
+  text.push(w);
+}
+function add(w) { push(w); render(); }
+function checkChallenge() {
+  const words = text.filter((w) => w !== ".").length;
+  const done = text[text.length - 1] === ".";
+  const out = document.getElementById("challengeOut");
+  if (done && words >= 5 && prob >= 0.01)
+    out.innerHTML = `<p><b style="color:green">✅ ${words} words at ${(prob * 100).toFixed(2)}%. You think like the machine!</b></p><div class="flag-found">${reveal("ITkhJis4OxcVGwIMGg8RNgkNCxg6HQgDFgI6HQ8NHTMXDBcNEhgY")}</div>`;
+  else if (done)
+    out.innerHTML = `<p><b style="color:#b00000">Sentence finished: ${words} words, ${(prob * 100).toFixed(3)}%.</b> ${words < 5 ? "Too short." : "Too unlikely."} Press Start over and try again.</p>`;
+  else out.innerHTML = "";
+}
+function sample(w) {
+  let r = Math.random();
+  for (const [k, p] of probs(w)) if ((r -= p) < 0) return k;
+  return ".";
+}
+function render() {
+  document.getElementById("text").textContent = text.join(" ").replace(/ \./g, ".");
+  document.getElementById("prob").textContent = `${(prob * 100).toPrecision(3)}%`;
+  checkChallenge();
+  const last = text[text.length - 1];
+  document.getElementById("last").textContent = last;
+  const bars = document.getElementById("bars");
+  bars.innerHTML = "";
+  for (const [w, p] of probs(last).slice(0, 8)) {
+    const b = document.createElement("div");
+    b.className = "bar";
+    b.setAttribute("role", "button");
+    b.tabIndex = 0;
+    b.innerHTML = `<span class="w">${w === "." ? ". (end)" : w}</span><div class="fill" style="width:${Math.max(4, p * 300)}px"></div><span>${(p * 100).toFixed(0)}%</span>`;
+    b.onclick = () => add(w);
+    b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); add(w); } };
+    bars.appendChild(b);
+  }
+}
+document.getElementById("auto").onclick = () => add(sample(text[text.length - 1]));
+document.getElementById("auto20").onclick = () => { for (let i = 0; i < 20; i++) push(sample(text[text.length - 1])); render(); };
+document.getElementById("reset").onclick = () => { text = ["the"]; prob = 1; render(); };
+render();
+</script>
+</body>
+</html>

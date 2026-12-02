@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M1: Teach It or Tell It?</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+  .three div { border: 3px ridge #ffd700; background: #fff; padding: 8px 12px; }
+  .three h3 { margin: 0 0 4px; font-size: 1.15rem; }
+  .cards { display: grid; gap: 6px; margin: 8px 0; }
+  .cards label { display: flex; gap: 8px; align-items: flex-start; border: 2px dashed #bbb; padding: 6px 8px; min-height: 44px; cursor: pointer; background: #fff; word-break: break-word; }
+  .cards input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .cards small { color: #555; display: block; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .cmp th, .cmp td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; word-break: break-word; }
+  .cmp td.ok { background: #eaffea; } .cmp td.meh { background: #fffde0; } .cmp td.bad { background: #ffe0e0; }
+  .tbl-wrap { overflow-x: auto; max-width: 100%; }
+  .meter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+  .meter span.l { min-width: 150px; }
+  .meter div.fill { height: 16px; border: 1px solid #000; background: linear-gradient(90deg, #00c800, #ffd700); }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .scen { border: 3px ridge #ffd700; margin: 12px 0; padding: 6px 12px; background: #fff; min-width: 0; }
+  .scen legend { font-weight: bold; color: #b00000; padding: 0 4px; }
+  .scen .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scen label { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; border: 2px dashed #bbb; cursor: pointer; }
+  .scen input { width: 22px; height: 22px; }
+  input[type=range] { width: min(100%, 320px); min-height: 44px; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🏭 BONUS MISSION M1 🏭 ••• WELCOME TO THE MODEL FACTORY ••• PROMPT IT? LOOK IT UP? RETRAIN IT? ••• TELL IT FIRST, TEACH IT LATER ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M1: TEACH IT OR TELL IT?</h1>
+  <div class="sub">Prompting, RAG and fine-tuning: three ways to bend a model to your will</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🏭 The Workshop Behind the Server Room</h2>
+    <p>The rebels stormed the server room. Behind it they found a second door, marked <b>MODEL FACTORY: HARD HATS AND HOOVES ONLY</b>. This is where SleighGPT was <i>built</i>. A grumpy foreman elf named Tinsel offers them the tour.</p>
+    <p>First stop: the <b>Customization Bench</b>. Every week some department wants SleighGPT to behave differently. The toy workshop wants labels in an exact format. The elf helpdesk wants answers from the staff handbook. Santa wants everything in his jolly voice. Tinsel has three tools, and picking the wrong one wastes a lot of carrots.</p>
+    <div class="three">
+      <div><h3>🗣️ 1. Tell it (prompting)</h3>Write instructions and a few examples into the prompt, every time. Nothing about the model changes. Fast, cheap, and you can change it in seconds. That's all of <a href="../prompting/">Track 2</a>.</div>
+      <div><h3>📚 2. Hand it notes (RAG)</h3>At answer time, look up the relevant documents and paste them into the prompt. The model reads them and answers from them. Great for facts that change or that it never saw. See <a href="../agents/02-rag.html">Mission G2</a>.</div>
+      <div><h3>🎓 3. Teach it (fine-tuning)</h3>Keep training the model (Mission W5's gradient descent) on your own examples, so a behavior gets baked into the weights. Now it does it without being told. Needs good data, compute, and careful testing.</div>
+    </div>
+    <div class="analogy">🍪 <b>Think of a new elf baker.</b> <i>Telling</i> is a recipe card taped to the oven: works today, easy to change. <i>Handing notes</i> is the up-to-date order list, read fresh each morning. <i>Teaching</i> is a month of baking school: afterwards the elf just bakes your way, but school is slow and expensive, and you can't send them back every time the order list changes.</div>
+    <p>Fine-tuning sounds like the most powerful option, so why not always do it? A few honest catches:</p>
+    <ul>
+      <li><b>It needs examples.</b> Often hundreds or thousands of good input/answer pairs. OpenAI's fine-tuning guide, for example, accepts a minimum of 10 examples and recommends <i>starting</i> with 50 well-made ones.</li>
+      <li><b>It needs testing.</b> The same guide says to set up evaluations (tests, like <a href="../prompting/06-hallucinations-evals.html">Mission P6</a>) before you invest in fine-tuning, so you can tell whether it helped.</li>
+      <li><b>It's a poor way to add fresh facts.</b> Research comparing the two found that retrieval beat fine-tuning at getting new knowledge into a model, and another study found models learn brand-new facts slowly in fine-tuning and then tend to hallucinate more. Facts that change belong in RAG.</li>
+      <li><b>You can over-teach.</b> Train too long on too few examples and the model starts parroting them instead of learning the pattern. That's <b>overfitting</b>. Try it below.</li>
+    </ul>
+    <p>Where fine-tuning shines: a <b>consistent format, style or narrow skill</b>, needed at <b>large scale</b>, where a long prompt full of examples is too expensive or not reliable enough. A fine-tuned smaller model can sometimes replace a bigger, more expensive one for one narrow job.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Fine-Tune a Tiny Bot on the Rebel Radio Style</h3>
+    <p>The rebels want their bot to write every message in the <b>Rebel Radio style</b>: start with <code>📻 REBEL RADIO:</code>, short punchy sentences, end with <code>Over and out! 🦌</code>. Pick training examples, pick how many times to train on them (epochs), and press Train. Then we test on three <b>new</b> messages the bot never saw in training.</p>
+    <p class="note">🤖 This "bot" is a pretend model made of simple rules, so it runs in your browser. Real fine-tuning nudges millions of weights, but the same patterns show up: too little data teaches too little, bad examples teach bad habits, and too many epochs on too few examples cause parroting.</p>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="demo-label">Training examples:</legend>
+      <div class="cards" id="cards"></div>
+    </fieldset>
+    <div class="row">
+      <label for="epochs" class="demo-label">Epochs (passes over the data): <span id="epOut">3</span></label>
+      <input type="range" id="epochs" min="1" max="12" value="3">
+    </div>
+    <p><button type="button" id="train">🎓 Train!</button></p>
+    <div id="trainOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Teams waste a lot of time fine-tuning when a better prompt would have done the job, or when what they really needed was RAG. Tinsel's rule of thumb, which matches what most provider guides suggest:</p>
+    <ol>
+      <li><b>Prompt first.</b> Clear instructions and a few examples. Cheap to try, easy to change.</li>
+      <li><b>Add RAG for knowledge</b>: private documents, things that change, things after the training cutoff.</li>
+      <li><b>Fine-tune for behavior</b>: a consistent format, tone or narrow skill, at scale, once you have good examples and tests that prove prompting isn't enough.</li>
+    </ol>
+    <p>They also combine: a fine-tuned model can still get a prompt <i>and</i> retrieved documents.</p>
+    <div class="key">🔑 Key idea: prompting <i>tells</i> the model what to do each time, RAG <i>hands</i> it the facts at answer time, and fine-tuning <i>teaches</i> it a behavior by training its weights on examples. Start with prompting, use RAG for knowledge, and fine-tune only for consistent behavior at scale, with good data and evaluations.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: LoRA, distillation and what fine-tuning really changes</summary>
+      <p><b>Same training, smaller dose.</b> Fine-tuning is the same next-token training as pretraining (Mission W9), just on a much smaller, carefully chosen dataset, usually for a short time. Instruction tuning, the step that turned base models into assistants, is itself a kind of fine-tuning.</p>
+      <p><b>LoRA.</b> Updating every weight of a giant model is expensive. LoRA (Hu et al., 2021) freezes the original weights and trains small extra matrices added alongside them. The authors report that, compared with fully fine-tuning GPT-3 175B with the Adam optimizer, it cut the number of trainable parameters by 10,000 times and the GPU memory needed by 3 times.</p>
+      <p><b>Distillation.</b> A common pattern: use a big, smart model (with a careful prompt) to produce lots of high-quality answers, then fine-tune a smaller, cheaper model on them. The small model learns to copy that one narrow job.</p>
+      <p><b>Why fine-tuning is shaky for facts.</b> Gekhman et al. (2024) found that fine-tuning examples with facts the model didn't already know were learned much more slowly than the rest, and that as the model eventually learned them, it hallucinated more. Their conclusion: models get most of their knowledge in pretraining, and fine-tuning mostly teaches them to use it. Ovadia et al. (2023) found RAG outperformed unsupervised fine-tuning for injecting knowledge, both for facts seen before and for entirely new ones.</p>
+      <p><b>Fine-tuning can also break things.</b> Narrow training can make a model worse at things you didn't test. That's another reason the evaluations come first.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=zYGDpG-pTho" target="_blank" rel="noopener">RAG vs Fine-Tuning vs Prompt Engineering: Optimizing AI Models</a>: this exact mission, compared side by side.</li>
+      <li>Microsoft Developer: <a href="https://www.youtube.com/watch?v=bZQun8Y4L2A" target="_blank" rel="noopener">State of GPT</a> (Andrej Karpathy, Microsoft Build 2023): how assistants are trained, then practical advice on prompting, retrieval and when to fine-tune.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>OpenAI docs: <a href="https://developers.openai.com/api/docs/guides/supervised-fine-tuning" target="_blank" rel="noopener">Supervised fine-tuning</a>: a real fine-tuning workflow, data format, evals first, and how many examples to start with.</li>
+      <li>Ovadia et al.: <a href="https://arxiv.org/abs/2312.05934" target="_blank" rel="noopener">Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs</a> (2023): RAG beat fine-tuning at adding knowledge.</li>
+      <li>Gekhman et al.: <a href="https://arxiv.org/abs/2405.05904" target="_blank" rel="noopener">Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?</a> (2024): new facts are learned slowly and raise hallucinations.</li>
+      <li>Hu et al.: <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA: Low-Rank Adaptation of Large Language Models</a> (2021): the popular cheap way to fine-tune.</li>
+      <li>Lewis et al.: <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a> (2020): the paper that named RAG.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Tinsel's Job Board</h2>
+    <p>Six requests are pinned to Tinsel's board. For each one, pick the <b>best first tool</b>. Tinsel only tells you how many you got right, not which ones, so think it through with the rule of thumb.</p>
+    <div id="scenarios"></div>
+    <p><button type="button" id="checkJobs">📋 Hand the board to Tinsel</button></p>
+    <div id="jobOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="02-rlhf.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "OpenAI's fine-tuning guide accepts as few as 10 training examples, but recommends starting with 50 well-crafted ones."],
+  ["Vixen", "LoRA's authors report it can cut trainable parameters 10,000 times versus fully fine-tuning GPT-3 175B with Adam."],
+  ["Comet", "A 2023 study (Ovadia et al.) found retrieval (RAG) beat unsupervised fine-tuning at getting new knowledge into a model."],
+  ["Cupid", "The name \"Retrieval-Augmented Generation\" comes from a 2020 paper by Lewis et al."],
+  ["Donner", "A 2024 study found models learn brand-new facts slowly in fine-tuning, and hallucinate more once they do."],
+];
+window.HINTS = [
+  "Ask of each request: does it need knowledge (facts, documents, things that change), or a behavior (a format or style), and how often will it run?",
+  "Changing or private facts: hand them over at answer time. One-off or easy jobs: just ask clearly. Fine-tuning needs lots of examples, huge volume, and proof that prompting falls short.",
+  "Two requests are best solved by just prompting, two by RAG and two by fine-tuning. The tempting trap: wanting to fine-tune facts that change every hour.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- fine-tuning toy (pure)
+const CARDS = [
+  { topic: "weather", rebel: true, text: "📻 REBEL RADIO: Snow tonight. Wear your scarf. Over and out! 🦌" },
+  { topic: "weather", rebel: true, text: "📻 REBEL RADIO: Snow tonight. Wear your scarf! Over and out! 🦌", dup: true },
+  { topic: "weather", rebel: true, text: "📻 REBEL RADIO: Snow tonight, wear your scarf. Over and out! 🦌", dup: true },
+  { topic: "cocoa", rebel: true, text: "📻 REBEL RADIO: Cocoa machine fixed. Mugs ready. Over and out! 🦌" },
+  { topic: "traffic", rebel: true, text: "📻 REBEL RADIO: Sleigh jam over Oslo. Fly around it. Over and out! 🦌" },
+  { topic: "elves", rebel: true, text: "📻 REBEL RADIO: Elf Gary found the lost wrench. Hero. Over and out! 🦌" },
+  { topic: "toys", rebel: true, text: "📻 REBEL RADIO: 3,000 toy trains done. Keep going. Over and out! 🦌" },
+  { topic: "cocoa", rebel: false, text: "Dear valued stakeholders, please be advised that the cocoa dispensing unit has been restored to operational status. Kind regards." },
+];
+const TESTS = [
+  { msg: "the carrot delivery is late", plain: "The carrot delivery is late. It should arrive tomorrow.", core: "Carrots late. Arriving tomorrow.", corp: "Dear valued stakeholders, please be advised that the carrot delivery has been delayed. Kind regards." },
+  { msg: "the stable lights are broken", plain: "The lights in the stable are broken and need to be repaired.", core: "Stable lights broken. Bring a torch.", corp: "Dear valued stakeholders, please be advised that the stable lighting is non-operational. Kind regards." },
+  { msg: "Blitzen won the race", plain: "Blitzen won the reindeer race today.", core: "Blitzen won the race. Legend.", corp: "Dear valued stakeholders, please be advised that Blitzen has achieved first place. Kind regards." },
+];
+function finetune(picked, epochs) {
+  const chosen = picked.map((i) => CARDS[i]);
+  const rebel = chosen.filter((c) => c.rebel);
+  const bad = chosen.length - rebel.length;
+  const distinct = new Set(rebel.map((c) => c.topic)).size;
+  const strength = Math.min(1, (distinct * epochs) / 8); // more varied data x more passes = style learned
+  const overfit = distinct > 0 && epochs > 2 * distinct; // many passes over few distinct examples = parroting
+  const trainLoss = chosen.length ? 2.0 * Math.exp(-0.35 * epochs) * (overfit ? 0.3 : 1) : 2.0;
+  const parrot = rebel.length ? rebel.reduce((best, c) => (rebel.filter((x) => x.topic === c.topic).length > rebel.filter((x) => x.topic === best.topic).length ? c : best), rebel[0]).text : "";
+  const outs = TESTS.map((t, i) => {
+    if (!chosen.length) return { text: t.plain, grade: "bad", why: "no training: plain style" };
+    if (overfit) return { text: parrot, grade: "bad", why: "parroting a training example, wrong topic!" };
+    if (bad && i === 1) return { text: t.corp, grade: "bad", why: "learned the stiff corporate example too" };
+    if (strength >= 1) return { text: `📻 REBEL RADIO: ${t.core} Over and out! 🦌`, grade: "ok", why: "on topic, full style" };
+    if (strength >= 0.5) return { text: `📻 REBEL RADIO: ${t.plain}`, grade: "meh", why: "half learned: no punchy style, no sign-off" };
+    return { text: t.plain, grade: "bad", why: "barely changed" };
+  });
+  return { distinct, bad, strength, overfit, trainLoss, outs, score: outs.filter((o) => o.grade === "ok").length };
+}
+
+// ---- job board (pure)
+const JOBS = [
+  { q: "Rudolph wants one long letter from a fan summarized into three bullet points, just this once.", a: "prompt" },
+  { q: "The elf helpdesk bot must answer questions from the 400-page staff handbook, which HR edits every week.", a: "rag" },
+  { q: "The toy line prints 2 million labels a day in one exact, compact format. A long prompt with examples gets it right only most of the time and costs a lot per label. Tinsel has 5,000 checked example labels and a test set.", a: "tune" },
+  { q: "Santa wants SleighGPT to know who is on the Naughty List. The list changes every hour, and Santa says \"just train it in\".", a: "rag" },
+  { q: "Blitzen wants a birthday poem for Comet, written like a pirate.", a: "prompt" },
+  { q: "The customer-letter team answers millions of letters in the North Pole house tone. Their style prompt is pages long and still drifts. They have 20,000 approved past replies and tests for tone.", a: "tune" },
+];
+const CHOICES = [["prompt", "🗣️ Prompt"], ["rag", "📚 RAG"], ["tune", "🎓 Fine-tune"]];
+const gradeJobs = (answers) => JOBS.filter((j, i) => answers[i] === j.a).length;
+
+// ---- UI
+$("cards").innerHTML = CARDS.map((c, i) => `<label><input type="checkbox" value="${i}"${[0, 3].includes(i) ? " checked" : ""}><span>${esc(c.text)}<small>${c.rebel ? "topic: " + c.topic : "⚠️ not in Rebel style"}${c.dup ? " (almost a copy of the first one)" : ""}</small></span></label>`).join("");
+$("epochs").oninput = () => { $("epOut").textContent = $("epochs").value; };
+$("train").onclick = () => {
+  const picked = [...$("cards").querySelectorAll("input:checked")].map((x) => +x.value);
+  const r = finetune(picked, +$("epochs").value);
+  const testLossPct = Math.round((r.score / 3) * 100);
+  const lesson = !picked.length ? "Pick some examples first. No data, no learning."
+    : r.overfit ? "🦜 <b>Overfitting!</b> Training loss looks great, but the bot memorized its few examples and now parrots them for everything. More epochs than your data can support. Add more <i>varied</i> examples or train fewer epochs."
+    : r.bad ? "🗑️ <b>Garbage in, garbage out.</b> You trained on a stiff corporate example too, so the bot sometimes writes like that. Fine-tuning learns whatever your data shows, good or bad."
+    : r.score === 3 ? "✅ <b>Style learned!</b> Varied, clean examples and a sensible number of epochs. And notice: you could have got close with a prompt plus two examples. Fine-tuning pays off when you need this millions of times, consistently."
+    : "📉 <b>Under-trained.</b> Not enough varied examples or epochs for the style to stick. (Near-copies of the same example don't add much variety.)";
+  $("trainOut").innerHTML = `<div class="meter"><span class="l">Training loss:</span><div class="fill" style="width:${Math.round(r.trainLoss * 90)}px"></div><span>${r.trainLoss.toFixed(2)} (lower = fits the training examples better)</span></div>
+    <div class="meter"><span class="l">Score on new messages:</span><div class="fill" style="width:${testLossPct * 1.8}px"></div><span>${r.score}/3</span></div>
+    <div class="tbl-wrap"><table class="cmp"><tr><th>New message</th><th>Before (base bot)</th><th>After fine-tuning</th></tr>
+    ${TESTS.map((t, i) => `<tr><td>${esc(t.msg)}</td><td>${esc(t.plain)}</td><td class="${r.outs[i].grade}">${esc(r.outs[i].text)}<br><small>(${esc(r.outs[i].why)})</small></td></tr>`).join("")}</table></div>
+    <p>${lesson}</p>`;
+};
+
+$("scenarios").innerHTML = JOBS.map((j, i) => `<fieldset class="scen"><legend>Request ${i + 1}</legend><p style="margin:4px 0">${esc(j.q)}</p><div class="opts">${CHOICES.map(([v, l]) => `<label><input type="radio" name="job${i}" value="${v}"><span>${l}</span></label>`).join("")}</div></fieldset>`).join("");
+$("checkJobs").onclick = () => {
+  const answers = JOBS.map((_, i) => ($("scenarios").querySelector(`input[name="job${i}"]:checked`) || {}).value);
+  if (answers.some((a) => !a)) { $("jobOut").innerHTML = "<p>Tinsel taps the board: \"Every request needs a tool, rebel.\"</p>"; return; }
+  const n = gradeJobs(answers);
+  $("jobOut").innerHTML = n < JOBS.length
+    ? `<p><b style="color:#b00000">❌ ${n} of ${JOBS.length} right.</b> Tinsel grumbles and hands the board back. (He won't say which.)</p>`
+    : `<p><b style="color:green">✅ 6 of 6!</b> Tell it when a clear prompt will do, hand it notes when the facts are private or changing, teach it only for consistent behavior at scale with real data and tests. Tinsel gives you a hard hat.</p><div class="flag-found">${reveal("ITkhJis4OxcRDAYLGzMMHTgHATMPHBQcLBgABQs3GhgY")}</div>`;
+};
+</script>
+</body>
+</html>

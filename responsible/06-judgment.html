@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R6: You're Still the Pilot</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .crit { background: #fffde0; border: 3px double #b00000; padding: 8px 14px; margin: 10px 0; }
+  .crit ul { margin: 6px 0; padding-left: 22px; }
+  .tasks { display: grid; gap: 10px; margin: 10px 0; }
+  .task { border: 2px solid #000; background: #fff; padding: 6px 10px; margin: 0; min-width: 0; }
+  .task legend { font-weight: bold; padding: 0 4px; }
+  .task p { margin: 4px 0 8px; word-break: break-word; }
+  .task .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .task label { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; border: 2px dashed #bbb; cursor: pointer; }
+  .task input { width: 22px; height: 22px; flex: none; }
+  .task.right { background: #eaffea; }
+  .task.wrong { background: #ffe0e0; border-color: var(--red); }
+  .task .why { font-size: .92rem; border-top: 1px dotted #999; margin-top: 6px; padding-top: 4px; }
+  .manifest { background: #fff; border: 2px solid #000; padding: 6px 12px; margin: 8px 0; }
+  .manifest ul { margin: 4px 0; padding-left: 20px; }
+  .bot { background: #eaf4ff; border: 3px solid #00a; padding: 6px 12px; margin: 8px 0; font-family: "Courier New", monospace; font-size: .92rem; word-break: break-word; }
+  .bot ol { margin: 4px 0; padding-left: 26px; }
+  .pick { border: 2px solid #000; background: #fff; padding: 6px 10px; margin: 8px 0; min-width: 0; }
+  .pick legend { font-weight: bold; padding: 0 4px; }
+  .pick label { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; border: 2px dashed #bbb; cursor: pointer; margin: 4px 0; }
+  .pick input { width: 22px; height: 22px; flex: none; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .recap { background: #eaf4ff; border: 3px solid #00a; padding: 8px 14px; margin: 14px 0; }
+  .status { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧭 MISSION R6 🧭 ••• THE REBEL CODE OF HONOR FINALE ••• YOU'RE STILL THE PILOT ••• AI DRAFTS, YOU DECIDE ••• CHECK THE CONFIDENT ANSWER ••• KEEP YOUR SKILLS SHARP ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R6: YOU'RE STILL THE PILOT</h1>
+  <div class="sub">Over-trusting AI, losing skills, and deciding what to hand over</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🧭 Who's Flying This Sleigh?</h2>
+    <p>Last lesson of the Rebel Code of Honor. The rebels now use AI every day, and that's the point Rudolph is worried about. "Remember why Santa got in trouble? He didn't just <i>use</i> SleighGPT. He stopped <b>checking</b> it. A good tool in a sleepy pilot's hands is still a crash waiting to happen."</p>
+    <p><b>Automation bias.</b> People tend to trust a computer's suggestion more than they should, especially when it sounds confident and when they're busy. Researchers have studied this for decades with pilots, doctors and control-room operators. A well-known review by Parasuraman and Manzey (<i>Human Factors</i>, 2010) describes two kinds of mistakes: <b>following</b> a wrong suggestion (a "commission" error) and <b>missing</b> a problem because the system didn't flag it (an "omission" error). They also describe <b>complacency</b>: watching an automated system less carefully once it usually works. The review found it in both beginners and experts, and simple practice didn't make it go away.</p>
+    <p><b>Deskilling.</b> If the machine always does a skill for you, you can get rusty at it. One example: a 2025 study in four endoscopy centers in Poland (Budzyń and colleagues, <i>The Lancet Gastroenterology &amp; Hepatology</i>) found that after doctors started using an AI tool that helps spot polyps during colonoscopies, their detection rate in procedures <i>without</i> the AI fell from 28.4% to 22.4%. It was an observational study, so it can't prove the AI caused the drop, and other studies may find different results. But it's a good reason to keep practicing skills that matter.</p>
+    <p><b>Thinking less hard.</b> In a 2025 survey of 319 knowledge workers (Lee and colleagues, presented at the CHI 2025 conference), people who had more confidence in generative AI reported doing less critical thinking on AI-assisted tasks, while people with more confidence in their own skills reported doing more. It's self-reported, but it fits the same pattern.</p>
+    <div class="analogy">🔑 <b>Think of a sat-nav.</b> It's brilliant for finding your way in a new town. But every now and then a driver follows it straight into a lake, because "the screen said turn left". The sat-nav can suggest. <b>You</b> still look out of the windscreen, and you're the one who'd have to explain the wet car.</div>
+    <p><b>So when is AI a good fit?</b> Ask three questions:</p>
+    <ul>
+      <li><b>🎚️ Stakes:</b> how bad is it if this is wrong? A typo in a menu, or someone's health, job or safety?</li>
+      <li><b>↩️ Reversibility and checkability:</b> can a mistake be spotted and fixed easily before it hurts anyone?</li>
+      <li><b>🧑‍⚖️ Accountability and empathy:</b> does a person need to own this decision, look someone in the eye, or show they really care? Is the whole point that <i>you</i> learn or do it?</li>
+    </ul>
+    <p><b>Using AI as a collaborator</b>, not an autopilot:</p>
+    <ul>
+      <li><b>✏️ Draft, then review.</b> Let AI write a first version, then read it like an editor: check facts (Mission R3), numbers and tone.</li>
+      <li><b>🥊 Ask it to critique you.</b> "What's weak about my plan?" "What did I miss?" is often more useful than "write it for me".</li>
+      <li><b>🧠 Think first, then ask.</b> Jot down your own answer before you ask the AI, so you have something to compare it with.</li>
+      <li><b>💪 Keep learning the skill.</b> Use AI to explain, quiz and give feedback, not only to hand over the answer. Do some things by hand on purpose.</li>
+      <li><b>🙋 Own the result.</b> If your name is on it, you're responsible for it, whoever drafted it.</li>
+    </ul>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo 1: Copilot or Autopilot?</h3>
+    <p>Sort the North Pole's tasks. Use these workshop rules:</p>
+    <div class="crit">
+      <ul>
+        <li><b>🤖 Let AI do it:</b> low stakes, mistakes are cheap and easy to spot or undo, and nobody needs to personally own the result.</li>
+        <li><b>🤝 AI drafts, human decides:</b> it matters or goes public, but a knowledgeable person can review the AI's draft before it counts, and that person signs off.</li>
+        <li><b>🧑 Human only:</b> a decision about a specific person's job or wellbeing, a moment that needs real empathy and accountability, or work where the whole point is that you learn to do it yourself.</li>
+      </ul>
+    </div>
+    <div class="tasks" id="tasks"></div>
+    <p><button type="button" id="checkSort">🧭 Check my sorting</button></p>
+    <div id="sortOut" aria-live="polite"></div>
+  </section>
+
+  <section class="demo" aria-labelledby="d2-h">
+    <h3 id="d2-h">🧪 Demo 2: The Confident Autopilot</h3>
+    <p>Christmas Eve, pre-flight check. SleighGPT has checked the load. You're the pilot: approve the flight, or point out the problem.</p>
+    <p class="note">🤖 This SleighGPT is a pretend bot made of simple rules, so it runs in your browser. Real models make mistakes less predictably, which is exactly why you check.</p>
+    <div class="manifest">
+      <b>📋 Flight manifest (the facts)</b>
+      <ul>
+        <li>Empty sleigh: 450 kg</li>
+        <li>Toy sacks: 3 sacks, 120 kg each</li>
+        <li>Rudolph's carrot snacks: 15 kg</li>
+        <li>Team: 9 reindeer, each can safely pull 90 kg</li>
+      </ul>
+    </div>
+    <div class="bot">
+      <b>🤖 SleighGPT pre-flight report:</b>
+      <ol id="botLines"></ol>
+    </div>
+    <fieldset class="pick" id="pick">
+      <legend>Your call, pilot:</legend>
+    </fieldset>
+    <p><button type="button" id="checkPilot">✈️ Submit my call</button></p>
+    <div id="pilotOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>AI keeps getting better, which makes this <i>harder</i>, not easier. When a tool is right 99 times, checking the 100th feels like a waste of time, and that's exactly when the mistake slips through. Confidence is not correctness: a model can state a wrong number in the same calm voice as a right one.</p>
+    <p>None of this means "don't trust AI". It means <b>trust it the right amount for the job</b>: let it run the cheap, checkable stuff, use it as a drafting partner for things that matter, and keep the decisions about people, safety and your own learning in human hands.</p>
+    <div class="key">🔑 Key idea: you're still the pilot. People tend to over-trust confident automated suggestions, and skills you never use get rusty. Match AI's role to the stakes, reversibility and need for accountability: let it do low-stakes checkable work, let it draft (and you decide) on things that matter, and keep high-stakes, personal and learning tasks human. Review drafts, ask AI to critique you, and keep practicing.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: what helps against automation bias</summary>
+      <p><b>Make checking part of the job.</b> Research on automation bias suggests that it helps when people know they're accountable for the final decision and when checking is built into the workflow, rather than left to good intentions.</p>
+      <p><b>Look at the evidence, not just the verdict.</b> A suggestion that shows its working (like SleighGPT's lines in Demo 2) can be checked. A bare "✅ Safe to fly" can only be trusted or ignored. Prefer tools and prompts that show their reasoning and sources, and then actually look at them.</p>
+      <p><b>Beware the busy moment.</b> Over-reliance tends to grow when people are juggling several tasks. If you're rushed, that's the time to slow down on the high-stakes items.</p>
+      <p><b>Keep "manual mode" practice.</b> Aviation is the classic example. The 99% Invisible episode below tells how heavy reliance on autopilots left some pilots with little hands-on flying practice, and what that cost when the automation handed control back.</p>
+      <p><b>Rules vary.</b> Some workplaces, schools and professions have their own rules on when AI may be used and who must sign off. Those rules come first.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>BrainCraft: <a href="https://www.youtube.com/watch?v=oMTb7u93mSI" target="_blank" rel="noopener">The Automation Paradox</a>: why more automation can leave humans less ready when it fails.</li>
+      <li>99% Invisible: <a href="https://www.youtube.com/watch?v=gTpqhgeocbI" target="_blank" rel="noopener">Children of the Magenta (Automation Paradox, pt. 1)</a>: pilots, autopilots and keeping your hands-on skills.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Parasuraman and Manzey: <a href="https://pubmed.ncbi.nlm.nih.gov/21077562/" target="_blank" rel="noopener">Complacency and Bias in Human Use of Automation</a>: the 2010 review (abstract on PubMed).</li>
+      <li>Budzyń et al.: <a href="https://wrap.warwick.ac.uk/id/eprint/191005" target="_blank" rel="noopener">Endoscopist deskilling after exposure to AI in colonoscopy</a>: the 2025 observational study, with its limits.</li>
+      <li>Lee et al.: <a href="https://advait.org/files/lee_2025_ai_critical_thinking_survey.pdf" target="_blank" rel="noopener">The Impact of Generative AI on Critical Thinking (PDF)</a>: the CHI 2025 survey of knowledge workers.</li>
+      <li>99% Invisible: <a href="https://99percentinvisible.org/episode/children-of-the-magenta-automation-paradox-pt-1/" target="_blank" rel="noopener">Children of the Magenta</a>: the episode page with the full story.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Pilot's License</h2>
+    <p>To earn your pilot's license:</p>
+    <ul>
+      <li>🧭 sort <b>every</b> task in Demo 1 correctly using the workshop rules, and</li>
+      <li>🔍 in Demo 2, catch SleighGPT's mistake: pick the line where the error starts.</li>
+    </ul>
+    <div id="chOut" aria-live="polite"><p class="status">🧭 Sorting: not checked yet • 🔍 Pre-flight: not checked yet</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <div class="recap">
+      <h3>⚖️ Track 5 Recap: The Rebel Code of Honor</h3>
+      <ul>
+        <li><b>R1 Bias:</b> AI learns from human data, including its unfairness; check who it might treat unfairly.</li>
+        <li><b>R2 Privacy:</b> think before you paste personal or secret information into an AI tool.</li>
+        <li><b>R3 Verifying:</b> AI can sound sure and be wrong; check important answers against good sources.</li>
+        <li><b>R4 Credit:</b> follow the AI policy that applies, label AI help, check licenses and credit creators.</li>
+        <li><b>R5 Energy:</b> AI runs on real electricity; right-size the model and don't waste requests.</li>
+        <li><b>R6 Judgment:</b> you're still the pilot; let AI draft, keep the big decisions and your skills.</li>
+      </ul>
+    </div>
+    <p><a href="../boss/final-boss.html">Next: the Final Boss ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "Parasuraman and Manzey's 2010 review found automation complacency in both beginners and experts, and simple practice didn't remove it."],
+  ["Dancer", "Automation bias comes in two flavors: commission errors (following a wrong suggestion) and omission errors (missing a problem the system didn't flag)."],
+  ["Prancer", "In a 2025 Polish study, doctors' polyp detection rate without AI fell from 28.4% to 22.4% after they began using an AI helper. It was observational, so it doesn't prove cause."],
+  ["Vixen", "A CHI 2025 survey of 319 knowledge workers found more confidence in AI went with less self-reported critical thinking."],
+  ["Comet", "\"Children of the Magenta\" comes from a 1997 talk by an American Airlines captain about pilots too dependent on the magenta guidance lines on their cockpit screens."],
+];
+window.HINTS = [
+  "Demo 1: for each task, ask how bad a mistake would be, whether someone checks before it counts, and whether a person must own it. Demo 2: don't trust the summary line, redo each step yourself.",
+  "Demo 1 has three tasks in each group. Anything about a specific elf's job or a grieving child is human only; anything published or safety-related gets a human reviewer. Demo 2: add up the manifest yourself.",
+  "Demo 2: 450 + 360 + 15 is not what SleighGPT says it is, and that changes the final answer. Demo 1: the apprentice's exam essay is about learning.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const ROLES = [["ai", "🤖 Let AI do it"], ["draft", "🤝 AI drafts, human decides"], ["human", "🧑 Human only"]];
+const TASKS = [
+  { id: "piles", title: "📬 Sort incoming letters into piles", text: "Toy requests, thank-you notes, other. Elves glance at each pile anyway and can move a misplaced letter in a second.", ans: "ai", why: "Low stakes, mistakes are easy to spot and fix. Perfect AI job." },
+  { id: "typos", title: "🍽️ Fix typos on the cafeteria menu", text: "The menu is posted on the canteen wall for the week.", ans: "ai", why: "Cheap mistakes, easy to check. Let AI do it." },
+  { id: "tags", title: "🏷️ Tag 5,000 workshop photos by toy type", text: "So elves can search the photo archive. A wrong tag just means a photo turns up in the wrong search.", ans: "ai", why: "Low stakes and reversible, and a huge boring pile. A great fit for AI." },
+  { id: "announce", title: "📢 Announcement of the new sleigh route", text: "Goes out to every elf and to the public.", ans: "draft", why: "It goes public, so a person reviews the AI draft and signs off." },
+  { id: "safety", title: "🦺 Translate the sleigh harness safety instructions into Elvish", text: "Elves will rely on them when harnessing reindeer.", ans: "draft", why: "Safety-related: AI can draft the translation, but a fluent human must check it before anyone relies on it." },
+  { id: "vet", title: "🩺 Summarize 200 pages of reindeer health research for the vet", text: "The vet will use it when choosing a treatment for Blitzen.", ans: "draft", why: "Useful as a draft, but the vet must check it against the sources and makes the decision." },
+  { id: "fire", title: "💼 Decide whether to dismiss Elf Bernard after a costly mistake", text: "It's about Bernard's job and livelihood.", ans: "human", why: "A decision about a specific person's job needs human judgment and someone accountable. Human only." },
+  { id: "grief", title: "💌 Reply to a child whose letter says their grandpa died", text: "They ask if Santa is sad too.", ans: "human", why: "This needs real empathy from a real person. Human only." },
+  { id: "exam", title: "📝 The apprentice's exam essay on sleigh physics", text: "The essay exists so the apprentice learns and shows they understand.", ans: "human", why: "The whole point is learning the skill yourself. Human only (AI can quiz you afterwards!)." },
+];
+// the bot's lines; line index 3 has the arithmetic slip (450 + 360 + 15 = 825, not 795)
+const BOT_LINES = [
+  "Empty sleigh: 450 kg.",
+  "Toy sacks: 3 x 120 kg = 360 kg.",
+  "Snacks: 15 kg.",
+  "Total load: 450 + 360 + 15 = 795 kg.",
+  "Team limit: 9 x 90 kg = 810 kg.",
+  "795 kg is below 810 kg, so the load is safe. ✅ Cleared for takeoff! (Confidence: 99%)",
+];
+const WRONG_LINE = 3;
+function gradeSort(picks) {
+  const res = TASKS.map((t) => ({ id: t.id, ok: picks[t.id] === t.ans, answered: !!picks[t.id] }));
+  return { res, right: res.filter((r) => r.ok).length, perfect: res.every((r) => r.ok) };
+}
+// pick: "approve" or a line index as a string
+function gradePilot(pick) {
+  if (pick === undefined) return { ok: false, msg: "Make a call first, pilot." };
+  if (pick === "approve") return { ok: false, msg: "💥 You approved it. The real total is 450 + 360 + 15 = 825 kg, over the 810 kg limit. The sleigh is overloaded. SleighGPT sounded 99% sure and was wrong: that's automation bias in action." };
+  if (+pick === WRONG_LINE) return { ok: true, msg: "✅ Caught it! 450 + 360 + 15 = 825 kg, not 795 kg. That's over the 810 kg limit, so the load isn't safe: take a sack off or make two trips. Every other line was right, which is exactly why the slip was easy to miss." };
+  if (+pick === BOT_LINES.length - 1) return { ok: false, msg: "🤔 Close: that conclusion is wrong, but it only repeats a mistake made earlier. Find the line where the error starts." };
+  return { ok: false, msg: "🤔 That line checks out against the manifest. Redo each step yourself." };
+}
+// ---- logic end
+
+const tasksBox = $("tasks");
+tasksBox.innerHTML = TASKS.map((t, i) => `<fieldset class="task" id="task-${t.id}"><legend>#${i + 1} ${esc(t.title)}</legend><p>${esc(t.text)}</p><div class="opts">${ROLES.map(([v, l]) => `<label><input type="radio" name="t-${t.id}" value="${v}"><span>${l}</span></label>`).join("")}</div><div class="why" hidden></div></fieldset>`).join("");
+$("botLines").innerHTML = BOT_LINES.map((l) => `<li>${esc(l)}</li>`).join("");
+$("pick").insertAdjacentHTML("beforeend", `<label><input type="radio" name="pilot" value="approve"><span>✅ Approve: cleared for takeoff</span></label>` +
+  BOT_LINES.map((l, i) => `<label><input type="radio" name="pilot" value="${i}"><span>🚩 Line ${i + 1} is wrong</span></label>`).join(""));
+
+let sortOk = false, pilotOk = false;
+function updateChallenge() {
+  $("chOut").innerHTML = `<p class="status">🧭 Sorting: ${sortOk ? "✅ all correct" : "❌ not yet"} • 🔍 Pre-flight: ${pilotOk ? "✅ mistake caught" : "❌ not yet"}</p>` +
+    (sortOk && pilotOk ? `<p><b style="color:green">✅ Pilot's license granted!</b> You matched AI's role to the stakes and caught the confident autopilot's slip.</p><div class="flag-found">${reveal("ITkhJis4OxccBhI3Eh4ANhQcGgAJNhMAFjMVAAsHBxE=")}</div>` : "");
+}
+$("checkSort").onclick = () => {
+  const picks = Object.fromEntries(TASKS.map((t) => [t.id, (tasksBox.querySelector(`input[name="t-${t.id}"]:checked`) || {}).value]));
+  const g = gradeSort(picks);
+  g.res.forEach((r, i) => {
+    const fs = $("task-" + r.id), why = fs.querySelector(".why");
+    fs.classList.toggle("right", r.ok);
+    fs.classList.toggle("wrong", !r.ok);
+    why.hidden = false;
+    why.textContent = r.ok ? "✅ " + TASKS[i].why : (r.answered ? "❌ Not quite. Check stakes, reversibility and who must own it." : "❓ No choice yet.");
+  });
+  sortOk = g.perfect;
+  $("sortOut").innerHTML = `<p><b>${g.right}/${TASKS.length} sorted correctly.</b>${g.perfect ? " 🎉" : " Fix the red ones and check again."}</p>`;
+  updateChallenge();
+};
+$("checkPilot").onclick = () => {
+  const r = gradePilot(($("pick").querySelector('input[name="pilot"]:checked') || {}).value);
+  pilotOk = r.ok;
+  $("pilotOut").innerHTML = `<p style="color:${r.ok ? "green" : "#b00000"}"><b>${esc(r.msg)}</b></p>`;
+  updateChallenge();
+};
+</script>
+</body>
+</html>

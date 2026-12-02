@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission P2: Show, Don't Tell</title>
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; margin: 8px 0; }
+  .pool label { display: flex; gap: 8px; align-items: flex-start; padding: 6px; border: 2px dashed #bbb; min-height: 44px; cursor: pointer; font-size: .95rem; }
+  .pool input, .tagrow input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .pool code { background: #f0e6c8; padding: 1px 4px; font-family: "Courier New", monospace; }
+  .tagrow { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: bold; }
+  .prompt-box { background: #fffde0; border: 3px inset #aaa; font-family: "Courier New", monospace; padding: 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; max-height: 320px; overflow-y: auto; }
+  .notes { background: #fff0f0; border: 2px solid #b00000; padding: 6px 12px; margin: 8px 0; }
+  .notes ul { margin: 4px 0; padding-left: 20px; }
+  .counter-line { font-weight: bold; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .out-line.bad { color: #ff8080; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧝 MISSION P2 🧝 ••• THE ELF WHISPERER ACADEMY ••• SHOW, DON'T TELL ••• 3 TO 5 GOOD EXAMPLES BEAT 300 WORDS OF RULES ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION P2: SHOW, DON'T TELL</h1>
+  <div class="sub">Multishot prompting: teach by example</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-clear-direct.html">#P1</a><a href="02-examples.html">#P2</a><a href="03-xml-structure.html">#P3</a><a href="04-roles-format.html">#P4</a><a href="05-thinking-chaining.html">#P5</a><a href="06-hallucinations-evals.html">#P6</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>✉️ The Mailroom Mutiny</h2>
+    <p>Every December, millions of letters to Santa pour into the North Pole mailroom. SleighGPT sorts them. The rebels have taken over the mailroom terminal, and Rudolph wants the letters sorted <b>the rebel way</b>: one tidy line per letter, so the elves can scan a whole sack in seconds.</p>
+    <p>You could write a long paragraph describing the exact format you want. Or you could do what Anthropic's guide calls one of the most reliable ways to steer a model's format, tone and structure: <b>show it a few examples</b>. This is called <b>few-shot</b> or <b>multishot prompting</b>. Each example is a "shot": a sample input plus the exact answer you'd want.</p>
+    <div class="analogy">🍪 <b>Think of teaching a new elf to decorate cookies.</b> You could describe "a thin white zigzag, three dots, no sprinkles on the edges". Or you could put three finished cookies on the table and say "like these". But if all three are snowmen, don't be surprised when the new elf turns the reindeer cookies into snowmen too.</div>
+    <p>That last part is the catch. The model copies <i>everything</i> the examples have in common, including things you didn't mean. So Anthropic's guide says good examples are:</p>
+    <ul>
+      <li><b>Relevant:</b> they mirror your real task closely. (Fruit examples won't teach letter sorting.)</li>
+      <li><b>Diverse:</b> they cover edge cases and vary enough that the model doesn't pick up unintended patterns.</li>
+      <li><b>Structured:</b> each one is wrapped in <code>&lt;example&gt;</code> tags (and the set in <code>&lt;examples&gt;</code> tags), so the model can tell examples apart from instructions.</li>
+    </ul>
+    <p>How many? The guide's tip: <b>3 to 5 examples</b> for best results. And they should all use <b>the same format</b>, because a mixed format teaches a mixed format.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="mb-h">
+    <h3 id="mb-h">🧪 Demo: The Example Builder</h3>
+    <p>The instruction says the categories (<b>WISH</b>, <b>QUESTION</b>, <b>THANKS</b>, <b>WORRY</b>) but not the format. Tick examples from the pool to add them to the prompt, then watch how SleighGPT sorts 5 new letters. The goal format is <code>CATEGORY | short summary</code>.</p>
+    <p class="note">🤖 This SleighGPT is a pretend bot made of simple rules, so it runs in your browser. Real models behave similarly but less predictably.</p>
+    <p>Things to try: no examples at all. Only the three "red" wishes. Throw in the banana. Then build a set that covers every category.</p>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="demo-label">Example pool (letter → answer):</legend>
+      <div class="pool" id="pool"></div>
+    </fieldset>
+    <label class="tagrow"><input type="checkbox" id="tags"><span>Wrap examples in <code>&lt;example&gt;</code> tags inside <code>&lt;examples&gt;</code></span></label>
+    <p class="counter-line" id="count" aria-live="polite"></p>
+    <details>
+      <summary>👀 Show the full prompt</summary>
+      <div class="prompt-box" id="prompt"></div>
+    </details>
+    <p class="demo-label">SleighGPT sorts the 5 new letters:</p>
+    <div class="output" id="out" aria-live="polite"></div>
+    <p id="score" class="counter-line"></p>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>With zero examples, SleighGPT did the job, but chattily, in its own words, in a different shape each time. Add a few examples and the format snaps into place. That's the power: <b>examples steer format and tone more reliably than a description</b>.</p>
+    <p>But the demo also showed three ways examples backfire:</p>
+    <ul>
+      <li><b>Too similar:</b> three "red" wishes taught SleighGPT that wishes are red. Real models pick up accidental patterns like this (same length, same opening words, same category).</li>
+      <li><b>Missing cases:</b> a category it never saw got squeezed into one it had seen. Same for the edge case with several toys in one letter.</li>
+      <li><b>Mixed formats:</b> one sloppy example and the output turned sloppy too.</li>
+    </ul>
+    <div class="key">🔑 Key idea: a few well-chosen examples (the guide suggests 3 to 5) are one of the most reliable ways to steer a model. Make them relevant, diverse (cover every case, including edge cases), consistent in format, and wrapped in &lt;example&gt; tags.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: zero-shot, few-shot, and where the idea came from</summary>
+      <p><b>Shots.</b> "Zero-shot" means no examples, just the instruction. "One-shot" is one example, "few-shot" or "multishot" is several. Anthropic's tutorial uses these words too.</p>
+      <p><b>Learning without training.</b> Nothing about the model changes when you add examples. Its weights (Track 1, Missions W4 and W5) stay exactly the same. It just reads the examples as part of the text and continues the pattern. This is called <b>in-context learning</b>. The 2020 GPT-3 paper, "Language Models are Few-Shot Learners", made the idea famous: it showed a 175-billion-parameter model doing new tasks from a few demonstrations given purely as text, with no gradient updates or fine-tuning.</p>
+      <p><b>Let the model help.</b> Anthropic's guide suggests asking Claude to check your examples for relevance and diversity, or to write more examples based on your first few.</p>
+      <p><b>Examples vs instructions.</b> They work best together. The instruction says <i>what</i> to do (the categories); the examples show <i>what good looks like</i>. If your examples and instructions disagree, you're sending a confusing signal, so keep them consistent.</p>
+      <p><b>Why tags?</b> Without them, the example letters look just like the real letters you want sorted, and a model may treat an example as work to do. Mission P3 is all about tags.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=T9aRN5JkmL8" target="_blank" rel="noopener">AI prompt engineering: A deep dive</a>: Anthropic prompt writers talk through their habits, including how they use examples.</li>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=ysPbXH0LpIE" target="_blank" rel="noopener">Prompting 101 | Code w/ Claude</a>: a real prompt built step by step, so you can see where examples fit in.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a>: see "Use examples effectively" for the relevant/diverse/structured advice.</li>
+      <li>Anthropic: <a href="https://github.com/anthropics/prompt-eng-interactive-tutorial/blob/master/Anthropic%201P/07_Using_Examples_Few-Shot_Prompting.ipynb" target="_blank" rel="noopener">Interactive tutorial, Chapter 7: Using Examples (Few-Shot Prompting)</a>: includes an email-sorting exercise much like this mission.</li>
+      <li>Brown et al.: <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">Language Models are Few-Shot Learners (2020)</a>: the GPT-3 paper; the abstract alone is worth a read.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: The Perfect Example Set</h2>
+    <p>Rudolph will hand the mailroom keys only to a rebel who builds an example set that follows the guide. Use the Example Builder above. Your set must:</p>
+    <ol>
+      <li>have <b>3 to 5</b> examples,</li>
+      <li>be wrapped in <b>&lt;example&gt; tags</b>,</li>
+      <li>use <b>one consistent format</b> and only <b>relevant</b> examples,</li>
+      <li>be <b>diverse</b> enough that SleighGPT sorts <b>all 5 new letters</b> perfectly (no quirks copied, no category missing, edge case handled).</li>
+    </ol>
+    <button type="button" id="submit">📬 Send my example set to Rudolph</button>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="03-xml-structure.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Think back to the Example Builder: SleighGPT copies whatever your examples have in common, good or bad. Aim for 3 to 5 examples that share a format but differ in content.", "Read the notes under the output as you tick. Every category needs an example, the odd-format letter and the banana confuse the bot, and the <example> tags box matters.", "Use one example per category, and make your WISH example the letter that asks for several toys. Keep at most one red wish, and tick the tags box."];
+window.REINDEER_FACTS = [
+  ["Dasher", "The GPT-3 paper, \"Language Models are Few-Shot Learners\" (May 2020), showed a model doing new tasks from a few examples given purely as text, with no extra training."],
+  ["Prancer", "GPT-3 had 175 billion parameters. Its paper says that was 10 times more than any previous non-sparse language model."],
+  ["Vixen", "A \"shot\" is one example. Zero-shot means no examples, one-shot means one, few-shot means a handful."],
+  ["Comet", "Anthropic's prompting guide suggests 3 to 5 examples for best results."],
+  ["Cupid", "Anthropic's guide says you can ask Claude to check your examples for relevance and diversity, or to write more of them for you."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const CATS = ["WISH", "QUESTION", "THANKS", "WORRY"];
+const POOL = [
+  { id: "e1", cat: "WISH", letter: "Dear Santa, I want a red bike please!", ans: "WISH | red bike", red: true },
+  { id: "e2", cat: "WISH", letter: "Santa!!! A red sled is all I want!!!", ans: "WISH | red sled", red: true },
+  { id: "e3", cat: "WISH", letter: "Hi Santa, could I have a red scarf?", ans: "WISH | red scarf", red: true },
+  { id: "e4", cat: "QUESTION", letter: "Dear Santa, how do the reindeer fly?", ans: "QUESTION | how reindeer fly" },
+  { id: "e5", cat: "THANKS", letter: "Thank you for the jigsaw puzzle last year!", ans: "THANKS | last year's puzzle" },
+  { id: "e6", cat: "WORRY", letter: "We moved house. Will you still find me?", ans: "WORRY | moved house" },
+  { id: "e7", cat: "QUESTION", letter: "How old are you, Santa?", ans: "Category: question. Summary - asks Santa's age", messy: true },
+  { id: "e8", cat: "FRUIT", letter: "Banana", ans: "FRUIT | yellow", offtopic: true },
+  { id: "e9", cat: "THANKS", letter: "Thanks for the cocoa mug, I use it every day.", ans: "THANKS | cocoa mug" },
+  { id: "e10", cat: "WISH", letter: "I'd like a telescope, a puppy and some socks.", ans: "WISH | telescope, puppy, socks", multi: true },
+];
+const TESTS = [
+  { letter: "Dear Santa, I'd love a green dinosaur.", cat: "WISH", sum: "green dinosaur", chat: "Aww, this child would really love a green dinosaur! That sounds like a wish to me. 🦕" },
+  { letter: "Santa, do elves get holidays off?", cat: "QUESTION", sum: "elves' holidays", chat: "This one is a question. The child is curious whether elves get time off during the holidays." },
+  { letter: "Thanks for fixing my sled last year!", cat: "THANKS", sum: "fixed sled", chat: "What a polite kid! They are saying thank you because their sled was fixed last year." },
+  { letter: "My dog is scared of chimneys. Will you be quiet?", cat: "WORRY", sum: "scared dog", chat: "I'd say this is a worry. Their dog is frightened of chimneys and they hope Santa can be quiet." },
+  { letter: "I want skates and a kite!", cat: "WISH", sum: "skates, kite", one: "skates", chat: "Category: wish. They want skates and also a kite!" },
+];
+const INSTR = "Sort each letter to Santa into one category (WISH, QUESTION, THANKS or WORRY) and summarize it.";
+
+const poolBox = $("pool");
+POOL.forEach((e) => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" value="${e.id}"><span>"${esc(e.letter)}" → <code>${esc(e.ans)}</code></span>`;
+  poolBox.appendChild(l);
+});
+const chosen = () => POOL.filter((e) => poolBox.querySelector(`input[value="${e.id}"]`).checked);
+
+// rule-based SleighGPT: copies whatever the chosen examples have in common
+function simulate(sel, tags) {
+  if (!sel.length) return { lines: TESTS.map((t) => t.chat), extra: false };
+  const counts = {};
+  sel.forEach((e) => (counts[e.cat] = (counts[e.cat] || 0) + 1));
+  const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  const redQuirk = sel.filter((e) => e.red).length >= 2;
+  const multi = sel.some((e) => e.multi);
+  const messy = sel.some((e) => e.messy);
+  const fruit = sel.some((e) => e.offtopic);
+  const lines = TESTS.map((t, i) => {
+    let cat = counts[t.cat] ? t.cat : top;
+    if (fruit && i === 0) cat = "FRUIT"; // "green" looked like a fruit colour to it
+    let sum = t.one && !multi ? t.one : t.sum;
+    if (redQuirk && cat === "WISH") sum = sum.split(", ").map((s) => "red " + s.replace(/^green /, "")).join(", ");
+    if (messy && i % 2) return `Category: ${cat.toLowerCase()}. Summary - ${sum}`;
+    return `${cat} | ${sum}`;
+  });
+  // untagged examples blur into the real letters: it "sorts" the last example again
+  const extra = !tags;
+  if (extra) lines.unshift(sel[sel.length - 1].ans + "   (oops: that was an example, not a new letter)");
+  return { lines, extra };
+}
+const isRight = (line, t) => line === `${t.cat} | ${t.sum}`;
+
+function buildPrompt(sel, tags) {
+  const ex = sel.map((e) => (tags ? `<example>\nLetter: ${e.letter}\nAnswer: ${e.ans}\n</example>` : `Letter: ${e.letter}\nAnswer: ${e.ans}`));
+  const exBlock = sel.length ? (tags ? `<examples>\n${ex.join("\n")}\n</examples>` : ex.join("\n\n")) : "";
+  return [INSTR, exBlock, "Now sort these letters:", ...TESTS.map((t) => "Letter: " + t.letter)].filter(Boolean).join("\n\n");
+}
+
+function problems(sel, tags) {
+  const p = [];
+  const cats = new Set(sel.map((e) => e.cat));
+  if (sel.length < 3) p.push(`Only ${sel.length} example${sel.length === 1 ? "" : "s"}: the guide suggests 3 to 5.`);
+  if (sel.length > 5) p.push(`${sel.length} examples: more than the guide's 3 to 5.`);
+  if (sel.length && !tags) p.push("Examples aren't wrapped in <example> tags, so they blur into the real letters.");
+  const missing = CATS.filter((c) => !cats.has(c));
+  if (sel.length && missing.length) p.push(`No example for: ${missing.join(", ")}. Those letters get squeezed into a category it has seen.`);
+  if (sel.filter((e) => e.red).length >= 2) p.push("Several near-identical \"red\" wishes: SleighGPT copies the quirk and paints every wish red.");
+  if (sel.some((e) => e.messy)) p.push("One example uses a different format, so the output format wobbles.");
+  if (sel.some((e) => e.offtopic)) p.push("The banana example isn't relevant to letters, and it confused the bot.");
+  if (sel.length && !sel.some((e) => e.multi)) p.push("No example shows a letter with several wishes (an edge case), so it only keeps the first toy.");
+  return p;
+}
+
+function render() {
+  const sel = chosen(), tags = $("tags").checked;
+  $("prompt").textContent = buildPrompt(sel, tags);
+  $("count").textContent = `Examples in prompt: ${sel.length}`;
+  const { lines, extra } = simulate(sel, tags);
+  const body = extra ? lines.slice(1) : lines;
+  const ok = body.filter((l, i) => isRight(l, TESTS[i])).length;
+  $("out").innerHTML = lines.map((l, i) => {
+    const t = TESTS[extra ? i - 1 : i];
+    return `<div class="out-line${t && isRight(l, t) ? "" : " bad"}">${esc(l)}${t && isRight(l, t) ? " ✅" : " ❌"}</div>`;
+  }).join("");
+  $("score").textContent = `Letters sorted in the right format: ${ok} out of 5${extra ? ", plus one bogus extra line" : ""}.`;
+  const p = problems(sel, tags);
+  $("notes").innerHTML = sel.length
+    ? (p.length ? `<b>What the bot picked up:</b><ul>${p.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<b>No problems spotted. 🎉</b>")
+    : "<b>No examples yet:</b> SleighGPT is guessing the format, so it chats in its own words.";
+  $("chOut").innerHTML = "";
+}
+poolBox.onchange = render;
+$("tags").onchange = render;
+render();
+
+function setPasses(sel, tags) {
+  if (sel.length < 3 || sel.length > 5 || !tags) return false;
+  if (sel.some((e) => e.messy || e.offtopic)) return false;
+  const { lines, extra } = simulate(sel, tags);
+  return !extra && lines.length === 5 && lines.every((l, i) => isRight(l, TESTS[i]));
+}
+$("submit").onclick = () => {
+  const sel = chosen(), tags = $("tags").checked;
+  const box = $("chOut");
+  if (!setPasses(sel, tags)) {
+    const p = problems(sel, tags);
+    box.innerHTML = `<p><b style="color:#b00000">❌ Rudolph shakes his head.</b> ${p.length ? "Fix these first:" : ""}</p>${p.length ? `<ul>${p.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+    return;
+  }
+  box.innerHTML = `<p><b style="color:green">✅ Perfect sorting! ${sel.length} relevant, diverse, consistently formatted examples in &lt;example&gt; tags.</b> The mailroom is ours.</p>
+    <div class="flag-found">${reveal("ITkhJis4OxcRARUNFjMRBjgOGhoANgIQEgEVBQIbDg==")}</div>`;
+};
+</script>
+</body>
+</html>

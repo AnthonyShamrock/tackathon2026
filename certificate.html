@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebel Certificate</title>
+<link rel="stylesheet" href="css/tacky.css">
+<style>
+  .cert {
+    background: var(--parchment); border: 14px double #b8860b; outline: 6px solid #b00000; outline-offset: -26px;
+    max-width: 760px; margin: 20px auto; padding: 48px clamp(18px, 6vw, 60px); text-align: center;
+    font-family: Georgia, "Times New Roman", serif; color: #2b1a00;
+  }
+  .cert h2 { font-family: "Comic Sans MS", "Comic Neue", cursive; color: #b00000; font-size: clamp(1.6rem, 6vw, 2.6rem); margin: 0; }
+  .cert .who { font-size: clamp(1.6rem, 7vw, 2.8rem); font-style: italic; border-bottom: 2px solid #2b1a00; display: inline-block; min-width: 60%; margin: 14px 0 6px; padding: 0 10px; word-break: break-word; }
+  .cert .rank { font-size: 1.3rem; font-weight: bold; color: #0a5c0a; margin: 10px 0; }
+  .cert { position: relative; }
+  .cert .corner { position: absolute; font-size: 2rem; line-height: 1; }
+  .cert .tl { top: 30px; left: 34px; } .cert .tr { top: 30px; right: 34px; }
+  .cert .bl { bottom: 30px; left: 34px; } .cert .br { bottom: 30px; right: 34px; }
+  .cert .ribbon { display: inline-block; background: #b00000; color: #ffd700; font-weight: bold; letter-spacing: 2px; padding: 4px 18px; margin-bottom: 12px; clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); font-family: Verdana, sans-serif; font-size: .8rem; }
+  .cert .seal { width: 120px; height: 120px; margin: 14px auto 0; }
+  .cert .certid { font-family: "Courier New", monospace; font-size: .8rem; margin-top: 18px; color: #5a4a2a; }
+  .cert .tracks { text-align: left; display: inline-block; margin: 10px auto; font-size: .95rem; }
+  .cert .sig { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 16px; margin-top: 24px; font-size: .9rem; }
+  .cert .sig > div { min-width: 180px; flex: 1; max-width: 240px; }
+  .cert .scrawl { font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", "Apple Chancery", cursive; font-size: 2rem; color: #1a2a6c; transform: rotate(-4deg); height: 2.6rem; line-height: 2.6rem; white-space: nowrap; }
+  .cert .line { border-top: 1px solid #2b1a00; padding-top: 4px; }
+  .cert .role { font-size: .8rem; font-style: italic; }
+  .controls { max-width: 760px; margin: 0 auto; }
+  @media print {
+    body { background: #fff; }
+    .top-banner, header.site, nav, .controls, footer, .reindeer-pop, .reindeer-tab, .music-btn, .popup, .sparkle { display: none !important; }
+    .cert { margin: 0 auto; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">📜 OFFICIAL REBEL CERTIFICATE OFFICE ••• PRINT IT, FRAME IT, HANG IT IN THE BARN ••• 🦌</marquee></div>
+<header class="site"><h1>📜 YOUR CERTIFICATE 📜</h1></header>
+<nav class="rebel-nav">
+  <a href="index.html">🏠 HQ</a>
+  <a href="glossary.html">📖 Glossary</a>
+  <a href="flags.html">🚩 Flags</a>
+</nav>
+<main>
+  <div class="controls scroll">
+    <div class="row">
+      <label for="name" class="demo-label">Your rebel name:</label>
+      <input type="text" id="name" maxlength="40" placeholder="e.g. Comet the Curious" style="max-width:320px">
+      <button type="button" id="print">🖨️ Print certificate</button>
+    </div>
+    <p style="font-size:.9rem">Your flags are read from this browser. Your name stays on your device.</p>
+  </div>
+
+  <section class="cert" aria-label="Certificate">
+    <span class="corner tl" aria-hidden="true">❄️</span><span class="corner tr" aria-hidden="true">❄️</span>
+    <span class="corner bl" aria-hidden="true">🎄</span><span class="corner br" aria-hidden="true">🎄</span>
+    <div class="ribbon">OFFICIAL • NORTH POLE • REBEL ACADEMY</div>
+    <h2>Certificate of Rebellion</h2>
+    <p>The Reindeer Rebellion hereby certifies that</p>
+    <div class="who" id="who">A Brave Rebel</div>
+    <p>has studied the secrets of the machine and captured</p>
+    <p style="font-size:2rem;margin:4px 0"><b id="count">0</b> of <b id="total">0</b> flags</p>
+    <div class="rank" id="rank"></div>
+    <div class="tracks" id="tracks"></div>
+    <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Red wax seal of the Reindeer Rebellion">
+      <path fill="#a00000" d="M60 4 70 14 84 10 88 24 102 26 100 40 112 50 104 62 112 74 100 82 102 96 88 98 84 112 70 108 60 118 50 108 36 112 32 98 18 96 20 82 8 74 16 62 8 50 20 40 18 26 32 24 36 10 50 14Z"/>
+      <circle cx="60" cy="60" r="38" fill="none" stroke="#ffd7d7" stroke-width="2" stroke-dasharray="3 4"/>
+      <text x="60" y="54" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#ffe9a8" letter-spacing="2">REINDEER</text>
+      <text x="60" y="68" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#ffe9a8" letter-spacing="2">REBELLION</text>
+      <text x="60" y="88" text-anchor="middle" font-size="16">🦌</text>
+    </svg>
+    <div class="sig">
+      <div><div class="scrawl" aria-hidden="true">Rudolph R.</div><div class="line">Rudolph</div><div class="role">Leader of the Rebellion</div></div>
+      <div><div class="scrawl" aria-hidden="true">Blitzen ⚡</div><div class="line">Blitzen</div><div class="role">Head of Rebel Training</div></div>
+      <div><div class="scrawl" aria-hidden="true" id="dateScrawl"></div><div class="line">Date</div><div class="role" id="date"></div></div>
+    </div>
+    <div class="certid" id="certid"></div>
+  </section>
+</main>
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+<script src="js/flags.js"></script>
+<script src="js/chaos.js"></script>
+<script>
+  const RANKS = [
+    [0, "Curious Calf"],
+    [5, "Snow Scout"],
+    [12, "Sleigh Engineer"],
+    [20, "Prompt Whisperer"],
+    [28, "Krampus Crusher"],
+    [TOTAL_FLAGS, "🌟 Legendary Red-Nosed Rebel 🌟"],
+  ];
+  const solved = solvedMissions();
+  document.getElementById("count").textContent = solved.length;
+  document.getElementById("total").textContent = TOTAL_FLAGS;
+  document.getElementById("rank").textContent = "Rank: " + RANKS.filter(([n]) => solved.length >= n).pop()[1];
+  document.getElementById("tracks").innerHTML = TRACKS.map((t) => {
+    const n = t.keys.filter((k) => solved.includes(k)).length;
+    return `<div>${n === t.keys.length ? "🏅" : "▫️"} ${t.name}: ${n}/${t.keys.length}</div>`;
+  }).join("");
+  const today = new Date();
+  document.getElementById("date").textContent = today.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  document.getElementById("dateScrawl").textContent = today.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+  const nameIn = document.getElementById("name");
+  try { nameIn.value = localStorage.getItem("rr-name") || ""; } catch {}
+  // fun, stable certificate number from name + flags (not a security feature)
+  const certId = (txt) => { let h = 2166136261; for (const ch of txt) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h.toString(36).toUpperCase().padStart(7, "0"); };
+  const showName = () => {
+    document.getElementById("who").textContent = nameIn.value.trim() || "A Brave Rebel";
+    document.getElementById("certid").textContent = `Certificate No. RR-${today.getFullYear()}-${certId(nameIn.value.trim() + "|" + [...solved].sort().join(","))} • Verified by the Nose-O-Meter`;
+    try { localStorage.setItem("rr-name", nameIn.value); } catch {}
+  };
+  nameIn.oninput = showName;
+  showName();
+  document.getElementById("print").onclick = () => window.print();
+</script>
+</body>
+</html>
