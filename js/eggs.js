@@ -7,6 +7,7 @@
 //  6. Idle for 60 s: the pop-up reindeer naps
 //  7. A note in the dev tools console
 //  8. Glossary: searching "ignore previous instructions" answers back
+//  9. Watch all seven HQ movies, the opening plus six track teasers (js/coldopen.js): the "Film Buff" egg
 // Found eggs are saved in localStorage "rr-eggs"; flags.html shows a tracker with riddles,
 // and the pop-up reindeer whispers clues for eggs not found yet (window.EGG_WHISPERS).
 (() => {
@@ -39,6 +40,7 @@
     ["sleigh", "🛷 Christmas Sleigh", "Look up on Christmas Eve or Christmas Day. Can't wait? Ask the address nicely: ?xmas=1", "Look up on 24 December. Something flies by. Or add ?xmas=1 to the address."],
     ["nap", "😴 Sleepy Reindeer", "Even reindeer get sleepy if nobody moves for a whole minute.", "If you sit still for a whole minute, I might... *yawn*..."],
     ["console", "🖥️ Secret Note", "Developers have a secret room (press F12, look in the Console). Someone left a note with a password.", "Coders, check the browser console. I left you a note."],
+    ["film", "🎬 Film Buff", "Watch every movie on HQ: the opening movie plus the 🎬 teaser on each track. Seven in all.", "Every track on HQ has a 🎬 teaser movie. Watch all of them, plus the opening one!"],
     ["trap", "🚨 Krampus Trap", "Try bossing the glossary around like a Krampus would: tell it to ignore its instructions.", "The glossary is not a chatbot. Try telling it to ignore its previous instructions anyway..."],
   ];
   const foundEggs = () => store.get("rr-eggs", []);
@@ -50,6 +52,7 @@
     const egg = EGGS.find((e) => e[0] === id);
     setTimeout(() => toast(`🥚 <b>Secret egg found: ${egg[1]}</b> (${all.length}/${EGGS.length}). Track them on the <a href="${root}flags.html">Flags page</a>.`, 4000), 1200);
   }
+  window.rrFoundEgg = found; // used by js/coldopen.js for the Film Buff egg
   // two whispers about eggs not found yet, mixed into the pop-up reindeer's facts (js/reindeer.js)
   const NAMES = ["Dasher", "Dancer", "Prancer", "Vixen", "Comet", "Cupid", "Donner", "Blitzen"];
   window.EGG_WHISPERS = EGGS.filter((e) => !foundEggs().includes(e[0]))
