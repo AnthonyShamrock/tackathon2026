@@ -52,6 +52,11 @@
   .door.boss .panel { background: repeating-linear-gradient(45deg, rgba(255,0,0,.25) 0 10px, transparent 10px 20px), #000; }
   .door.boss .panel::before { content: "👹"; }
   .door.boss .panel .n { font-size: 2.6rem; }
+  /* easter egg: now and then a reindeer peeks out from behind a door you hover */
+  .peek { position: absolute; right: -16px; bottom: 18px; z-index: 5; pointer-events: none; display: flex; align-items: flex-end; gap: 2px; animation: peek 1.8s ease forwards; }
+  .peek .deer { font-size: 2.4rem; line-height: 1; filter: drop-shadow(2px 2px 0 #000); }
+  .peek .say { position: absolute; bottom: 100%; right: 0; white-space: nowrap; background: #fff; color: #000; border: 2px solid #000; border-radius: 10px; padding: 1px 6px; font: bold .7rem "Comic Sans MS", "Comic Neue", cursive; }
+  @keyframes peek { 0% { transform: translateX(-26px) scale(.2) rotate(-20deg); opacity: 0; } 18%, 80% { transform: none; opacity: 1; } 100% { transform: translateX(-26px) scale(.2); opacity: 0; } }
   .dock { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; padding: 4px 10px 12px; background: linear-gradient(#14532d, #0a2e18); border-top: 3px solid var(--gold); box-shadow: 0 4px 0 #000; transform: translateY(-130%); transition: transform .35s ease; }
   .dock::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(45deg, #fff 0 8px, #d00000 8px 16px); }
   .dock.show { transform: none; }
@@ -82,7 +87,7 @@
 
 <header class="site">
   <h1>🎁 REBEL ADVENT CALENDAR 🎁</h1>
-  <div class="sub"><span class="wobble">🦌</span> Behind every door: one piece of how AI <i>actually</i> works <span class="wobble">🦌</span></div>
+  <div class="sub"><button type="button" id="boop" aria-label="Boop Rudolph's nose">🔴</button><span class="wobble">🦌</span> Behind every door: one piece of how AI <i>actually</i> works <span class="wobble">🦌</span></div>
 </header>
 
 <nav class="rebel-nav" aria-label="Tracks">
@@ -169,6 +174,7 @@
 <script src="js/flags.js"></script>
 <script src="js/chaos.js"></script>
 <script src="js/reindeer.js"></script>
+<script src="js/eggs.js"></script>
 <script src="js/missions.js"></script>
 <script>
   const solved = solvedMissions();
@@ -201,6 +207,23 @@
   for (const [id, [dir, list]] of Object.entries(MAPS))
     document.getElementById(id).innerHTML = list.map(([key, file, name, desc]) => door(key, `${dir}/${file}.html`, name, desc)).join("");
   document.getElementById("mapB").innerHTML = door("BOSS", "boss/final-boss.html", "SleighGPT Unleashed", "The final showdown", " boss");
+
+  // Easter egg: hovering a closed door sometimes makes a reindeer peek out. Purely decorative.
+  const LINES = ["Boo!", "Psst, wrong door!", "Shh, hiding from SleighGPT", "Got a carrot?", "Merry hacking!", "Beep beep! 🔴", "Not this one...", "Rudolph sent me"];
+  let lastPeek = 0;
+  document.addEventListener("mouseover", (e) => {
+    const d = e.target.closest(".door");
+    if (!d || d.contains(e.relatedTarget) || d.classList.contains("open") || d.querySelector(".peek")) return;
+    if (Date.now() - lastPeek < 3000 || Math.random() > 0.15) return; // rare on purpose
+    lastPeek = Date.now();
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const p = document.createElement("span");
+    p.className = "peek";
+    p.setAttribute("aria-hidden", "true");
+    p.innerHTML = `<span class="say">${pick(LINES)}</span><span class="deer">🦌</span>`;
+    d.appendChild(p);
+    setTimeout(() => p.remove(), 1900);
+  });
 </script>
 </body>
 </html>

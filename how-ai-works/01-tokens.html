@@ -119,6 +119,7 @@
 <script src="../js/flags.js"></script>
 <script src="../js/chaos.js"></script>
 <script src="../js/reindeer.js"></script>
+<script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
 window.HINTS = ["Remember: a model never sends words, only token IDs. Decoding just means looking each ID up in the codebook and swapping it back for its token.","Go through the intercepted IDs one at a time, left to right, and find each one in the stolen codebook. Ignore codebook tokens whose IDs never show up: they're the decoys.","Glue the tokens together with no spaces. ID 62 is an underscore, 90 and 92 are the curly braces, so you'll end up with RUDOLPH{ followed by five little words joined by underscores."];

@@ -12,7 +12,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   const pageKey = location.pathname.replace(/^.*\/([^/]+\/[^/]+)$/, "$1");
-  const carrots = () => START + solvedMissions().length - store.get("rr-carrots-spent", 0);
+  const carrots = () => START + solvedMissions().length + store.get("rr-golden", []).length - store.get("rr-carrots-spent", 0); // golden carrots: js/eggs.js
 
   const box = document.createElement("div");
   box.className = "hint-box";

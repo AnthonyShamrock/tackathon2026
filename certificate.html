@@ -96,6 +96,10 @@
   const solved = solvedMissions();
   document.getElementById("count").textContent = solved.length;
   document.getElementById("total").textContent = TOTAL_FLAGS;
+  // easter egg badge (js/eggs.js golden carrot hunt)
+  let golden = [];
+  try { golden = JSON.parse(localStorage.getItem("rr-golden") || "[]"); } catch {}
+  if (golden.length >= 5) document.getElementById("tracks").insertAdjacentHTML("afterend", '<div class="rank">🥕 Carrot Hunter: found every golden carrot</div>');
   document.getElementById("rank").textContent = "Rank: " + RANKS.filter(([n]) => solved.length >= n).pop()[1];
   document.getElementById("tracks").innerHTML = TRACKS.map((t) => {
     const n = t.keys.filter((k) => solved.includes(k)).length;

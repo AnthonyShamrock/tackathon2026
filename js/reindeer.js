@@ -71,7 +71,7 @@
   // Track 2/3 pages set window.REINDEER_FACTS = [["Name", "fact"], ...] in their own script.
   const topic = () => window.REINDEER_FACTS || (m ? FACTS[Number(m[1])] : []) || [];
   const facts = [];
-  const fill = () => { if (!facts.length) facts.push(...topic(), ...FACTS[0].slice(0, 3)); };
+  const fill = () => { if (!facts.length) facts.push(...topic(), ...FACTS[0].slice(0, 3), ...(window.EGG_WHISPERS || [])); }; // whispers: js/eggs.js
 
   let hidden = false;
   try { hidden = sessionStorage.getItem("rr-shoo") === "1"; } catch {}
