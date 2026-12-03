@@ -54,7 +54,7 @@
   .co .meter { position: absolute; left: 50%; transform: translateX(-50%); width: min(80vw, 360px); background: #000; border: 3px solid #33ff33; color: #33ff33; font: bold .9rem "Courier New", monospace; padding: 6px 10px; z-index: 5; opacity: 0; transition: opacity .3s; }
   .co .meter.on { opacity: 1; }
   .co .meter i { display: block; height: 10px; margin-top: 4px; background: repeating-linear-gradient(90deg, #33ff33 0 10px, transparent 10px 13px); width: 0; transition: width 1.4s linear; }
-  .co .stamp { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(4) rotate(-14deg); opacity: 0; color: #d00000; border: 6px solid #d00000; border-radius: 10px; padding: 4px 16px; font: bold clamp(1.6rem, 7vw, 3rem) Impact, "Arial Black", sans-serif; letter-spacing: 3px; background: rgba(255,255,255,.85); white-space: nowrap; z-index: 8; transition: transform .3s cubic-bezier(.2,1.6,.5,1), opacity .15s; }
+  .co .stamp { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(4) rotate(-14deg); opacity: 0; color: #d00000; border: 6px solid #d00000; border-radius: 10px; padding: 4px 16px; font: bold clamp(1.6rem, 7vw, 3rem) Impact, "Arial Black", sans-serif; letter-spacing: 3px; background: rgba(255,255,255,.85); width: max-content; max-width: 80vw; text-align: center; line-height: 1.1; z-index: 8; transition: transform .3s cubic-bezier(.2,1.6,.5,1), opacity .15s; }
   .co .stamp.on { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-14deg); }
   .co .err { position: absolute; left: 50%; top: 70%; transform: translateX(-50%); width: min(92vw, 560px); color: #ff3030; background: #000; border: 3px solid #ff3030; padding: 4px 8px; font: bold clamp(.9rem, 3.4vw, 1.2rem) "Courier New", monospace; text-align: center; z-index: 6; }
   .co .spark { position: absolute; font-size: 2rem; z-index: 6; animation: co-spark .7s ease-out forwards; }
@@ -105,6 +105,10 @@
     bubbleEl?.remove();
     const b = (bubbleEl = add(`<div class="bubble ${kind}" style="left:${x}%;top:${y}%"></div>`));
     b.textContent = text;
+    // keep the bubble on screen: clamp its centre and top so it never pokes past the edges on phones
+    const vw = co.clientWidth, w = b.offsetWidth, h = b.offsetHeight, m = 8;
+    b.style.left = Math.min(Math.max(x / 100 * vw, w / 2 + m), vw - w / 2 - m) + "px";
+    b.style.top = Math.max(y / 100 * co.clientHeight, h + m) + "px";
     later(() => b.classList.add("on"));
   };
   const hush = () => { bubbleEl?.remove(); bubbleEl = null; };
