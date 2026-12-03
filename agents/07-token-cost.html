@@ -51,7 +51,7 @@
     </ul>
     <p>The fixes:</p>
     <ul>
-      <li><b>🧊 Prompt caching.</b> If the start of your prompt is <i>exactly the same</i> as last time, the service can reuse its work. On Anthropic's API (as of late 2026), reading from the cache costs about <b>a tenth</b> of the normal input price on most models (a few newer ones charge even less). Writing to the 5-minute cache costs about <b>1.25 times</b> the normal price the first time, so it pays off after just one reuse.</li>
+      <li><b>🧊 Prompt caching.</b> If the start of your prompt is <i>exactly the same</i> as last time, the service can reuse its work. On Anthropic's API (as of late 2026), reading from the cache costs about <b>a tenth</b> of the normal input price on most models, and the newest models charge even less (a twentieth or a fortieth). Writing to the 5-minute cache costs about <b>1.25 times</b> the normal price the first time, so it pays off after just one reuse.</li>
       <li><b>⚠️ The catch: it must match exactly, from the top.</b> You mark a <b>cache breakpoint</b>, and everything above it must be 100 percent identical to last time. If one thing above the line changes (like today's date and time), there's no match and you pay the write price again. So: <b>stable stuff at the top, changing stuff below the line.</b></li>
       <li><b>📏 Too small to cache.</b> Each model has a minimum size for a cached chunk: from 512 to 4,096 tokens depending on the model (as of late 2026). A tiny prefix just gets billed normally.</li>
       <li><b>✂️ Squeeze old turns.</b> Replace old messages with a short summary (G5 called this compaction). Fewer tokens resent every turn.</li>
@@ -136,7 +136,7 @@
 window.HINTS = ["Every turn resends everything. Find the biggest thing that never changes and stop paying full price for it, without throwing it away: the bot needs it to answer.","A cache only hits if everything above the breakpoint is identical every turn, and too-small chunks can't be cached. Anything that changes each turn must sit below the line. And the old chat keeps growing too.","Put the rules and the handbook at the top, the breakpoint right after them, and today's date below the line. Keep all three switched on, turn on Summarize old turns, then type the meter's total."];
 window.REINDEER_FACTS = [
   ["Dasher", "On Anthropic's current models, an output token costs about 5 times as much as an input token (as of late 2026)."],
-  ["Vixen", "Reading from Anthropic's prompt cache costs about a tenth of the normal input price on most models. A few newer ones charge even less."],
+  ["Vixen", "Reading from Anthropic's prompt cache costs about a tenth of the normal input price on most models, and the newest ones charge even less."],
   ["Comet", "Writing to the 5-minute cache costs about 1.25 times normal input, so it pays for itself after one cache read."],
   ["Cupid", "By default the Claude Messages API is stateless: the app sends the whole conversation again with every request."],
   ["Donner", "A cache hit needs the prompt to match 100 percent up to the breakpoint. A changing timestamp above the line means no hit."],

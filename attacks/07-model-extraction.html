@@ -92,7 +92,7 @@
       <li><b>Terms of service, enforced.</b> Major providers forbid using outputs to build competing models. Anthropic's Commercial Terms (June 2025) say customers may not "access the Services to build a competing product or service, including to train competing AI models". OpenAI's Terms of Use (January 2026) forbid users to "Use Output to develop models that compete with OpenAI." Terms let a provider suspend the ring once it's found.</li>
       <li><b>Account verification.</b> Throwaway accounts are cheap. Checking who's behind new or high-volume accounts makes it harder to spin up 24,000 of them.</li>
       <li><b>Watermarking and fingerprinting outputs.</b> Hidden statistical marks in generated text can help show later that a model was trained on your outputs. OWASP suggests watermarking "to embed and detect unauthorized use of LLM outputs." It's a tracing tool, not a lock: it doesn't stop the copying by itself.</li>
-      <li><b>Share less detail.</b> OWASP also suggests limiting extra data an API returns, such as token probabilities (logprobs) and logit bias settings. The 2024 attack relied on exactly those.</li>
+      <li><b>Share less detail.</b> OWASP also suggests limiting extra data an API returns, such as token probabilities (logprobs) and logit bias settings. The 2024 attack mainly used those features; without them it still works, but costs much more.</li>
     </ul>
     <p>And don't overcorrect. Busy apps, batch jobs and researchers running benchmarks are good customers. A defense that blocks all of them hurts the North Pole more than the Copycat Elf.</p>
   </section>

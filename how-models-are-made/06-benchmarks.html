@@ -95,7 +95,7 @@
     <ul>
       <li><b>Hold some questions back.</b> Researchers who built GSM1k (Zhang et al., 2024), a fresh set of grade-school maths problems written to match the popular GSM8k benchmark, found accuracy drops of up to about 8 percent for some models, and signs of overfitting in several model families. Many frontier models showed little sign of it.</li>
       <li><b>Test your own job.</b> Anthropic's guide to building evals says to "design evals that mirror your real-world task distribution", including edge cases.</li>
-      <li><b>Read the model card.</b> Hugging Face puts a model card on every model page and asks it to cover intended uses, limitations, training data and evaluation results. If a card doesn't say how the model was tested, or what it was trained on, treat its scores with care.</li>
+      <li><b>Read the model card.</b> Hugging Face shows each model's card (its README.md) on the model page and asks it to cover intended uses, limitations, training data and evaluation results. If a card doesn't say how the model was tested, or what it was trained on, treat its scores with care.</li>
     </ul>
     <div class="key">🔑 Key idea: a benchmark score can be inflated when the test questions leaked into the training data (contamination). Pick models with your own held-out eval: fresh or reworded questions the model can't have memorized, covering every skill your job needs. And read the model card for intended use, training data and known limits.</div>
 

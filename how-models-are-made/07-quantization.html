@@ -44,7 +44,7 @@
       <tr><td>8 (INT8)</td><td>1</td><td>about 7 GB</td></tr>
       <tr><td>4 (INT4)</td><td>0.5</td><td>about 3.5 GB</td></tr>
     </table></div>
-    <p><b>Quantization</b> means storing each weight with fewer bits: rounding it to one of a small set of levels. With b bits (one bit for the sign), the levels are the whole numbers from -(2<sup>b-1</sup>-1) up to +(2<sup>b-1</sup>-1). For 4 bits that's -7 to +7. To fit a layer's weights onto those levels, we use one <b>scale</b> per layer:</p>
+    <p><b>Quantization</b> means storing each weight with fewer bits: rounding it to one of a small set of levels. In the symmetric scheme used here, b bits give the whole numbers from -(2<sup>b-1</sup>-1) up to +(2<sup>b-1</sup>-1). For 4 bits that's -7 to +7 (true 4-bit integers also have -8, which this scheme leaves unused). To fit a layer's weights onto those levels, we use one <b>scale</b> per layer:</p>
     <pre class="readout">scale = max|w| / (2^(b-1) - 1)     the biggest weight lands on the top level
 q     = round(w / scale)            the small whole number we store
 w'    = q × scale                   the weight the model actually uses</pre>
@@ -80,8 +80,8 @@ w'    = q × scale                   the weight the model actually uses</pre>
   <section class="scroll">
     <h2>🤔 Why It Matters</h2>
     <p>Quantization is why you can run an open-weights model on a laptop or phone at all. Apple, for example, wrote in 2024 that its roughly 3-billion-parameter on-device model uses a mix of 2-bit and 4-bit weights, averaging about 3.7 bits per weight. Fewer bits also means less data to move from memory for every token, which usually makes generation faster.</p>
-    <p>Researchers found that the outliers are not random noise. In 2022, Dettmers et al. (<b>LLM.int8()</b>) reported that large transformers develop a few "outlier features" with huge values that matter a lot for quality. Their fix: do more than 99.9% of the multiplications in 8-bit and the outlier part in 16-bit, which roughly halves memory compared with 16-bit, with no loss in quality even at 175 billion parameters.</p>
-    <p>Going to 4 bits takes cleverer tricks. <b>GPTQ</b> (Frantar et al., 2022) quantizes weights to 3 or 4 bits and adjusts the remaining weights to make up for each rounding error, quantizing a 175-billion-parameter model in about four GPU hours. <b>AWQ</b> (Lin et al., 2023) found that protecting just 1% of "salient" weights, chosen by looking at the activations, greatly reduces the error.</p>
+    <p>Outliers matter in real models too. In 2022, Dettmers et al. (<b>LLM.int8()</b>) found that large transformers develop a few "outlier features": huge values in the activations flowing between layers, which matter a lot for quality. Their fix: do more than 99.9% of the multiplications in 8-bit and the outlier part in 16-bit, which roughly halves memory compared with 16-bit, with no loss in quality even at 175 billion parameters.</p>
+    <p>Going to 4 bits takes cleverer tricks. <b>GPTQ</b> (Frantar et al., 2022) quantizes weights to 3 or 4 bits and adjusts the remaining weights to make up for each rounding error, quantizing a 175-billion-parameter model in about four GPU hours. <b>AWQ</b> (Lin et al., 2023) found that protecting just 1% of "salient" weights, chosen by looking at the activations, greatly reduces the error. It protects them by scaling them up rather than storing them at higher precision.</p>
     <div class="key">🔑 Key idea: quantization stores each weight with fewer bits (16 → 8 → 4 → 2), shrinking memory and speeding things up at some cost in accuracy. The scale is set by the biggest weight, so a few outliers can wreck a layer; good methods treat them specially.</div>
 
     <details class="deeper">
