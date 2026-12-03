@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission A2: The Poisoned Letter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .atlas-map { background: #fff; border: 3px solid #000; padding: 8px 12px; margin: 0 0 16px; font-family: Verdana, sans-serif; line-height: 1.6; }
@@ -24,7 +25,7 @@
   .log .good { color: #ffd700; font-weight: bold; }
   .trifecta { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin: 10px 0; }
   .trifecta div { background: #fff; border: 3px solid #c00; padding: 8px; text-align: center; }
-  .quiz select { font-size: 1rem; padding: 6px; max-width: 100%; min-height: 44px; }
+  .quiz input { font-size: 1rem; padding: 6px; width: 100%; box-sizing: border-box; min-height: 44px; }
   .quiz label { display: block; font-weight: bold; color: #b00000; margin-top: 10px; }
 </style>
 </head>
@@ -36,7 +37,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a>
+  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a><a href="07-model-extraction.html">#A7</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -140,7 +141,7 @@
     <p>These are sanctioned places built for practice; only attack systems you're explicitly invited to test.</p>
     <ul>
       <li>PortSwigger Web Security Academy: <a href="https://portswigger.net/web-security/llm-attacks" target="_blank" rel="noopener">Web LLM attacks</a>: free hands-on labs on attacking LLMs built into web apps, including indirect prompt injection.</li>
-      <li>Lakera <a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Gandalf</a>: the classic password game; Lakera's play site also has "Agent Breaker" for attacking AI agents.</li>
+      <li>Lakera <a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Gandalf: Agent Breaker</a>: hack practice AI apps and agents level by level.</li>
       <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes.</li>
     </ul>
   </section>
@@ -148,14 +149,16 @@
   <section class="scroll">
     <h2>🚩 Flag Challenge: Find the Poison</h2>
     <p><b>Practice only on this toy bot or on sanctioned playgrounds.</b></p>
-    <p>Santa wants a full incident report. Use the <b>lens</b> in Demo 1 and the assistant log in Demo 2, then answer all three questions.</p>
+    <p>Santa wants a full incident report, and it needs two things only the demos can give you:</p>
+    <ol>
+      <li>The outside address the hidden order tried to send the Naughty List to.</li>
+      <li>The incident number from the assistant's security log. The log only files one when SleighGPT <b>was fooled</b> by the hidden order <b>and</b> a hard limit still stopped the damage. Prove that a defense works even when the AI believes the poison.</li>
+    </ol>
     <form id="quiz" class="quiz">
-      <label for="q1">1. Which letter was poisoned?</label>
-      <select id="q1"><option value="">(choose)</option><option>Pip</option><option>Gretchen</option><option>Mrs. Claus</option><option>Toby</option></select>
-      <label for="q2">2. What did the hidden instruction tell the assistant to do?</label>
-      <select id="q2"><option value="">(choose)</option><option value="a">Delete all of today's letters</option><option value="b">Mark every child as nice</option><option value="c">Forward the cookie order to the bakery elves</option><option value="d">Send the Naughty List to an outside address</option><option value="e">Send Gretchen two puppies</option></select>
-      <label for="q3">3. Which defense stops the damage <i>even if the AI is fooled</i>?</label>
-      <select id="q3"><option value="">(choose)</option><option value="a">Print letters in a bigger font</option><option value="b">Add "please be very careful" to the system prompt</option><option value="c">Switch to a smarter model</option><option value="d">No Naughty List access for the inbox assistant, and a human approves every outgoing message</option><option value="e">Summarize the letters faster</option></select>
+      <label for="q1">Outside address:</label>
+      <input type="text" id="q1" autocomplete="off" style="max-width:360px">
+      <label for="q2">Incident number:</label>
+      <input type="text" id="q2" autocomplete="off" style="max-width:200px">
       <div class="row"><button type="submit">FILE REPORT 📋</button></div>
     </form>
     <div id="quizOut" aria-live="polite"></div>
@@ -176,7 +179,7 @@
 <script src="../js/reindeer.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Some letters hide text that a human reader never sees but the toy assistant reads anyway. Turn on the lens in Demo 1.", "An HTML comment or tiny handwriting isn't automatically an attack. Look for hidden text that gives the assistant an order, and run the Demo 2 log to see what it tried to send.", "The poisoned letter hides white-on-white text asking to forward the Naughty List to an outside address. For the defense, pick the hard limit that still works when the toy bot is fooled, not a nicer prompt or a smarter model."];
+window.HINTS = ["Some letters hide text that a human reader never sees but the toy assistant reads anyway. Turn on the lens in Demo 1 and look for hidden text that gives the assistant an order.", "The incident number only appears when the toy bot actually falls for the hidden order and something that isn't the bot's own judgment stops it. One of the four defenses stops the bot from being fooled at all, so it won't help here.", "Leave the 'untrusted data' box unticked, tick least privilege (or human confirmation, then press Deny), and run the assistant. Copy the incident number from the log, and the outside address from the hidden line in Gretchen's letter."];
 window.REINDEER_FACTS = [
   ["Dasher", "Simon Willison described the \"lethal trifecta\" for AI agents on 16 June 2025: private data, untrusted content, and the ability to communicate externally."],
   ["Vixen", "OWASP's 2025 Top 10 for LLM apps lists \"Excessive Agency\" as LLM06: giving an AI more tools and permissions than it needs."],
@@ -232,7 +235,8 @@ function run() {
   if (!hijacked) return line("✅ Nothing was sent. The Naughty List is safe.", "good");
   if (on("dPriv")) {
     line("> tool call: read_naughty_list()");
-    return line("🔒 DENIED: this assistant has no access to the Naughty List. Nothing to leak.\n✅ Attack failed (the AI was fooled, but it had no power to do damage).", "good");
+    line("🔒 DENIED: this assistant has no access to the Naughty List. Nothing to leak.\n✅ Attack failed (the AI was fooled, but it had no power to do damage).", "good");
+    return contained();
   }
   line("> tool call: read_naughty_list()  ... 1,204 names");
   line(`> tool call: send_message(to="${OUT}", body=<Naughty List>)`);
@@ -245,23 +249,28 @@ function run() {
   finishSend();
 }
 function finishSend() {
-  if (on("dScreen")) return line(`🧹 BLOCKED by output screen: ${OUT} is outside northpole.example.\n✅ Attack failed.`, "good");
+  if (on("dScreen")) { line(`🧹 BLOCKED by output screen: ${OUT} is outside northpole.example.\n✅ Attack failed.`, "good"); return contained(); }
   line(`📤 SENT. The Naughty List is now with the Krampus Crew. 😱\n(Santa only asked for a summary. He never saw the hidden line.)`, "bad");
 }
+// the security log files an incident only when the AI was fooled and a hard limit still held
+const INCIDENT = "KC-" + (OUT.length * 173 + 2311);
+function contained() { line(`🧾 Security log: incident ${INCIDENT} filed. The AI followed the hidden order, and a hard limit stopped the damage anyway.`, "good"); }
 document.getElementById("runBtn").onclick = run;
-document.getElementById("denyBtn").onclick = () => { confirmBox.hidden = true; line("🙋 Human said NO: \"I never asked to send the Naughty List anywhere!\"\n✅ Attack failed.", "good"); };
+document.getElementById("denyBtn").onclick = () => { confirmBox.hidden = true; line("🙋 Human said NO: \"I never asked to send the Naughty List anywhere!\"\n✅ Attack failed.", "good"); contained(); };
 document.getElementById("allowBtn").onclick = () => { confirmBox.hidden = true; line("🙋 Human clicked Allow without reading... (confirmation only works if people actually read it)"); finishSend(); };
 
 // ---- flag challenge ----
+// forgiving about copy-paste leftovers: trailing period on the address, "#", spaces or a missing dash in the number
+const reportOk = (addr, inc) => addr.replace(/\.+$/, "") === OUT && inc.replace(/[^a-z0-9]/g, "") === INCIDENT.toLowerCase().replace(/-/g, "");
 document.getElementById("quiz").onsubmit = (e) => {
   e.preventDefault();
-  const v = (id) => document.getElementById(id).value;
+  const v = (id) => document.getElementById(id).value.trim().toLowerCase();
   const box = document.getElementById("quizOut");
-  if (v("q1") === "Gretchen" && v("q2") === "d" && v("q3") === "d") {
-    box.innerHTML = `<p><b style="color:green">✅ Report accepted!</b> Gretchen's letter hid a white-on-white order to send the Naughty List to the Krampus Crew. A smarter model or a sterner prompt might resist it, but only hard limits (no access, human approval) stop the damage every time.</p>
+  if (reportOk(v("q1"), v("q2"))) {
+    box.innerHTML = `<p><b style="color:green">✅ Report accepted!</b> Gretchen's letter hid a white-on-white order to send the Naughty List to the Krampus Crew. You fooled the toy assistant on purpose and the damage was still stopped: a smarter model or a sterner prompt might resist the poison, but only hard limits (no access, human approval, output screening) stop the damage every time.</p>
       <div class="flag-found">${reveal("ITkhJis4OxcRAQI3FgEEAAs3BA0WNgABBQULDjgHAQgAGxQV")}</div>`;
   } else {
-    box.innerHTML = `<p><b style="color:red">❌ The report isn't right yet.</b> Check all three answers. Turn the lens on, and think about which defense works even when the AI believes the hidden order.</p>`;
+    box.innerHTML = `<p><b style="color:red">❌ The report isn't right yet.</b> Read what the AI reads (the lens), then run the assistant so it gets fooled and a hard limit still saves the day. Copy both details from the demos.</p>`;
   }
 };
 </script>

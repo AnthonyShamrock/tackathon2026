@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission R5: The Power Bill</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .knobs { display: grid; gap: 8px; margin: 10px 0; }
@@ -35,7 +36,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a><a href="07-watermarks.html">#R7</a><a href="08-sycophancy.html">#R8</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -127,7 +128,13 @@
       <li>🎯 sorting accuracy is <b>at least 90%</b> (the elves' quality bar), and</li>
       <li>🔋 the job uses <b>at most 1,800 ✨</b> (the workshop's energy budget).</li>
     </ul>
-    <p>The meter tells you when you've done it.</p>
+    <p>Then fill in the elves' job sheet: how many ✨ does your setup <b>save</b> compared with running the <b>same model and regenerations the plain way</b> (1 letter per request, cache off)? Flip the knobs on the meter to find out, then set them back to your winning setup and submit.</p>
+    <div class="row">
+      <label for="saved" class="demo-label">✨ saved by your setup:</label>
+      <input type="number" id="saved" min="0" step="1" inputmode="numeric" style="max-width:140px">
+      <button type="button" id="submitJob">📋 Submit the job sheet</button>
+    </div>
+    <div id="jobOut" aria-live="polite"></div>
     <form id="capture" class="row">
       <label for="flagIn" class="demo-label">Flag:</label>
       <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
@@ -154,8 +161,8 @@ window.REINDEER_FACTS = [
 ];
 window.HINTS = [
   "Try each model size on its own first: one can't reach the quality bar, and one blows the budget however you run it.",
-  "Regenerating everything 'to be sure' costs a whole extra run for a tiny quality gain. Look at the savings knobs instead: some letters are duplicates, and every request has a fixed overhead.",
-  "Use the medium model with no regenerations, turn on the answer cache, and group letters into batches. But not too big a batch: watch what happens to accuracy.",
+  "Regenerating everything 'to be sure' costs a whole extra run for a tiny quality gain. Look at the savings knobs instead: some letters are duplicates, and every request has a fixed overhead. For the job sheet, note your energy, then flip to 1 letter per request with the cache off and note it again.",
+  "Use the medium model with no regenerations, turn on the answer cache, and group letters into batches, but not too big a batch: watch what happens to accuracy. Saved = plain-way energy minus your energy. Set the knobs back before you submit.",
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -186,6 +193,9 @@ function run(s) {
   const win = letters === TARGET && acc >= BAR && energy <= BUDGET;
   return { energy, acc, requests, unique, win };
 }
+// the job sheet: a winning setup AND the sparkles it saves versus the same model and regens with no batching or cache
+const saved = (s) => run({ ...s, batch: "1", cache: "off" }).energy - run(s).energy;
+const jobOk = (s, typed) => run(s).win && typed === saved(s);
 function lifetime(n) {
   return Object.values(MODELS).map((m) => {
     const serve = n * (m.per + m.over); // one letter per request
@@ -203,16 +213,19 @@ function draw() {
   const s = readKnobs(), r = run(s);
   const max = BUDGET * 4, pct = Math.min(100, (r.energy / max) * 100), lim = (BUDGET / max) * 100;
   const okE = r.energy <= BUDGET, okA = r.acc >= BAR;
-  let msg;
-  if (r.win) msg = `<p class="good">✅ Job done: ${r.acc}% accuracy for ${fmt(r.energy)} ✨, inside the budget. Right-sized, batched and cached!</p><div class="flag-found">${reveal("ITkhJis4OxcAHwIaCjMVGwgFAxg6AQYbLA06GQgfFh46Cw4EHxE=")}</div>`;
-  else if (+s.letters !== TARGET) msg = `<p>(The flag challenge is for exactly 1,000 letters.)</p>`;
-  else msg = `<p class="bad">${okA ? "" : "❌ Below the 90% quality bar. "}${okE ? "" : "❌ Over the 1,800 ✨ budget."}</p>`;
+  const msg = +s.letters !== TARGET ? `<p>(The flag challenge is for exactly 1,000 letters.)</p>` : "";
   $("meter").innerHTML = `<div>⚡ Energy: <b>${fmt(r.energy)} ✨</b> <span class="${okE ? "good" : "bad"}">(budget ${fmt(BUDGET)} ✨)</span></div>
     <div class="bar" role="img" aria-label="Energy ${fmt(r.energy)} of a ${fmt(BUDGET)} budget"><span style="width:${pct}%"></span><div class="limit" style="left:${lim}%"></div></div>
     <div>🎯 Accuracy: <b class="${okA ? "good" : "bad"}">${r.acc}%</b> (bar ${BAR}%)</div>
     <div>📨 Requests sent: ${fmt(r.requests)} • letters actually computed: ${fmt(r.unique)}${+s.regen ? ` (each ${+s.regen + 1} times)` : ""}</div>${msg}`;
 }
 knobs.addEventListener("change", draw);
+$("submitJob").onclick = () => {
+  const s = readKnobs(), r = run(s), raw = $("saved").value.trim();
+  $("jobOut").innerHTML = jobOk(s, raw === "" ? NaN : Number(raw))
+    ? `<p class="good">✅ Job done: ${r.acc}% accuracy for ${fmt(r.energy)} ✨, inside the budget, and ${fmt(saved(s))} ✨ saved. Right-sized, batched and cached!</p><div class="flag-found">${reveal("ITkhJis4OxcAHwIaCjMVGwgFAxg6AQYbLA06GQgfFh46Cw4EHxE=")}</div>`
+    : `<p class="bad">❌ Not yet. The elves check two things: the knobs on the meter right now sort 1,000 letters at 90% or better within 1,800 ✨, and the sheet shows how much that setup saves against the plain way (same model and regenerations, 1 letter per request, cache off). Remember the habits: right-size the model, don't regenerate for fun, batch requests and reuse answers.</p>`;
+};
 
 function drawLife() {
   const rows = lifetime(+$("life").value);

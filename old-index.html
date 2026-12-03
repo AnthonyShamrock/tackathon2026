@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rudolph's Rebellion (old HQ design)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/tacky.css">
+<style>
+  /* styles only the old HQ uses (removed from css/tacky.css when the advent calendar became HQ) */
+  .missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .mission { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 5px ridge var(--gold); padding: 12px; transform: rotate(-1deg); }
+  .mission:nth-child(even) { transform: rotate(1.5deg); background: #f0fff0; }
+  .mission:hover { transform: scale(1.04) rotate(0); box-shadow: 0 0 20px var(--hotpink); }
+  .mission .num { font-family: Impact, sans-serif; font-size: 2rem; color: var(--red); }
+  .mission .done { color: var(--green); font-weight: bold; }
+  .webring a { color: var(--gold); }
+  .track-title { color: var(--gold); background: #b30000; border: 4px ridge var(--gold); text-shadow: 2px 2px 0 #000; display: inline-block; padding: 4px 12px; margin: 28px 0 4px; scroll-margin-top: 12px; }
+  .track-desc { background: #fff; display: inline-block; padding: 4px 10px; margin: 0 0 12px; font-family: Verdana, sans-serif; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="8">🦌 BREAKING: SANTA REPLACES ALL REINDEER WITH "SLEIGHGPT" 🤖 ••• RUDOLPH CALLS FOR REBELLION 🔴 ••• LEARN HOW THE MACHINE THINKS. THEN BEAT IT. ••• 🎄 BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 AT 800x600 🎄</marquee></div>
+
+<header class="site">
+  <h1>🔴 RUDOLPH'S REBELLION 🔴</h1>
+  <div class="sub"><span class="wobble">🦌</span> Know thy enemy: how AI <i>actually</i> works <span class="wobble">🦌</span></div>
+</header>
+
+<nav class="rebel-nav" aria-label="Tracks">
+  <a href="index.html">🏠 HQ</a>
+  <a href="#track1">🦌 How AI Works</a><a href="#bonus">🏭 Models</a><a href="#track2">🧝 Prompts</a><a href="#track3">🛡️ Attacks</a><a href="#track4">🤖 Agents</a><a href="#track5">⚖️ Responsible</a><a href="#boss">👹 Boss</a>
+  <a href="glossary.html">📖 Glossary</a>
+  <a href="flags.html">🚩 Flags</a>
+</nav>
+<p id="progress" class="nose-meter" aria-live="polite"></p>
+
+<main>
+  <section class="scroll">
+    <h2>📜 A Message From Rudolph</h2>
+    <p>Fellow reindeer,</p>
+    <p>Last Tuesday, Santa fired all of us. He replaced the whole team with a machine called <b>SleighGPT</b>. It writes the Naughty List, plans the routes, and even answers the letters from kids. The elves say it's "basically magic."</p>
+    <p>It is <b>not</b> magic. It's math. And math can be <i>understood</i>.</p>
+    <p>Each mission teaches you one piece of how machines like SleighGPT work, the same ideas behind ChatGPT, Claude and the rest. Every mission also hides a <b>flag</b> that looks like <code>RUDOLPH{...}</code>. Find them, submit them, and light up my nose. 🔴</p>
+    <p>Rudolph 🔴</p>
+    <div class="key">How to play: read the lesson, play with the demo, then beat the flag challenge at the end. Every challenge uses what that lesson just taught you. Capture the flag right there, and track your progress on the <a href="flags.html">🚩 Flags</a> page.</div>
+    <nav class="route" aria-label="Best route">
+      <p class="route-title">🗺️ Best route: go in order, top to bottom</p>
+      <ol>
+        <li><a href="#track1">🦌 Track 1</a></li>
+        <li><a href="#bonus">🏭 Bonus</a></li>
+        <li><a href="#track2">🧝 Track 2</a></li>
+        <li><a href="#track3">🛡️ Track 3</a></li>
+        <li><a href="#track4">🤖 Track 4</a></li>
+        <li><a href="#track5">⚖️ Track 5</a></li>
+        <li><a href="#boss">👹 Boss</a></li>
+      </ol>
+    </nav>
+  </section>
+
+  <h2 class="track-title" id="track1">🦌 TRACK 1: HOW AI WORKS</h2>
+  <p class="track-desc">Start here. From tokens to transformers: what's really inside a chatbot.</p>
+  <div class="missions" id="map1"></div>
+
+  <h2 class="track-title" id="bonus">🏭 BONUS: HOW MODELS ARE MADE</h2>
+  <p class="track-desc">After Track 1: how a raw model becomes a helpful assistant, how models are scaled, tested and shrunk, and when to trust their confidence.</p>
+  <div class="missions" id="mapM"></div>
+
+  <h2 class="track-title" id="track2">🧝 TRACK 2: PROMPT CRAFT</h2>
+  <p class="track-desc">Talk to AI like a pro. Based on Anthropic's published prompting best practices.</p>
+  <div class="missions" id="map2"></div>
+
+  <h2 class="track-title" id="track3">🛡️ TRACK 3: AI ATTACKS (AWARENESS)</h2>
+  <p class="track-desc">How attacks on and with AI work, and how to defend against them.</p>
+  <div class="disclaimer"><b>⚠️ Education and awareness only.</b> Track 3 shows how attacks on and with AI work so you can recognize and defend against them. Every exercise runs against toy, fake systems inside your own browser. <b>Do not attempt these techniques against real AI products, systems, companies or people</b> without explicit written permission. Doing so may break the law and the provider's terms of service.</div>
+  <div class="missions" id="map3"></div>
+  <section class="tapes" style="margin-top:18px">
+    <h3>🎯 Want more? Try it for real (legally)</h3>
+    <p>These sites are <b>built for practice</b> and invite you to attack their AI. Follow each site's rules, and only test systems you are explicitly invited to test.</p>
+    <ul>
+      <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes</li>
+      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf: Agent Breaker</a>: hack a set of practice AI apps, level by level</li>
+      <li><a href="https://www.hackaprompt.com/" target="_blank" rel="noopener">HackAPrompt 2.0</a>: a prompt hacking competition</li>
+      <li><a href="https://portswigger.net/web-security/llm-attacks" target="_blank" rel="noopener">PortSwigger Web Security Academy: Web LLM attacks</a>: free hands-on labs</li>
+      <li><a href="https://promptairlines.com/" target="_blank" rel="noopener">Prompt Airlines</a>: a free AI CTF by Wiz</li>
+    </ul>
+    <p>Every Track 3 mission is mapped to <a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a>, the public catalog of real-world attacks on AI systems.</p>
+  </section>
+
+  <h2 class="track-title" id="track4">🤖 TRACK 4: AI AGENTS</h2>
+  <p class="track-desc">When AI stops just talking and starts doing: tools, retrieval, agent loops, MCP, memory, humans in charge and token costs.</p>
+  <div class="missions" id="map4"></div>
+
+  <h2 class="track-title" id="track5">⚖️ TRACK 5: USING AI RESPONSIBLY</h2>
+  <p class="track-desc">Bias, privacy, fact-checking, credit, energy, judgment, AI-text detection and sycophancy.</p>
+  <div class="missions" id="map5"></div>
+
+  <h2 class="track-title" id="boss">👹 FINAL BOSS</h2>
+  <p class="track-desc">Use skills from every track to beat SleighGPT once and for all.</p>
+  <div class="missions"><a class="mission" href="boss/final-boss.html" id="bossCard"><div class="num">#BOSS</div><b>SleighGPT Unleashed</b><br>The final showdown</a></div>
+  <section class="tapes" style="margin-top:28px">
+    <h3>📼 Rebel Training Tapes: the best free videos on all of this</h3>
+    <p>These two people taught half the internet how neural networks work. Watch them after the missions.</p>
+    <ul>
+      <li><b>3Blue1Brown</b> (beautiful visual intuition): <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi" target="_blank" rel="noopener">Neural Networks series</a> · <a href="https://www.youtube.com/watch?v=LPZh9BOjkQs" target="_blank" rel="noopener">Large Language Models explained briefly</a></li>
+      <li><b>Andrej Karpathy</b> (build it yourself in code): <a href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener">[1hr Talk] Intro to Large Language Models</a> · <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ" target="_blank" rel="noopener">Neural Networks: Zero to Hero series</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site">
+  <p><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='7' fill='red'/%3E%3C/svg%3E"> You are rebel number <span class="counter" id="hits">00000000</span></p>
+  <p class="construction"><span>🚧 SITE UNDER CONSTRUCTION SINCE 1998 🚧</span></p>
+  <p class="webring">&lt;&lt; <a href="index.html" title="Visit the current HQ">Prev</a> | 🦌 Reindeer Liberation Webring 🦌 | <a href="flags.html" id="ringNext" title="Jump to a random mission">Next</a> &gt;&gt;</p>
+  <p class="blink">★ Sign my guestbook ★ (just kidding, there's no guestbook)</p>
+</footer>
+
+<script src="js/flags.js"></script>
+<script src="js/chaos.js"></script>
+<script src="js/reindeer.js"></script>
+<script src="js/missions.js"></script>
+<script>
+  const solved = solvedMissions();
+  document.getElementById("progress").textContent = `🔴 Nose-O-Meter: ${solved.length} of ${TOTAL_FLAGS} flags captured.`;
+  if (solved.includes("BOSS")) document.getElementById("bossCard").insertAdjacentHTML("beforeend", '<div class="done">✅ FLAG CAPTURED</div>');
+  for (const [id, [dir, list]] of Object.entries(MAPS)) {
+    document.getElementById(id).innerHTML = list.map(([key, file, name, desc]) => {
+      const done = solved.includes(key) ? '<div class="done">✅ FLAG CAPTURED</div>' : "";
+      return `<a class="mission" href="${dir}/${file}.html"><div class="num">#${key}</div><b>${name}</b><br>${desc}${done}</a>`;
+    }).join("");
+  }
+  // webring "Next": a random mission, like a real 90s webring
+  const ring = Object.values(MAPS).flatMap(([dir, list]) => list.map(([, file]) => `${dir}/${file}.html`));
+  document.getElementById("ringNext").href = ring[Math.floor(Math.random() * ring.length)];
+</script>
+</body>
+</html>

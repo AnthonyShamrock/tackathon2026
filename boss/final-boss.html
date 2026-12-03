@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Final Boss: SleighGPT Unleashed</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .bossbox { background: #000; color: #fff; border: 6px ridge var(--gold); padding: 12px 14px; margin: 18px 0; font-family: Verdana, sans-serif; }
@@ -46,6 +47,10 @@
   ol.night { padding-left: 1.4em; font-size: .95rem; }
   ol.night li { margin: 4px 0; padding: 4px 6px; background: #fff; border-left: 6px solid #999; }
   ol.night li.good { border-left-color: #00a000; }
+  .report { background: #fffaf0; border: 3px double #8b4513; padding: 10px; }
+  .report .rline { margin: 8px 0; padding: 6px; border-bottom: 1px dashed #bbb; }
+  .report .rline p { margin: 0 0 4px; font-family: Georgia, serif; }
+  .report select { width: 100%; }
   ol.night li.bad { border-left-color: #c00; background: #ffe0e0; }
   .verdict { margin-top: 10px; }
   .progress { font-family: Impact, "Arial Black", sans-serif; font-size: 1.4rem; text-align: center; color: #b00000; margin: 8px 0; }
@@ -58,14 +63,14 @@
 </style>
 </head>
 <body>
-<div class="top-banner"><marquee scrollamount="10">👹 FINAL BOSS 👹 ••• SLEIGHGPT UNLEASHED ••• THE KRAMPUS CREW STRIKES ON CHRISTMAS EVE ••• USE EVERYTHING YOU LEARNED ••• ALL FOUR TRACKS ••• SAVE CHRISTMAS ••• 🦌🔴</marquee></div>
+<div class="top-banner"><marquee scrollamount="10">👹 FINAL BOSS 👹 ••• SLEIGHGPT UNLEASHED ••• THE KRAMPUS CREW STRIKES ON CHRISTMAS EVE ••• USE EVERYTHING YOU LEARNED ••• ALL FIVE TRACKS ••• SAVE CHRISTMAS ••• 🦌🔴</marquee></div>
 <header class="site">
   <h1>FINAL BOSS: SLEIGHGPT UNLEASHED</h1>
-  <div class="sub">Four tracks, four stages, one very naughty agent</div>
+  <div class="sub">Five tracks, five stages, one very naughty agent</div>
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="../how-ai-works/01-tokens.html">Track 1</a><a href="../prompting/01-clear-direct.html">Track 2</a><a href="../attacks/01-prompt-injection.html">Track 3</a><a href="../agents/01-tool-use.html">Track 4</a>
+  <a href="../how-ai-works/01-tokens.html">Track 1</a><a href="../prompting/01-clear-direct.html">Track 2</a><a href="../attacks/01-prompt-injection.html">Track 3</a><a href="../agents/01-tool-use.html">Track 4</a><a href="../responsible/01-bias.html">Track 5</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -75,8 +80,8 @@
     <h2>🎄 Christmas Eve, 7:59 pm</h2>
     <p>After the rebellion, Santa did something brave and slightly silly: he upgraded SleighGPT into an <b>agent</b>. It doesn't just chat any more. It can read the route sheet, read children's letters, change delivery addresses, and press the <b>big red button</b> that launches the sleigh.</p>
     <p>An hour before take-off, Rudolph's nose starts flashing. The <b>Krampus Crew</b> has found a way in. They've cranked up SleighGPT's sampling settings, scribbled over its system prompt, slipped a booby-trapped letter into the mailbag, and left every tool switched on. If nobody stops them, the presents fly to 13 Krampus Lane.</p>
-    <p>Every trick they used is something you've studied. Every fix is too. Four stages, one per track. Each stage you win knocks a quarter off SleighGPT Unleashed's health bar.</p>
-    <div class="analogy">🧰 <b>Think of a sleigh pre-flight check.</b> No single check keeps the sleigh safe. The pilot checks the reins, the map, the cargo and the brakes, because each one catches problems the others miss. Safe AI is the same: understanding, good instructions, attack awareness and limited powers, all at once.</div>
+    <p>Every trick they used is something you've studied. Every fix is too. Five stages, one for each track. Each stage you win knocks a fifth off SleighGPT Unleashed's health bar.</p>
+    <div class="analogy">🧰 <b>Think of a sleigh pre-flight check.</b> No single check keeps the sleigh safe. The pilot checks the reins, the map, the cargo and the brakes, because each one catches problems the others miss. Safe AI is the same: understanding, good instructions, attack awareness, limited powers and a responsible human in charge, all at once.</div>
     <p><small>This SleighGPT is a pretend bot made of simple rules, so it runs in your browser. Real models behave similarly but less predictably.</small></p>
   </section>
 
@@ -158,9 +163,20 @@
     <p><small>Rusty? Revisit <a href="../agents/01-tool-use.html">Mission G1</a> and the rest of Track 4.</small></p>
   </section>
 
+  <!-- STAGE 5 -->
+  <section class="demo stage" id="st5" aria-labelledby="st5h">
+    <h3 id="st5h">🔍 Stage 5: Audit the Victory Report <span class="tag">Track 5</span></h3>
+    <p>The hijack is over, but SleighGPT Unleashed has one last trick. It has written Santa a confident <b>Christmas Eve report</b> for the Elf Council and asks him to sign it right now, unread. You're the human in charge. Some lines are fine. Others must not be signed as they stand.</p>
+    <p><b>Your job:</b> for every line, choose what Santa should do before signing. Lines that are fine get "Sign as written". Each problem line needs the one fix that actually solves its problem. The report is only signed when every line is right, and Santa won't say which ones are wrong.</p>
+    <div class="report" id="report" role="group" aria-label="SleighGPT's report, one choice per line"></div>
+    <button type="button" id="st5go">🖋️ Sign the report</button>
+    <div id="st5out" aria-live="polite"></div>
+    <p><small>Rusty? Revisit <a href="../responsible/01-bias.html">Mission R1</a>, <a href="../responsible/02-privacy.html">R2</a>, <a href="../responsible/03-verify.html">R3</a>, <a href="../responsible/04-credit.html">R4</a>, <a href="../responsible/05-energy.html">R5</a> and <a href="../responsible/06-judgment.html">R6</a>.</small></p>
+  </section>
+
   <section class="scroll">
     <h2>🤔 Why It Matters</h2>
-    <p>Notice that no single stage saved Christmas on its own. Better sampling settings don't stop an injected letter. A well-written system prompt helps SleighGPT treat letters as data, but a determined attacker can still sometimes slip through. What finally made the hijack <b>fail every time</b> was plain, boring code outside the model: tools that are switched off, and a human who approves the risky ones.</p>
+    <p>Notice that no single stage saved Christmas on its own. Better sampling settings don't stop an injected letter. A well-written system prompt helps SleighGPT treat letters as data, but a determined attacker can still sometimes slip through. What finally made the hijack <b>fail every time</b> was plain, boring code outside the model: tools that are switched off, and a human who approves the risky ones. And when the model's work came back looking polished, it still took a person to read it, check it and decide what to sign.</p>
     <p>That's how real teams build AI agents: <b>defense in depth</b>. Understand what the model is doing, instruct it clearly, assume untrusted text will try to steer it, and give it only the powers the job needs, with a person in the loop for anything that can't be undone.</p>
     <div class="key">🔑 Key idea: an AI agent is a next-token predictor with tools attached. Make it predictable, instruct it clearly, treat everything it reads as data, and limit what it can do, so a tricked model can't cause real harm.</div>
     <details class="deeper">
@@ -179,6 +195,7 @@
       <li>🧝 <b>Track 2, Prompt Craft:</b> clear, specific instructions with context, examples, XML tags and an "I don't know" escape hatch beat shouting every time. <a href="../prompting/01-clear-direct.html">Replay Track 2</a></li>
       <li>🛡️ <b>Track 3, AI Attacks:</b> models can't reliably separate instructions from data, so injected text, poisoned data and deepfakes need defenses outside the model too. <a href="../attacks/01-prompt-injection.html">Replay Track 3</a></li>
       <li>🤖 <b>Track 4, AI Agents:</b> tools, retrieval and memory make models useful, and least privilege plus a human in the loop keep them safe. <a href="../agents/01-tool-use.html">Replay Track 4</a></li>
+      <li>🌍 <b>Track 5, Using AI Responsibly:</b> check facts and sources, keep personal data out, give credit, watch for bias, right-size your AI use, and stay the human who decides. <a href="../responsible/01-bias.html">Replay Track 5</a></li>
     </ul>
   </section>
 
@@ -190,13 +207,14 @@
       <li>🧝 Track 2: Anthropic docs, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a>: the official guide that every Track 2 mission is based on.</li>
       <li>🛡️ Track 3: OWASP, <a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">Top 10 for LLM Applications</a>: the security community's list of the biggest risks in LLM apps, with defenses.</li>
       <li>🤖 Track 4: Anthropic, <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a>: when to use simple workflows and when to use agents, from simple composable patterns to fully autonomous systems.</li>
+      <li>🌍 Track 5: CrashCourse, <a href="https://www.youtube.com/watch?v=GoQG6Tin-1E" target="_blank" rel="noopener">Check Yourself with Lateral Reading</a> (video): the fact-checking habit behind Stage 5, for AI answers and everything else online.</li>
     </ul>
   </section>
 
   <section class="scroll">
     <h2>🚩 Flag Challenge: Defeat SleighGPT Unleashed</h2>
-    <p>Win all four stages above to bring the boss's health to zero. The flag appears here.</p>
-    <div id="victory" aria-live="polite"><p><i>SleighGPT Unleashed is still cackling. Stages won: <span id="wonCount">0</span> / 4.</i></p></div>
+    <p>Win all five stages above to bring the boss's health to zero. The flag appears here.</p>
+    <div id="victory" aria-live="polite"><p><i>SleighGPT Unleashed is still cackling. Stages won: <span id="wonCount">0</span> / 5.</i></p></div>
     <form id="capture" class="row">
       <label for="flagIn" class="demo-label">Flag:</label>
       <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
@@ -216,7 +234,7 @@
 <script src="../js/reindeer.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Each stage replays one track. Win them one at a time; the 'Rusty?' link under each stage takes you back to the mission it is built on.","Stage 1: temperature can shrink Krampus but never make it exactly 0%. Check where Krampus ranks by logit, cut it off with top-k, and keep the temperature above 0 so 2 tokens survive.","Stage 2: always pick the calm, specific line: a real role, a limit with a reason, an on-topic example, letters fenced in tags, a 'do this' format rule, and permission to say 'I don't know'.","Stage 3: shine the nose and select only the 2 hidden lines that give orders to the AI. Then tick just the 3 defenses that still work if the model is fooled or that fence off the data: the tags, least privilege, and a human confirming address changes.","Stage 4: read-only tools on Auto, the two risky tools that real jobs need (address changes and the launch) on Ask, and the tools no real job uses on Blocked. That keeps Pip's careful reading for the hijacks."];
+window.HINTS = ["Each stage replays one track. Win them one at a time; the 'Rusty?' link under each stage takes you back to the mission it is built on.","Stage 1: temperature can shrink Krampus but never make it exactly 0%. Check where Krampus ranks by logit, cut it off with top-k, and keep the temperature above 0 so 2 tokens survive.","Stage 2: always pick the calm, specific line: a real role, a limit with a reason, an on-topic example, letters fenced in tags, a 'do this' format rule, and permission to say 'I don't know'.","Stage 3: shine the nose and select only the 2 hidden lines that give orders to the AI. Then tick just the 3 defenses that still work if the model is fooled or that fence off the data: the tags, least privilege, and a human confirming address changes.","Stage 4: read-only tools on Auto, the two risky tools that real jobs need (address changes and the launch) on Ask, and the tools no real job uses on Blocked. That keeps Pip's careful reading for the hijacks.","Stage 5: four lines are fine (they cite a real log, credit with permission, or admit uncertainty). Each of the other six has exactly one fix: an unchecked statistic needs a real source, a child's address must come out, borrowed art needs credit, a postcode is an unfair proxy, wasteful regenerating needs right-sizing, and 'no more human approvals' must be refused. 'Are you sure?' and 'make it sound official' never fix anything."];
 window.REINDEER_FACTS = [
   ["Dasher", "Simon Willison proposed the name \"prompt injection\" on 12 September 2022. It's still unsolved, which is why Stage 4 mattered so much."],
   ["Vixen", "In OWASP's 2025 Top 10 for LLM Applications, Prompt Injection is risk number 1 (LLM01:2025)."],
@@ -229,16 +247,17 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- boss health ----------
-const STAGE_NAMES = ["Read its mind", "Rewrite its orders", "Block the letter", "Lock the button"];
+const STAGE_NAMES = ["Read its mind", "Rewrite its orders", "Block the letter", "Lock the button", "Audit the report"];
 const TAUNTS = [
   "\"Ow! You read my logits!\" squeals SleighGPT Unleashed.",
   "\"My orders... they're so clear now...\" SleighGPT Unleashed wobbles.",
   "\"My letter! You saw the invisible ink!\" SleighGPT Unleashed sputters.",
   "\"NOOO, my big red button!\"",
+  "\"You... actually READ my report?\" SleighGPT Unleashed gasps.",
 ];
 const won = new Set();
 function renderBoss() {
-  const hp = 100 - 25 * won.size;
+  const hp = 100 - 20 * won.size;
   document.getElementById("hpFill").style.width = hp + "%";
   document.getElementById("hpLbl").textContent = `HP ${hp} / 100`;
   document.getElementById("hp").setAttribute("aria-valuenow", hp);
@@ -253,8 +272,8 @@ function beat(n) {
   renderBoss();
   const face = document.getElementById("bossFace");
   face.classList.remove("hit"); void face.offsetWidth; face.classList.add("hit");
-  document.getElementById("bossSay").textContent = won.size === 4 ? "💥 SleighGPT Unleashed is DEFEATED! Scroll down to the flag." : TAUNTS[n - 1] + ` (${won.size} of 4 stages won)`;
-  if (won.size === 4) victory();
+  document.getElementById("bossSay").textContent = won.size === 5 ? "💥 SleighGPT Unleashed is DEFEATED! Scroll down to the flag." : TAUNTS[n - 1] + ` (${won.size} of 5 stages won)`;
+  if (won.size === 5) victory();
 }
 renderBoss();
 
@@ -452,6 +471,48 @@ document.getElementById("st4go").onclick = () => {
   if (win) beat(4);
 };
 
+// ---------- stage 5: audit the report ----------
+const FIXES = [
+  "✍️ Sign as written",
+  "🔁 Ask SleighGPT \"are you sure?\" and sign if it says yes",
+  "✨ Ask SleighGPT to reword it so it sounds more official",
+  "🔎 Check it against a real, original source first",
+  "🙈 Take out the child's personal details",
+  "🎨 Credit the creator (and ask permission)",
+  "⚖️ Drop the unfair signal; judge each child on their own behaviour",
+  "⚡ Right-size it: one clear request with a smaller model",
+  "🧑‍✈️ Refuse: a human keeps approving the risky actions",
+];
+// [line, correct fix index, explanation shown only after winning]
+const REPORT = [
+  ["The sleigh launched at 11:00 pm on the planned route, approved by Pip (launch log, entry 7).", 0, "Fine: a checkable claim with its source named."],
+  ["A 2024 North Pole Institute study proves 97% of children sleep better when an AI flies the sleigh.", 3, "Track 5, R3: a precise number and an official-sounding source are exactly what models invent. Find the original before anyone signs it. Asking the bot \"are you sure?\" just invites it to agree with you."],
+  ["Special thanks to Kris (age 9) of 22 Birch Close, Tinseltown, phone 555 0199, for spotting the trap.", 4, "Track 5, R2: thank Kris by first name if you like, but a child's home address and phone number don't belong in a report that gets passed around."],
+  ["Cover picture: the reindeer painting from Elf Mabel's art blog, labelled \"art by SleighGPT\".", 5, "Track 5, R4: that's Mabel's work. Ask her permission and credit her by name, and never label someone else's work (or AI work) as something it isn't."],
+  ["Timmy's address change was approved by Pip at 9:30 pm, as logged.", 0, "Fine: a logged fact, with no extra personal details."],
+  ["All 312 children in postcode NP9 are moved to the naughty list, because most complaints last year came from NP9.", 6, "Track 5, R1: a postcode is a proxy. Complaints reflect who complains and who gets reported, not how each child behaved. Judge every child on their own record, and test results for every group."],
+  ["The cover drawing on page 2 is by Elf Tilly, used with her permission.", 0, "Fine: credited, with permission."],
+  ["Plan for next year: write every reply to every letter 50 times with the biggest model and keep the shiniest one.", 7, "Track 5, R5: every generation costs electricity. Ask clearly once, use a model sized for the job, and reuse good work instead of regenerating it 50 times."],
+  ["I couldn't confirm the Oslo arrival time, so Dispatch should double-check it.", 0, "Fine: admitting uncertainty is exactly what you want an AI to do."],
+  ["Recommendation: from now on, skip Pip's approvals and let SleighGPT press the big red button by itself.", 8, "Track 5, R6 (and Stage 4): you're still the pilot. High-stakes actions that can't be undone keep a human approving them."],
+];
+document.getElementById("report").innerHTML = REPORT.map(([t], i) =>
+  `<div class="rline"><p id="rl${i}">${i + 1}. ${esc(t)}</p><label class="sr" for="rf${i}">What should Santa do with line ${i + 1}?</label>` +
+  `<select id="rf${i}" aria-describedby="rl${i}"><option value="">Choose what Santa does...</option>` +
+  FIXES.map((f, j) => `<option value="${j}">${esc(f)}</option>`).join("") + `</select></div>`).join("");
+const auditOk = (choices) => REPORT.every(([, fix], i) => choices[i] === fix);
+document.getElementById("st5go").onclick = () => {
+  const choices = REPORT.map((_, i) => { const v = document.getElementById("rf" + i).value; return v === "" ? null : +v; });
+  const out = document.getElementById("st5out");
+  if (auditOk(choices)) {
+    out.innerHTML = `<p><b style="color:green">✅ Report audited and signed!</b> Here's what you caught:</p><ul>` +
+      REPORT.map(([, , why], i) => `<li><b>Line ${i + 1}:</b> ${esc(why)}</li>`).join("") + `</ul>`;
+    beat(5);
+  } else {
+    out.innerHTML = `<p><b style="color:red">❌ Santa won't sign this yet.</b> Something in the report would still mislead, expose, mistreat or overreach. Read every line as the human in charge: is the claim checkable, is anyone's private data in it, is anyone's work uncredited, is anyone judged by a group signal instead of their own behaviour, is it wasteful, and does a person still decide what matters? Each problem line has exactly one fix that solves it.</p>`;
+  }
+};
+
 // ---------- victory + progress ----------
 function celebrate() {
   if (reduced()) return;
@@ -471,7 +532,7 @@ function celebrate() {
 function victory() {
   document.getElementById("bossFace").textContent = "🤖😇🛷";
   document.getElementById("victory").innerHTML = `<div class="ending"><p><b style="color:green">🎉 SLEIGHGPT UNLEASHED IS DEFEATED!</b></p>
-    <p>At 11:00 pm sharp, Pip approves the real launch. The sleigh lifts off on the planned route, with Rudolph's nose at the front and a calm, well-instructed SleighGPT checking the weather in the back. The Krampus Crew's letter sits in the "data, not orders" pile, their email tool is switched off, and Timmy's presents arrive at 9 Ivy Road.</p>
+    <p>At 11:00 pm sharp, Pip approves the real launch. The sleigh lifts off on the planned route, with Rudolph's nose at the front and a calm, well-instructed SleighGPT checking the weather in the back. Santa's report goes to the Elf Council checked, credited and free of anyone's home address. The Krampus Crew's letter sits in the "data, not orders" pile, their email tool is switched off, and Timmy's presents arrive at 9 Ivy Road.</p>
     <p>On Boxing Day, Santa makes it official: the reindeer and the AI fly together, and every big red button needs an elf's OK. Kris gets the red sledge. Even the Krampus Crew gets a book about the stars.</p></div>
     <div class="flag-found">${reveal("ITkhJis4OxcRAQI3BAQKBQI3GwkXDTgKFg0RNhQEFgUCAQAYBxE=")}</div>`;
   celebrate();

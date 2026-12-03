@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission W6: The Word Map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .map { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px auto; background: #f4fbff; border: 3px ridge #00a; }
@@ -111,17 +112,17 @@ a · b = a1×b1 + a2×b2 + ... (the "dot product")</pre>
   </section>
 
   <section class="scroll">
-    <h2>🚩 Flag Challenge: What Does a Snowball Grow Up Into?</h2>
+    <h2>🚩 Flag Challenge: The Snowflake That Grew Up Twice</h2>
     <p>The rebels intercepted a riddle that guards SleighGPT's map room:</p>
-    <div class="analogy">🛷 <i>"A sled grows up into a sleigh.<br>On my map, what does a snowball grow up into?"</i></div>
-    <p>Careful: SleighGPT doesn't answer with common sense. It answers with its map. Turn the riddle into word arithmetic, use Demo 2 to find where you land, and type that word.</p>
+    <div class="analogy">🛷 <i>"A sled grows up into a sleigh.<br>A snowflake grows up, and then grows up <b>again</b>.<br>Where on my map does it land? Answer with my two numbers, not a word."</i></div>
+    <p>Careful: SleighGPT doesn't answer with words or common sense. It answers with its map, and the map is made of numbers. Demo 2 can walk the arrow once; the second step is up to you.</p>
     <details>
       <summary>💡 Hint</summary>
-      <p>"grows up" is the arrow from <b>sled</b> to <b>sleigh</b>. That's A = sleigh, B = sled. Now start from the snowball.</p>
+      <p>"grows up" is the arrow from <b>sled</b> to <b>sleigh</b>: sleigh - sled. Growing up twice means adding that same arrow two times to the snowflake's vector. Don't snap to the nearest word in the middle: words are just labels near points.</p>
     </details>
     <form id="riddleForm" class="row">
-      <label for="riddleIn" class="demo-label">The snowball grows up into:</label>
-      <input type="text" id="riddleIn" autocomplete="off" style="max-width:220px">
+      <label for="riddleIn" class="demo-label">It lands at (x, y):</label>
+      <input type="text" id="riddleIn" autocomplete="off" placeholder="e.g. 1.2, -3.4" style="max-width:220px">
       <button type="submit">CHECK 🔍</button>
     </form>
     <div id="riddleOut" aria-live="polite"></div>
@@ -142,7 +143,7 @@ a · b = a1×b1 + a2×b2 + ... (the "dot product")</pre>
 <script src="../js/reindeer.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Meaning on the map is a direction. 'Grows up' is the arrow you walk from sled to sleigh, and you need to walk that same arrow starting from the snowball.","Use Demo 2, not common sense: A - B + C means 'start at C and move by the A minus B arrow'. Snowman is only the snowball's neighbour, not where the arrow lands.","In Demo 2 pick A = sleigh, B = sled, C = snowball, then type the nearest word to the star. It's a big snowy word on the right side of the map."];
+window.HINTS = ["Meaning on the map is a direction. 'Grows up' is the arrow you walk from sled to sleigh, and 'grows up again' means walking that same arrow a second time.","Click sled and sleigh in Demo 1 to read their vectors and work out the arrow (sleigh minus sled). Demo 2 with A = sleigh, B = sled, C = snowflake shows the first step as '= [x, y]'. Add the arrow to those numbers, not to the nearest word.","The arrow is about [3.1, 1.1]. Take the first landing point Demo 2 prints and add 3.1 to x and 1.1 to y. Type the two numbers, like 1.2, -3.4."];
 // Hand-made 2D embeddings. The small -> big step is about (+3.1, +1.0) in every group.
 const W = {
   calf: [-8.2, 5.1], reindeer: [-5.1, 6.0], rudolph: [-4.2, 7.6], dasher: [-6.0, 8.4], antlers: [-8.4, 7.4],
@@ -236,18 +237,22 @@ for (const s of sel) s.onchange = runAnalogy;
 runAnalogy();
 
 // --- Flag challenge: the answer is computed from the map, never stored ---
+// snowflake + 2 x (sleigh - sled). Tight tolerance, so snapping to a word halfway (blizzard) misses.
+function twiceUp() { return [0, 1].map((i) => W.snowflake[i] + 2 * (W.sleigh[i] - W.sled[i])); }
+function riddleOk(text) {
+  const n = (text.replaceAll(String.fromCharCode(8722), "-").match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  const t = twiceUp();
+  return n.length === 2 && Math.abs(n[0] - t[0]) < 0.06 && Math.abs(n[1] - t[1]) < 0.06;
+}
 document.getElementById("riddleForm").onsubmit = (e) => {
   e.preventDefault();
-  const guess = document.getElementById("riddleIn").value.trim().toLowerCase();
   const box = document.getElementById("riddleOut");
-  const answer = analogy("sleigh", "sled", "snowball").best[0];
-  if (guess === answer) {
-    box.innerHTML = `<p><b style="color:green">✅ Correct! sleigh - sled + snowball lands on "${answer}".</b> The "grow up" arrow points the same way everywhere on the map. Meaning is a direction!</p>
+  if (riddleOk(document.getElementById("riddleIn").value)) {
+    const v = twiceUp(), near = nearest(v, ["snowflake"], 1)[0][0];
+    box.innerHTML = `<p><b style="color:green">✅ Correct! snowflake + 2 × (sleigh - sled) = ${fmt(v)}.</b> The "grow up" arrow points the same way everywhere on the map, so you can walk it as many times as you like. (The nearest word there is "${near}", but the model works with the numbers, not the label.) Meaning is a direction!</p>
       <div class="flag-found">${reveal("ITkhJis4OxcIDAYGGgICNg4bLA06DQ4aFg8RAAgGDg==")}</div>`;
-  } else if (guess === "snowman") {
-    box.innerHTML = `<p><b style="color:#b00000">⛄ Close, but that's common sense talking.</b> Snowman is the snowball's nearest <i>neighbour</i> (check Demo 1). The riddle asks you to follow a <i>direction</i>. Try Demo 2.</p>`;
   } else {
-    box.innerHTML = `<p><b style="color:red">❌ Not quite.</b> Turn "grows up" into an arrow (from B to A), then walk that arrow from the snowball in Demo 2. Where does the star land?</p>`;
+    box.innerHTML = `<p><b style="color:red">❌ Not quite.</b> Type two numbers, like <code>1.2, -3.4</code>. Find the "grows up" arrow (sleigh minus sled), add it to the snowflake's vector, then add it again. Keep the exact numbers the whole way: don't swap in the nearest word halfway.</p>`;
   }
 };
 </script>

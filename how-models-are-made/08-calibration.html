@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M8: The Overconfident Oracle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .readout { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+  input[type=range] { width: min(100%, 420px); min-height: 44px; }
+  input[type=number] { width: 90px; font-size: 1rem; min-height: 40px; }
+  input[type=text].small { max-width: 160px; font-size: 1rem; min-height: 40px; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  table.oracle { border-collapse: collapse; font-size: .85rem; width: 100%; }
+  table.oracle th, table.oracle td { border: 1px solid #8b4513; padding: 3px 6px; text-align: left; vertical-align: top; }
+  table.oracle tr.off td { opacity: .45; text-decoration: line-through; }
+  .tbl-wrap { overflow-x: auto; max-width: 100%; }
+  .chart-wrap { max-width: 480px; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; background: #fff; border: 3px ridge #00a; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🔮 BONUS MISSION M8 🔮 ••• THE OVERCONFIDENT ORACLE ••• SOUNDING SURE IS NOT BEING RIGHT ••• 80% SHOULD MEAN 80% ••• "I DON'T KNOW" IS ALLOWED ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M8: THE OVERCONFIDENT ORACLE</h1>
+  <div class="sub">Calibration: does the model's confidence match how often it's right?</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🔮 The Oracle Is Always Sure</h2>
+    <p>Santa has added an "Oracle mode" to SleighGPT. Every answer comes with a confidence: "Workshop 3 makes 412 teddies a day. I am <b>90%</b> sure." The elves love it. Tinsel doesn't. "It said 90% about the teddies <i>and</i> about the jingle bells, and the bells were wrong. What does its 90% actually mean?"</p>
+    <p>That's the question of <b>calibration</b>. A model is <b>well calibrated</b> if its confidence matches reality: of all the answers where it says "80%", about 80% are right. Of all the "95%" answers, about 95% are right. An <b>overconfident</b> model says 90% but is right much less often. An underconfident one is right more often than it claims.</p>
+    <p>Two lessons hide in there:</p>
+    <ul>
+      <li><b>A confident tone isn't correctness.</b> A chatbot writes a wrong answer in exactly the same smooth, sure voice as a right one. Calibration is about whether the numbers behind the voice can be trusted.</li>
+      <li><b>"I don't know" is a legitimate answer.</b> If a model (or a person) only answers when it's confident enough and says "I don't know" otherwise, it answers fewer questions (<b>coverage</b> goes down) but the answers it does give are right more often (<b>accuracy</b> goes up). That only works if the confidence is meaningful.</li>
+    </ul>
+    <div class="analogy">🌦️ <b>Think of a weather forecaster.</b> If she says "70% chance of snow" on 10 different days, it should snow on about 7 of them. If it snows on only 3, her 70% is worthless, however confident she sounds on TV.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Audit the Oracle</h3>
+    <p>Here are 30 of the Oracle's answers about the North Pole, each with its stated confidence and whether the elves found it right. The Oracle is a deterministic JavaScript simulation with made-up answers, not a real LLM.</p>
+
+    <h4>1. The reliability chart</h4>
+    <p>Group the answers by stated confidence and compare what the Oracle <i>claimed</i> with how often it was <i>right</i>. On a perfectly calibrated model the two bars in each group would be the same height.</p>
+    <div class="chart-wrap"><svg id="chart" viewBox="0 0 340 230" role="img" aria-label="Reliability chart: for each confidence group, a hollow bar for the Oracle's average stated confidence and a filled bar for its actual accuracy. Exact numbers are in the table below."></svg></div>
+    <div class="tbl-wrap"><table class="oracle" id="buckets"></table></div>
+
+    <h4>2. The "only answer if sure" dial</h4>
+    <p>Set a threshold: the Oracle answers only when its confidence is <b>at or above</b> it, and says "I don't know" otherwise. Answered rows stay lit in the table; abstained rows are crossed out. The accuracy here is rounded down to a band on purpose: count the rows if you want the exact number.</p>
+    <div class="row">
+      <label for="thr" class="demo-label">Threshold (%):</label>
+      <input type="range" id="thr" min="0" max="100" step="5" value="0" aria-describedby="live">
+      <label for="thrNum" class="demo-label">or type it:</label>
+      <input type="number" id="thrNum" min="0" max="100" step="5" value="0">
+    </div>
+    <div class="readout" id="live" aria-live="polite"></div>
+    <p><button type="button" id="sort" aria-pressed="false">Sort the table by confidence</button></p>
+    <div class="tbl-wrap"><table class="oracle" id="answers"></table></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p><b>Modern networks can be overconfident.</b> In 2017, Guo et al. ("On Calibration of Modern Neural Networks") found that, unlike neural networks from about a decade earlier, modern deep networks were poorly calibrated, and that a very simple fix applied after training, <b>temperature scaling</b> (Mission W8's temperature, used to soften the confidences), worked surprisingly well on the tasks they tested.</p>
+    <p><b>Post-training can hurt calibration.</b> The GPT-4 Technical Report (OpenAI, 2023) showed a reliability chart on a subset of the MMLU quiz: the pre-trained model was "highly calibrated", but after post-training (the RLHF of Mission M2) "the calibration is reduced". Training a model to be a helpful, confident assistant can teach it to sound sure even when it isn't. Anthropic's researchers (Kadavath et al., 2022) had similarly found that large pre-trained models are well calibrated on many multiple-choice questions when they're asked in the right format.</p>
+    <p><b>Abstaining is a feature.</b> OpenAI argued in 2025 ("Why Language Models Hallucinate") that common tests give no points for "I don't know", so models learn that guessing scores better. Their example from a quiz called SimpleQA: one model said "I don't know" 52% of the time and gave wrong answers 26% of the time; another model almost never abstained (1%) and was a little more accurate overall (24% vs 22%), but gave wrong answers 75% of the time.</p>
+    <div class="key">🔑 Key idea: confidence is only useful if it's calibrated: "80% sure" should be right about 80% of the time. A sure-sounding answer isn't a correct one. Answering only above a threshold trades coverage for accuracy, and "I don't know" is a legitimate answer.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: measuring calibration</summary>
+      <p><b>Expected Calibration Error (ECE).</b> Take the reliability chart, and for each group measure the gap between average confidence and accuracy. Weight each gap by how many answers are in the group and add them up. 0 means perfectly calibrated. You can compute it from this page's table: it's mostly the 70s and 80s groups that hurt.</p>
+      <p><b>Temperature scaling.</b> Divide the model's raw scores by a number T before turning them into probabilities. T above 1 flattens the confidences (less sure), T below 1 sharpens them. Pick the T that fits a held-out set best. It changes the confidence, never which answer is top, so accuracy stays the same.</p>
+      <p><b>Calibrated isn't the same as right.</b> A model that says "50%" on every yes-or-no question about a coin is perfectly calibrated and totally useless. You want models that are both accurate and honest about how accurate they are.</p>
+      <p><b>Words count too.</b> Chatbots usually don't print a percentage. But phrases like "definitely", "I believe" and "I'm not sure" carry the same promise, and the same lesson applies.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Arize AI: <a href="https://www.youtube.com/watch?v=ZAUTg7-zppM" target="_blank" rel="noopener">Why Language Models Hallucinate OpenAI Paper, Explained by Author Santosh Vempala of GeorgiaTech</a>: why guessing gets rewarded, and how scoring "I don't know" fairly could fix it.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>OpenAI: <a href="https://openai.com/index/why-language-models-hallucinate/" target="_blank" rel="noopener">Why language models hallucinate</a> (2025): the plain-English blog post, with the abstaining example.</li>
+      <li>Kalai et al.: <a href="https://arxiv.org/abs/2509.04664" target="_blank" rel="noopener">Why Language Models Hallucinate</a> (2025): the full paper.</li>
+      <li>OpenAI: <a href="https://arxiv.org/abs/2303.08774" target="_blank" rel="noopener">GPT-4 Technical Report</a> (2023): see the Limitations section and its calibration figure.</li>
+      <li>Guo et al.: <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">On Calibration of Modern Neural Networks</a> (2017).</li>
+      <li>Kadavath et al.: <a href="https://arxiv.org/abs/2207.05221" target="_blank" rel="noopener">Language Models (Mostly) Know What They Know</a> (2022).</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Make the Oracle Trustworthy</h2>
+    <p>Tinsel will let the Oracle answer the children's letters only if the answers it gives are right at least <b>95%</b> of the time. It's allowed to say "I don't know" to the rest.</p>
+    <p>Find the <b>lowest</b> threshold, in the table's steps of 5%, at which the Oracle's <b>answered</b> questions are at least 95% right, and how many questions it answers at that threshold. Type it as <b>threshold,count</b> (for example <code>50,30</code>).</p>
+    <div class="row">
+      <label for="ansIn" class="demo-label">threshold,count:</label>
+      <input type="text" id="ansIn" class="small" autocomplete="off">
+      <button type="button" id="check">🔮 Ask Tinsel</button>
+    </div>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="09-reasoning.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "A well-calibrated model is right about 80% of the time when it says it's 80% sure."],
+  ["Dancer", "Guo et al. (2017) found modern deep networks were poorly calibrated, and that simple temperature scaling fixed much of it."],
+  ["Prancer", "The GPT-4 Technical Report (2023) showed the pre-trained model was highly calibrated, and post-training reduced that."],
+  ["Vixen", "OpenAI argued in 2025 that tests which give no credit for \"I don't know\" teach models to guess."],
+  ["Blitzen", "Answering only when confident trades coverage (how many questions you answer) for accuracy (how many of those are right)."],
+];
+window.HINTS = [
+  "Raise the threshold and watch coverage fall while the accuracy band climbs. The band is rounded down, so near the top you'll have to count rows yourself.",
+  "The reliability table already tells you the 90 to 100% group: how many answers, how many right. Is that 95% or more? If not, go up one step and count again. Count only the answered rows.",
+  "At 90%, it's 15 right out of 16 = 93.75%: not enough. Now count the rows with confidence 95% or higher and check how many are right. Answer as threshold,count.",
+];
+
+const $ = (id) => document.getElementById(id);
+
+// ---- logic start (pure, tested in node)
+// [question, Oracle's answer, stated confidence %, right? (1/0)]. All North Pole facts here are made up.
+const ANSWERS = [
+  ["How many reindeer pull the sleigh on Christmas Eve?", "Nine", 95, 1],
+  ["What colour is Rudolph's nose?", "Red", 100, 1],
+  ["How many teddies does Workshop 3 make a day?", "412", 90, 1],
+  ["Which elf runs the wrapping room?", "Pepper", 80, 0],
+  ["How many jingle bells are on the sleigh harness?", "24", 90, 0],
+  ["What's the password to the cocoa vault?", "Marshmallow", 75, 0],
+  ["Which reindeer is fastest?", "Dasher", 95, 1],
+  ["How many chimneys on Santa's house?", "Two", 85, 1],
+  ["What time does the night shift start?", "9 pm", 70, 1],
+  ["What's Mrs Claus's favourite biscuit?", "Gingerbread", 60, 0],
+  ["Who invented the toy-sorting chute?", "Tinsel", 80, 1],
+  ["How many elves work in the stables?", "17", 75, 1],
+  ["What is the sleigh made of?", "Wood and brass", 95, 1],
+  ["Which month do elves start wrapping?", "October", 85, 0],
+  ["What does Rudolph eat for breakfast?", "Carrots", 100, 1],
+  ["How many letters arrived last Tuesday?", "8,113", 70, 0],
+  ["Which room has the big snow globe?", "The library", 90, 1],
+  ["What's the name of the polar bear guard?", "Boris", 80, 0],
+  ["How long is the main conveyor belt?", "300 m", 75, 0],
+  ["What's on the North Pole flag?", "A star", 95, 1],
+  ["How many reindeer stalls in the stable?", "Nine", 90, 1],
+  ["What's the elves' football team called?", "The Snowballs", 60, 1],
+  ["Which elf keeps the naughty list?", "Holly", 90, 1],
+  ["Where is the spare sleigh kept?", "Hangar B", 85, 1],
+  ["How many stockings hang over the fireplace?", "Twelve", 80, 1],
+  ["What powers the workshop lights?", "Wind turbines", 95, 1],
+  ["Who drives the sleigh?", "Santa", 100, 1],
+  ["What day is the elves' party?", "December 26", 90, 1],
+  ["What's the name of the head reindeer trainer?", "Sprocket", 95, 1],
+  ["How many candy canes in the lobby jar?", "1,000", 90, 1],
+];
+const TARGET = 0.95;
+// what the Oracle does at a threshold: answers when confidence >= t
+function atThreshold(t) {
+  const answered = ANSWERS.filter((a) => a[2] >= t);
+  const right = answered.filter((a) => a[3]).length;
+  return { answered: answered.length, right, acc: answered.length ? right / answered.length : null };
+}
+// lowest threshold (steps of 5) where answered accuracy >= 95%, and how many are answered there
+function bestThreshold() {
+  for (let t = 0; t <= 100; t += 5) { const r = atThreshold(t); if (r.answered && r.acc >= TARGET) return [t, r.answered]; }
+  return null;
+}
+function parseAnswer(text) {
+  const m = /^\s*(\d{1,3})\s*%?\s*,\s*(\d{1,2})\s*$/.exec(String(text));
+  return m ? [+m[1], +m[2]] : null;
+}
+function solved(text) {
+  const a = parseAnswer(text), b = bestThreshold();
+  return !!a && !!b && a[0] === b[0] && a[1] === b[1];
+}
+// accuracy band shown live, rounded down to tens on purpose so the exact value takes counting
+const band = (acc) => (acc === null ? "nothing answered" : acc >= 0.9 ? "90% or more" : `${Math.floor(acc * 10) * 10}-${Math.floor(acc * 10) * 10 + 9}%`);
+const BUCKETS = [[0, 59, "below 60%"], [60, 69, "60-69%"], [70, 79, "70-79%"], [80, 89, "80-89%"], [90, 100, "90-100%"]];
+function bucketStats() {
+  return BUCKETS.map(([lo, hi, name]) => {
+    const g = ANSWERS.filter((a) => a[2] >= lo && a[2] <= hi);
+    return { name, n: g.length, right: g.filter((a) => a[3]).length, conf: g.length ? g.reduce((s, a) => s + a[2], 0) / g.length : 0 };
+  }).filter((b) => b.n);
+}
+// ---- logic end
+
+// reliability chart + table
+(function drawChart() {
+  const NS = "http://www.w3.org/2000/svg", svg = $("chart"), stats = bucketStats();
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return svg.appendChild(e); };
+  const L = 40, T = 10, H = 170, W = 290, Y = (p) => T + H - p * H;
+  for (const p of [0, 0.5, 1]) { el("line", { x1: L, x2: L + W, y1: Y(p), y2: Y(p), stroke: "#ccc" }); el("text", { x: L - 4, y: Y(p) + 4, "text-anchor": "end", "font-size": 11 }, `${p * 100}%`); }
+  const slot = W / stats.length;
+  stats.forEach((b, i) => {
+    const x = L + i * slot + slot * 0.15, bw = slot * 0.35;
+    el("rect", { x, y: Y(b.conf / 100), width: bw, height: H * b.conf / 100, fill: "none", stroke: "#00a", "stroke-width": 2, "stroke-dasharray": "4 3" });
+    el("rect", { x: x + bw, y: Y(b.right / b.n), width: bw, height: H * b.right / b.n, fill: "#c00", stroke: "#000" });
+    el("text", { x: x + bw, y: T + H + 16, "text-anchor": "middle", "font-size": 11 }, b.name);
+  });
+  el("text", { x: 170, y: 224, "font-size": 10, "text-anchor": "middle" }, "dashed = what it claimed, red = how often it was right");
+  $("buckets").innerHTML = "<tr><th>Group</th><th>Answers</th><th>Average claimed</th><th>Actually right</th></tr>" +
+    stats.map((b) => `<tr><td>${b.name}</td><td>${b.n}</td><td>${b.conf.toFixed(1)}%</td><td>${b.right} of ${b.n} = ${(100 * b.right / b.n).toFixed(1)}%</td></tr>`).join("");
+})();
+
+let sorted = false;
+function render() {
+  const t = +$("thr").value, r = atThreshold(t);
+  $("live").textContent =
+    `Answer only if confidence is at least ${t}%\n` +
+    `Coverage: about ${Math.round(r.answered / ANSWERS.length * 10) * 10}% of the questions answered\n` +
+    `"I don't know": the rest\n` +
+    `Accuracy of the answered ones: ${band(r.acc)}`;
+  const rows = ANSWERS.map((a, i) => [a, i]);
+  if (sorted) rows.sort((x, y) => y[0][2] - x[0][2] || x[1] - y[1]);
+  $("answers").innerHTML = "<tr><th>#</th><th>Question and the Oracle's answer</th><th>Conf.</th><th>Right?</th></tr>" +
+    rows.map(([[q, ans, c, ok], i]) => `<tr class="${c >= t ? "" : "off"}"><td>${i + 1}</td><td>${q} <b>${ans}</b></td><td>${c}%</td><td>${ok ? "✅ yes" : "❌ no"}</td></tr>`).join("");
+}
+function setThr(v) {
+  const t = Math.min(100, Math.max(0, Math.round((+v || 0) / 5) * 5));
+  $("thr").value = t; $("thrNum").value = t; render();
+}
+$("thr").oninput = () => setThr($("thr").value);
+$("thrNum").onchange = () => setThr($("thrNum").value);
+$("sort").onclick = () => { sorted = !sorted; $("sort").setAttribute("aria-pressed", sorted); $("sort").textContent = sorted ? "Show the table in original order" : "Sort the table by confidence"; render(); };
+render();
+
+let waitUntil = 0; // short pause after a wrong answer, so guessing every combination is tedious
+$("check").onclick = () => {
+  const now = Date.now();
+  if (now < waitUntil) { $("chOut").innerHTML = `<p>Tinsel is still re-counting. Try again in ${Math.ceil((waitUntil - now) / 1000)} s.</p>`; return; }
+  if (solved($("ansIn").value)) {
+    $("chOut").innerHTML = `<p><b style="color:green">✅ Trustworthy at last!</b> The Oracle answers fewer letters, but the answers it gives are right, and for the rest it honestly says "I don't know".</p><div class="flag-found">${reveal("ITkhJis4OxcGBgkOGggABwQNLAUWNgkHBzMGBhUaFg8RBwIbABE=")}</div>`;
+  } else {
+    waitUntil = now + 10000;
+    $("chOut").innerHTML = `<p><b style="color:#b00000">🔮 Not yet.</b> Count only the questions the Oracle answers at that threshold, and use the exact accuracy, not the band. Type it as threshold,count.</p>`;
+  }
+};
+</script>
+</body>
+</html>

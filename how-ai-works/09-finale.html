@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission W9: Storm the Server Room</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .progress { font-family: Impact, "Arial Black", sans-serif; font-size: 1.4rem; text-align: center; color: #b00000; }
@@ -42,6 +43,11 @@
 </nav>
 
 <main>
+  <aside class="miniboss-intro" aria-label="Mini-boss">
+    <p class="mb-head">⚔️ MINI-BOSS: The Server Gremlin ⚔️</p>
+    <p>It has chewed through every cable in the server room and it thinks you can't tell a token from a toaster. Prove it wrong.</p>
+    <p class="mb-foot">Beat this mission to clear Track 1.</p>
+  </aside>
   <p class="progress" id="progress" aria-live="polite"></p>
 
   <section class="scroll">
@@ -72,9 +78,9 @@
 
     <h3>📏 How Big Is "Big"?</h3>
     <ul>
-      <li><b>Parameters:</b> the weights and biases from Mission W4. A single neuron has a handful. Big LLMs have billions to hundreds of billions, and the largest open models reach about a trillion.</li>
+      <li><b>Parameters:</b> the weights and biases from Mission W4. A single neuron has a handful. Big LLMs have billions to hundreds of billions, and the largest open models reach about a trillion (as of 2026).</li>
       <li><b>Training data:</b> modern models are pretrained on trillions of tokens. Reading 15 trillion tokens aloud, nonstop, would take a person over 100,000 years.</li>
-      <li><b>Compute:</b> thousands of GPUs running for weeks or months, costing millions of dollars in electricity and hardware.</li>
+      <li><b>Compute:</b> thousands of GPUs running for weeks or months, costing tens of millions of dollars in hardware and electricity for the biggest models (about $40 million for GPT-4, by a 2024 Epoch AI estimate).</li>
       <li><b>Context window:</b> how many tokens the model can "see" at once (your chat so far plus its answer). Anything outside the window is simply invisible to it.</li>
     </ul>
 
@@ -101,6 +107,11 @@
       <p><b>KV cache.</b> When generating, each new token's attention needs the keys and values (Mission W7) of every earlier token. Those don't change once computed, so the model stores them in a <b>KV cache</b> and only computes the new token's query, key and value each step. That makes generation much faster, but the cache uses lots of GPU memory, growing with the length of the text.</p>
       <p><b>Mixture of experts (MoE).</b> Instead of one big neural net per layer, the model has many smaller "expert" nets and a router that sends each token to just a few of them, so only a fraction of the weights work on each token. Mixtral 8x7B (2023) has about 47B parameters but uses about 13B per token.</p>
     </details>
+  </section>
+
+  <section class="scroll">
+    <h2>⏳ Curious How We Got Here?</h2>
+    <p>Neural networks are older than your grandparents. So why did chatbots only explode in 2022? Read <a href="../history.html">📜 A Short History of AI</a>: the AI winters, the GPUs, the Transformer and the recipe that finally lined up.</p>
   </section>
 
   <section class="tapes">
@@ -244,17 +255,18 @@ function celebrate() {
   }
 }
 document.getElementById("checkAll").onclick = () => {
-  const inPlace = order.filter((v, i) => v === i).length;
   const answers = QUIZ.map((_, i) => document.querySelector(`input[name="q${i}"]:checked`));
-  const right = QUIZ.filter((x, i) => answers[i] && +answers[i].value === x.ok).length;
   const out = document.getElementById("challengeOut");
-  if (inPlace === STEPS.length && right === QUIZ.length) {
+  if (answers.includes(null)) { out.innerHTML = `<p><b style="color:red">❌ SleighGPT stays dark.</b> Answer all three questions first.</p>`; return; }
+  if (rebootOk(order, answers.map((a) => +a.value))) {
     out.innerHTML = `<p><b style="color:green">✅ SLEIGHGPT REBOOTED!</b> The rebellion is over, and everyone won. SleighGPT now plans the routes and drafts the naughty-or-nice letters; the reindeer still fly the sleigh, and Rudolph's nose double-checks every answer, because plausible isn't always true. Santa promoted Rudolph to Chief AI Explainer.</p><div class="flag-found">${reveal("ITkhJis4OxcRAQI3AQkHDAsEGgMLNhIGFwkXGhMJHQgWNhMAFjMICAQAGgIAFA==")}</div>`;
     celebrate();
   } else {
-    out.innerHTML = `<p><b style="color:red">❌ SleighGPT stays dark.</b> Steps in the right place: ${inPlace}/${STEPS.length}. Questions right: ${right}/${QUIZ.length}${answers.includes(null) ? " (some unanswered)" : ""}. Click the pipeline stages above for hints.</p>`;
+    // all-or-nothing on purpose: no per-step or per-question score to hill-climb on
+    out.innerHTML = `<p><b style="color:red">❌ SleighGPT stays dark.</b> Something in the steps or the answers isn't right yet. Walk through the pipeline stages above in order: text in, one token out, then repeat.</p>`;
   }
 };
+const rebootOk = (ord, picks) => ord.every((v, i) => v === i) && QUIZ.every((x, i) => picks[i] === x.ok);
 </script>
 </body>
 </html>

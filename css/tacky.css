@@ -111,8 +111,8 @@ details.deeper {
 }
 details.deeper summary { cursor: pointer; font-weight: bold; color: #4b0082; font-size: 1.1rem; }
 
-.tapes { background: #111; color: #eee; padding: 14px 18px; border: 4px ridge var(--cyan); font-family: Verdana, sans-serif; }
-.tapes h3 { color: var(--cyan); margin-top: 0; }
+.tapes { background: #0b6623; color: #fff; padding: 14px 18px; border: 4px ridge var(--gold); font-family: Verdana, sans-serif; }
+.tapes h3 { color: var(--gold); margin-top: 0; text-shadow: 2px 2px 0 #000; }
 .tapes a { color: var(--gold); }
 .tapes li { margin: 6px 0; }
 
@@ -159,22 +159,9 @@ table.bigram td:hover { outline: 3px solid var(--hotpink); }
 
 .flag-found { background: #000; color: var(--gold); padding: 8px; font-family: "Courier New", monospace; border: 3px dashed var(--gold); word-break: break-all; }
 
-/* ---------- mission map ---------- */
-.missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-.mission {
-  display: block; text-decoration: none; color: var(--ink); background: #fff;
-  border: 5px ridge var(--gold); padding: 12px; transform: rotate(-1deg);
-}
-.mission:nth-child(even) { transform: rotate(1.5deg); background: #f0fff0; }
-.mission:hover { transform: scale(1.04) rotate(0); box-shadow: 0 0 20px var(--hotpink); }
-.mission .num { font-family: Impact, sans-serif; font-size: 2rem; color: var(--red); }
-.mission.locked { filter: grayscale(0.7); cursor: not-allowed; }
-.mission .done { color: var(--green); font-weight: bold; }
-
 /* ---------- footer ---------- */
 footer.site { text-align: center; background: #000; color: #fff; padding: 18px 16px; border-top: 8px double var(--red); }
 .counter { display: inline-block; background: #000; color: #0f0; font-family: "Courier New", monospace; font-size: 1.4rem; border: 3px inset #666; padding: 2px 10px; letter-spacing: 4px; }
-.webring a { color: var(--gold); }
 
 /* ---------- chaos extras ---------- */
 .sparkle { position: fixed; pointer-events: none; z-index: 9999; font-size: 16px; animation: fall 0.9s linear forwards; }
@@ -189,6 +176,7 @@ footer.site { text-align: center; background: #000; color: #fff; padding: 18px 1
 .popup .body { padding: 14px; }
 
 .music-btn { position: fixed; right: 10px; bottom: 10px; z-index: 8000; }
+@media (max-width: 600px) { .music-btn { min-width: 48px; min-height: 48px; padding: 6px; border-radius: 50%; font-size: 1.3rem; } .music-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 
 /* pop-up reindeer with fun facts */
 .reindeer-pop {
@@ -214,9 +202,7 @@ footer.site { text-align: center; background: #000; color: #fff; padding: 18px 1
   marquee { display: none; }
 }
 
-/* track headings and the Track 3 safety notice */
-.track-title { color: #fff; background: #000; display: inline-block; padding: 4px 10px; margin: 28px 0 4px; }
-.track-desc { background: #fff; display: inline-block; padding: 4px 10px; margin: 0 0 12px; font-family: Verdana, sans-serif; }
+/* Track 3 safety notice */
 .disclaimer {
   background: #fff3cd; color: #3d2b00; border: 5px solid #000; outline: 4px dashed #ffd700; outline-offset: -10px;
   padding: 14px 18px; margin: 10px 0 16px; font-family: Verdana, sans-serif; line-height: 1.55;
@@ -228,5 +214,27 @@ footer.site { text-align: center; background: #000; color: #fff; padding: 18px 1
 .hint-list { margin: 8px 0; padding-left: 1.4em; }
 .hint-list li { margin: 6px 0; }
 .hint-msg { margin: 4px 0 0; color: #8a3b00; font-weight: bold; }
-/* in-page track jumps land below the edge, not under it */
-.track-title { scroll-margin-top: 12px; }
+
+/* HQ progress badge under the nav */
+.nose-meter { display: table; margin: 10px auto 0; padding: 4px 14px; background: #b30000; color: #fff; border: 3px ridge var(--gold); font-family: Verdana, sans-serif; font-weight: bold; text-align: center; }
+.nose-meter:empty { display: none; }
+
+/* HQ "best route" trail */
+.route { margin: 14px 0; padding: 10px 12px; background: #0b6623; border: 4px ridge var(--gold); border-radius: 10px; text-align: center; }
+.route-title { margin: 0 0 8px; color: var(--gold); font-weight: bold; text-shadow: 1px 1px 0 #000; }
+.route ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 0; }
+.route li { display: flex; align-items: center; }
+.route li + li::before { content: "➜"; color: var(--gold); font-weight: bold; margin: 0 6px; }
+.route a { display: inline-block; min-height: 32px; padding: 4px 10px; background: var(--parchment); color: #b30000; border: 2px solid var(--gold); border-radius: 16px; font-weight: bold; text-decoration: none; box-shadow: 2px 2px 0 #000; }
+.route a:hover, .route a:focus-visible { background: var(--gold); color: #000; outline: 3px solid var(--cyan); outline-offset: 1px; }
+@media (max-width: 480px) {
+  .route { padding: 8px 6px; }
+  .route li + li::before { margin: 0 3px; }
+  .route a { padding: 3px 7px; font-size: .82rem; min-height: 30px; }
+}
+
+/* mini-boss intro at the top of each track's last mission */
+.miniboss-intro { background: repeating-linear-gradient(45deg, rgba(255,0,0,.25) 0 10px, transparent 10px 20px), #1a0000; color: #fff; border: 5px ridge #ff3030; box-shadow: 0 0 18px 3px rgba(255,0,0,.5), 6px 6px 0 #000; padding: 12px 16px; margin: 0 0 22px; text-align: center; font-family: Verdana, sans-serif; }
+.miniboss-intro p { margin: 6px 0; }
+.miniboss-intro .mb-head { font-family: Impact, "Arial Black", sans-serif; font-size: 1.5rem; letter-spacing: 1px; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+.miniboss-intro .mb-foot { color: #ffb3b3; font-weight: bold; }

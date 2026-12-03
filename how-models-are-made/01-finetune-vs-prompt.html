@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission M1: Teach It or Tell It?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
@@ -37,7 +38,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -118,7 +119,7 @@
 
   <section class="scroll">
     <h2>🚩 Flag Challenge: Tinsel's Job Board</h2>
-    <p>Six requests are pinned to Tinsel's board. For each one, pick the <b>best first tool</b>. Tinsel only tells you how many you got right, not which ones, so think it through with the rule of thumb.</p>
+    <p>Six requests are pinned to Tinsel's board. For each one, pick the <b>best first tool</b>. Tinsel only says "yes" when the whole board is right, and never says which ones are off, so think each one through with the rule of thumb.</p>
     <div id="scenarios"></div>
     <p><button type="button" id="checkJobs">📋 Hand the board to Tinsel</button></p>
     <div id="jobOut" aria-live="polite"></div>
@@ -228,7 +229,7 @@ $("checkJobs").onclick = () => {
   if (answers.some((a) => !a)) { $("jobOut").innerHTML = "<p>Tinsel taps the board: \"Every request needs a tool, rebel.\"</p>"; return; }
   const n = gradeJobs(answers);
   $("jobOut").innerHTML = n < JOBS.length
-    ? `<p><b style="color:#b00000">❌ ${n} of ${JOBS.length} right.</b> Tinsel grumbles and hands the board back. (He won't say which.)</p>`
+    ? `<p><b style="color:#b00000">❌ Not yet.</b> Tinsel hands the whole board back. His rule of thumb: <b>prompt first</b> for one-off or easy jobs, <b>RAG</b> when the facts are private or keep changing, and <b>fine-tune</b> only for a consistent behavior at huge scale, with lots of good examples and tests that prove prompting falls short.</p>`
     : `<p><b style="color:green">✅ 6 of 6!</b> Tell it when a clear prompt will do, hand it notes when the facts are private or changing, teach it only for consistent behavior at scale with real data and tests. Tinsel gives you a hard hat.</p><div class="flag-found">${reveal("ITkhJis4OxcRDAYLGzMMHTgHATMPHBQcLBgABQs3GhgY")}</div>`;
 };
 </script>

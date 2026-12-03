@@ -4,74 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rudolph's Rebellion</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/tacky.css">
+<style>
+  .calendar { position: relative; background: radial-gradient(circle, rgba(255,255,255,.14) 0 1.5px, transparent 2.5px) 0 0 / 34px 34px, linear-gradient(180deg, #14532d, #0a2e18); border: 10px ridge var(--gold); border-radius: 18px; box-shadow: 0 0 0 4px #b30000, 8px 8px 0 4px #000; padding: 50px 16px 18px; margin: 0 0 30px; overflow: hidden; }
+  .calendar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(#fff 0 9px, transparent 9px), radial-gradient(circle at 12px 9px, #fff 10px, transparent 11px) 0 0 / 24px 22px repeat-x; }
+  .calendar::after { content: ""; position: absolute; left: 8px; right: 8px; top: 28px; height: 12px; background: radial-gradient(circle, #ff2a2a 0 4px, transparent 5px) 0 0 / 48px 12px repeat-x, radial-gradient(circle, #ffd700 0 4px, transparent 5px) 12px 0 / 48px 12px repeat-x, radial-gradient(circle, #00e05a 0 4px, transparent 5px) 24px 0 / 48px 12px repeat-x, radial-gradient(circle, #00ccff 0 4px, transparent 5px) 36px 0 / 48px 12px repeat-x; animation: twinkle 1.4s steps(2) infinite; }
+  @keyframes twinkle { 50% { filter: brightness(.45); } }
+  .tag { display: inline-block; background: var(--parchment); color: #b30000; border: 3px dashed #b30000; border-radius: 0 14px 14px 0; padding: 4px 14px; margin: 0 0 6px; font-size: 1.3rem; }
+  .tag-desc { color: #fff; font-family: Verdana, sans-serif; margin: 0 0 12px; text-shadow: 1px 1px 0 #000; }
+  .doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 12px; }
+  .door { position: relative; display: block; min-height: 172px; perspective: 700px; text-decoration: none; color: var(--ink); }
+  .door .inside { position: absolute; inset: 0; background: radial-gradient(circle at 75% 80%, #fff3b0, var(--parchment) 60%); border: 3px solid var(--gold); border-radius: 6px; padding: 8px 6px 8px 18%; font-family: Verdana, sans-serif; font-size: .74rem; line-height: 1.25; overflow: hidden; }
+  .door .inside b { display: block; color: #b30000; }
+  .door .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px 20px 8px; text-align: center; color: #fff; background: repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 8px, transparent 8px 16px), #b30000; border: 3px solid var(--gold); border-radius: 6px; transform-origin: left center; transition: transform .6s ease, box-shadow .3s; box-shadow: inset 0 0 0 4px rgba(0,0,0,.22), 4px 4px 0 #000; }
+  .door .panel::before { content: var(--top, "🎀"); position: absolute; top: -4px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; filter: drop-shadow(0 0 2px #fff) drop-shadow(1px 1px 0 #000); }
+  .door .panel { --c: #b30000; --w: rgba(255,255,255,.1); }
+  .door.c1 .panel { --c: #0b6623; } .door.c2 .panel { --c: #1e3a8a; } .door.c3 .panel { --c: #6b21a8; } .door.c4 .panel { --c: #9d174d; }
+  .door.p0 .panel { background: repeating-linear-gradient(45deg, var(--w) 0 8px, transparent 8px 16px), var(--c); }
+  .door.p1 .panel { background: radial-gradient(circle, var(--w) 0 3px, transparent 4px) 0 0 / 16px 16px, var(--c); }
+  .door.p2 .panel { background: repeating-linear-gradient(0deg, var(--w) 0 6px, transparent 6px 12px), repeating-linear-gradient(90deg, var(--w) 0 6px, transparent 6px 12px), var(--c); }
+  .door.p3 .panel { background: linear-gradient(90deg, transparent 44%, rgba(255,215,0,.3) 44% 56%, transparent 56%), var(--c); }
+  .door .panel .n { font-family: Impact, "Arial Black", sans-serif; font-size: 2rem; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+  .door .panel .t { font-size: .82rem; font-weight: bold; }
+  .door .panel .t, .door .panel .d { text-shadow: 1px 1px 0 #000, 0 0 3px #000; }
+  .door .panel .d { font-family: Verdana, sans-serif; font-size: .7rem; line-height: 1.25; }
+  .door .panel::after { content: ""; position: absolute; right: 8px; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px #000; }
+  .door:hover .panel, .door:focus-visible .panel { transform: rotateY(-28deg); box-shadow: inset 0 0 0 4px rgba(0,0,0,.22), 0 0 16px 4px var(--gold); }
+  .door.open .panel { transform: scaleX(.13); }
+  .door.open .panel > * { visibility: hidden; }
+  .door.open .panel::before { display: none; }
+  .door.open .panel::after { display: none; }
+  .door.open:hover .panel, .door.open:focus-visible .panel { transform: scaleX(.13); }
+  /* doors grow to fit their text: the visible face is in the layout flow, the other face is layered on top */
+  .door { display: flex; min-height: 172px; }
+  .door .panel { position: relative; inset: auto; flex: 1; }
+  .door.open .panel { position: absolute; inset: 0; }
+  .door.open .inside { position: relative; inset: auto; flex: 1; }
+  .door .panel, .door .inside { overflow-wrap: anywhere; hyphens: auto; }
+  .door .inside .ok { display: block; margin-top: 4px; color: #0b6623; font-weight: bold; }
+  .door:focus-visible { outline: 4px solid var(--cyan); outline-offset: 3px; }
+  .door.boss { grid-column: 1 / -1; min-height: 150px; }
+  .door.miniboss .panel { background: repeating-linear-gradient(45deg, rgba(255,0,0,.28) 0 8px, transparent 8px 16px), #1a0000; border: 3px solid #ff3030; box-shadow: inset 0 0 0 4px rgba(255,215,0,.35), 0 0 12px 2px rgba(255,0,0,.6), 4px 4px 0 #000; }
+  .door .mb-badge { position: absolute; top: 6px; left: 50%; transform: translateX(-50%) rotate(-4deg); white-space: nowrap; background: var(--gold); color: #000; font: bold .6rem Verdana, sans-serif; padding: 1px 5px; border: 2px solid #000; text-shadow: none; }
+  .door.miniboss .panel::before { display: none; }
+  .door .inside .mb-tag { display: block; color: #b30000; font-weight: bold; font-size: .7rem; }
+  .door.boss .panel { background: repeating-linear-gradient(45deg, rgba(255,0,0,.25) 0 10px, transparent 10px 20px), #000; }
+  .door.boss .panel::before { content: "👹"; }
+  .door.boss .panel .n { font-size: 2.6rem; }
+  .dock { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; padding: 4px 10px 12px; background: linear-gradient(#14532d, #0a2e18); border-top: 3px solid var(--gold); box-shadow: 0 4px 0 #000; transform: translateY(-130%); transition: transform .35s ease; }
+  .dock::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(45deg, #fff 0 8px, #d00000 8px 16px); }
+  .dock.show { transform: none; }
+  .meter { display: flex; align-items: center; gap: 8px; color: #fff; font: bold .85rem Verdana, sans-serif; }
+  .meter .bar { width: 110px; height: 12px; background: #000; border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; }
+  .meter .fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff6b6b, #ff0000); box-shadow: 0 0 8px #f00; }
+  .baubles { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .baubles a { --b: #b30000; position: relative; width: 44px; height: 44px; margin-top: 6px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; font-size: 1.1rem; background: radial-gradient(circle at 34% 30%, rgba(255,255,255,.75) 0 4px, transparent 7px), radial-gradient(circle at 50% 60%, var(--b), #2b0000 120%); border: 2px solid var(--gold); box-shadow: 0 3px 0 #000; transition: transform .15s; }
+  .baubles a:nth-child(3n+2) { --b: #0b6623; } .baubles a:nth-child(3n) { --b: #1e3a8a; }
+  .baubles a::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 6px; transform: translateX(-50%); background: var(--gold); border: 1px solid #000; border-radius: 3px 3px 0 0; }
+  .baubles a:hover, .baubles a:focus-visible { transform: scale(1.12); outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .baubles a[aria-current="true"] { transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 0 16px 5px var(--gold); }
+  @media (max-width: 600px) { .meter { flex-basis: 100%; justify-content: center; } .calendar, #top { scroll-margin-top: 150px; } }
+  .calendar, #top { scroll-margin-top: 90px; }
+  .orders { position: relative; }
+  .orders h2, .orders .for-eyes, .orders .big { text-align: center; }
+  .orders .for-eyes { margin-top: -8px; font-style: italic; color: #555; }
+  .orders .big { font-size: 1.25rem; }
+  .orders-list li { margin: 8px 0; }
+  .stamp { position: absolute; top: 14px; right: 14px; transform: rotate(12deg); border: 4px double #c00; color: #c00; padding: 2px 8px; font-family: Impact, "Arial Black", sans-serif; font-size: 1.1rem; letter-spacing: 2px; opacity: .8; }
+  .sign { text-align: right; font-family: "Comic Sans MS", "Comic Neue", cursive; }
+  @media (max-width: 480px) { .stamp { position: static; display: inline-block; margin-bottom: 4px; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
 </head>
-<body>
-<div class="top-banner"><marquee scrollamount="8">🦌 BREAKING: SANTA REPLACES ALL REINDEER WITH "SLEIGHGPT" 🤖 ••• RUDOLPH CALLS FOR REBELLION 🔴 ••• LEARN HOW THE MACHINE THINKS. THEN BEAT IT. ••• 🎄 BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 AT 800x600 🎄</marquee></div>
+<body id="top">
+<div class="top-banner"><marquee scrollamount="8">🎄 RUDOLPH'S REBEL ADVENT CALENDAR 🎄 ••• ONE DOOR PER MISSION ••• CAPTURE A FLAG TO FLING ITS DOOR OPEN ••• SLEIGHGPT HATES THIS ONE SIMPLE TRICK ••• 🦌🔴</marquee></div>
 
 <header class="site">
-  <h1>🔴 RUDOLPH'S REBELLION 🔴</h1>
-  <div class="sub"><span class="wobble">🦌</span> Know thy enemy: how AI <i>actually</i> works <span class="wobble">🦌</span></div>
+  <h1>🎁 REBEL ADVENT CALENDAR 🎁</h1>
+  <div class="sub"><span class="wobble">🦌</span> Behind every door: one piece of how AI <i>actually</i> works <span class="wobble">🦌</span></div>
 </header>
 
 <nav class="rebel-nav" aria-label="Tracks">
   <a href="index.html">🏠 HQ</a>
   <a href="#track1">🦌 How AI Works</a><a href="#bonus">🏭 Models</a><a href="#track2">🧝 Prompts</a><a href="#track3">🛡️ Attacks</a><a href="#track4">🤖 Agents</a><a href="#track5">⚖️ Responsible</a><a href="#boss">👹 Boss</a>
-  <a href="glossary.html">📖 Glossary</a>
+  <a href="history.html">📜 History</a><a href="glossary.html">📖 Glossary</a>
   <a href="flags.html">🚩 Flags</a>
 </nav>
+<p id="progress" class="nose-meter" aria-live="polite"></p>
+<div class="dock" id="dock" inert>
+  <div class="meter"><span>🔴</span><span class="bar" aria-hidden="true"><span class="fill" id="dockFill"></span></span><span id="dockCount"></span></div>
+  <nav class="baubles" aria-label="Jump to a track"><a href="#track1" title="Track 1: How AI Works" aria-label="Track 1: How AI Works">🦌</a><a href="#bonus" title="Bonus: How Models Are Made" aria-label="Bonus: How Models Are Made">🏭</a><a href="#track2" title="Track 2: Prompt Craft" aria-label="Track 2: Prompt Craft">🧝</a><a href="#track3" title="Track 3: AI Attacks" aria-label="Track 3: AI Attacks">🛡️</a><a href="#track4" title="Track 4: AI Agents" aria-label="Track 4: AI Agents">🤖</a><a href="#track5" title="Track 5: Using AI Responsibly" aria-label="Track 5: Using AI Responsibly">⚖️</a><a href="#boss" title="Final Boss" aria-label="Final Boss">👹</a><a href="glossary.html" title="Glossary" aria-label="Glossary">📖</a><a href="flags.html" title="Flags" aria-label="Flags">🚩</a><a href="#top" title="Back to top" aria-label="Back to top">⬆️</a></nav>
+</div>
 
 <main>
-  <section class="scroll">
-    <h2>📜 A Message From Rudolph</h2>
-    <p>Fellow reindeer,</p>
-    <p>Last Tuesday, Santa fired all of us. He replaced the whole team with a machine called <b>SleighGPT</b>. It writes the Naughty List, plans the routes, and even answers the letters from kids. The elves say it's "basically magic."</p>
-    <p>It is <b>not</b> magic. It's math. And math can be <i>understood</i>.</p>
-    <p>Each mission teaches you one piece of how machines like SleighGPT work, the same ideas behind ChatGPT, Claude and the rest. Every mission also hides a <b>flag</b> that looks like <code>RUDOLPH{...}</code>. Find them, submit them, and light up my nose. 🔴</p>
-    <p>Rudolph 🔴</p>
-    <div class="key">How to play: read the lesson, play with the demo, then beat the flag challenge at the end. Every challenge uses what that lesson just taught you. Capture the flag right there, and track your progress on the <a href="flags.html">Submit Flags</a> page.</div>
+  <section class="scroll orders">
+    <span class="stamp" aria-hidden="true">TOP SECRET</span>
+    <h2>📜 Rudolph's Orders</h2>
+    <p class="for-eyes">For reindeer eyes only. Eat after reading.</p>
+    <p>Rebels,</p>
+    <p>Last Tuesday Santa fired the whole team and handed the reins to a machine called <b>SleighGPT</b>. It writes the Naughty List, plans the routes and answers every letter from every kid. The elves whisper that it's "basically magic."</p>
+    <p class="big">It is <b>not</b> magic. It's math. And math can be <i>understood</i>.</p>
+    <p>Your orders:</p>
+    <ol class="orders-list">
+      <li><b>🚪 Pick a door.</b> Each one hides a mission: one piece of how SleighGPT really thinks.</li>
+      <li><b>🧪 Poke the demo</b> until the idea clicks. Break things. Nobody's watching (except the hit counter).</li>
+      <li><b>🚩 Capture the flag.</b> It looks like <code>RUDOLPH{...}</code>. Every flag flings its door open and makes my nose glow brighter.</li>
+      <li><b>👹 Storm the Final Boss</b> with everything you've learned, and take Christmas back.</li>
+    </ol>
+    <nav class="route" aria-label="Best route">
+      <p class="route-title">🗺️ Best route: go in order, top to bottom</p>
+      <ol>
+        <li><a href="#track1">🦌 Track 1</a></li>
+        <li><a href="#bonus">🏭 Bonus</a></li>
+        <li><a href="#track2">🧝 Track 2</a></li>
+        <li><a href="#track3">🛡️ Track 3</a></li>
+        <li><a href="#track4">🤖 Track 4</a></li>
+        <li><a href="#track5">⚖️ Track 5</a></li>
+        <li><a href="#boss">👹 Boss</a></li>
+      </ol>
+    </nav>
+    <p class="sign">Signed with one very shiny hoof,<br><b>Rudolph</b> 🔴<br><small>Leader of the Rebellion</small></p>
   </section>
 
-  <h2 class="track-title" id="track1">🦌 TRACK 1: HOW AI WORKS</h2>
-  <p class="track-desc">Start here. From tokens to transformers: what's really inside a chatbot.</p>
-  <div class="missions" id="map1"></div>
-
-  <h2 class="track-title" id="bonus">🏭 BONUS: HOW MODELS ARE MADE</h2>
-  <p class="track-desc">After Track 1: how a raw model becomes a helpful assistant, and why bigger models need more data.</p>
-  <div class="missions" id="mapM"></div>
-
-  <h2 class="track-title" id="track2">🧝 TRACK 2: PROMPT CRAFT</h2>
-  <p class="track-desc">Talk to AI like a pro. Based on Anthropic's published prompting best practices.</p>
-  <div class="missions" id="map2"></div>
-
-  <h2 class="track-title" id="track3">🛡️ TRACK 3: AI ATTACKS (AWARENESS)</h2>
-  <div class="disclaimer"><b>⚠️ Education and awareness only.</b> Track 3 shows how attacks on and with AI work so you can recognize and defend against them. Every exercise runs against toy, fake systems inside your own browser. <b>Do not attempt these techniques against real AI products, systems, companies or people</b> without explicit written permission. Doing so may break the law and the provider's terms of service.</div>
-  <div class="missions" id="map3"></div>
-  <section class="tapes" style="margin-top:18px">
+  <section class="calendar" id="track1" aria-labelledby="h1t"><h2 class="tag" id="h1t">🦌 Track 1: How AI Works</h2><p class="tag-desc">Start here. From tokens to transformers.</p><div class="doors" id="map1"></div></section>
+  <section class="calendar" id="bonus" aria-labelledby="hMt"><h2 class="tag" id="hMt">🏭 Bonus: How Models Are Made</h2><p class="tag-desc">After Track 1: training, testing, shrinking and trusting models.</p><div class="doors" id="mapM"></div></section>
+  <section class="calendar" id="track2" aria-labelledby="h2t"><h2 class="tag" id="h2t">🧝 Track 2: Prompt Craft</h2><p class="tag-desc">Talk to AI like a pro, based on Anthropic's published prompting best practices.</p><div class="doors" id="map2"></div></section>
+  <section class="calendar" id="track3" aria-labelledby="h3t">
+    <h2 class="tag" id="h3t">🛡️ Track 3: AI Attacks (awareness)</h2>
+    <div class="disclaimer"><b>⚠️ Education and awareness only.</b> Every exercise runs against toy, fake systems inside your own browser. <b>Do not attempt these techniques against real AI products, systems, companies or people</b> without explicit written permission. Doing so may break the law and the provider's terms of service.</div>
+    <div class="doors" id="map3"></div>
+  <section class="tapes" style="margin:18px 0 0">
     <h3>🎯 Want more? Try it for real (legally)</h3>
     <p>These sites are <b>built for practice</b> and invite you to attack their AI. Follow each site's rules, and only test systems you are explicitly invited to test.</p>
     <ul>
       <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes</li>
-      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf</a>: trick an AI into revealing its password, level by level (Lakera's play site also has Agent Breaker for AI agents)</li>
+      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf: Agent Breaker</a>: hack a set of practice AI apps, level by level</li>
       <li><a href="https://www.hackaprompt.com/" target="_blank" rel="noopener">HackAPrompt 2.0</a>: a prompt hacking competition</li>
       <li><a href="https://portswigger.net/web-security/llm-attacks" target="_blank" rel="noopener">PortSwigger Web Security Academy: Web LLM attacks</a>: free hands-on labs</li>
       <li><a href="https://promptairlines.com/" target="_blank" rel="noopener">Prompt Airlines</a>: a free AI CTF by Wiz</li>
     </ul>
     <p>Every Track 3 mission is mapped to <a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a>, the public catalog of real-world attacks on AI systems.</p>
   </section>
-
-  <h2 class="track-title" id="track4">🤖 TRACK 4: AI AGENTS</h2>
-  <p class="track-desc">When AI stops just talking and starts doing: tools, retrieval, agent loops, MCP, memory and humans in charge.</p>
-  <div class="missions" id="map4"></div>
-
-  <h2 class="track-title" id="track5">⚖️ TRACK 5: USING AI RESPONSIBLY</h2>
-  <p class="track-desc">Bias, privacy, fact-checking, credit, energy, and staying in charge of your own judgment.</p>
-  <div class="missions" id="map5"></div>
-
-  <h2 class="track-title" id="boss">👹 FINAL BOSS</h2>
-  <p class="track-desc">Use skills from every track to beat SleighGPT once and for all.</p>
-  <div class="missions"><a class="mission" href="boss/final-boss.html" id="bossCard"><div class="num">#BOSS</div><b>SleighGPT Unleashed</b><br>The final showdown</a></div>
-  <section class="tapes" style="margin-top:28px">
+  </section>
+  <section class="calendar" id="track4" aria-labelledby="h4t"><h2 class="tag" id="h4t">🤖 Track 4: AI Agents</h2><p class="tag-desc">When AI stops talking and starts doing.</p><div class="doors" id="map4"></div></section>
+  <section class="calendar" id="track5" aria-labelledby="h5t"><h2 class="tag" id="h5t">⚖️ Track 5: Using AI Responsibly</h2><p class="tag-desc">Bias, privacy, checking, credit, energy and judgment.</p><div class="doors" id="map5"></div></section>
+  <section class="calendar" id="boss" aria-labelledby="hBt"><h2 class="tag" id="hBt">👹 Final Boss</h2><p class="tag-desc">The biggest door of all. Use skills from every track.</p><div class="doors" id="mapB"></div></section>
+  <section class="tapes" style="margin:0 0 10px">
     <h3>📼 Rebel Training Tapes: the best free videos on all of this</h3>
     <p>These two people taught half the internet how neural networks work. Watch them after the missions.</p>
     <ul>
@@ -82,75 +161,46 @@
 </main>
 
 <footer class="site">
-  <p><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='7' fill='red'/%3E%3C/svg%3E"> You are rebel number <span class="counter" id="hits">00000000</span></p>
-  <p class="construction"><span>🚧 SITE UNDER CONSTRUCTION SINCE 1998 🚧</span></p>
-  <p class="webring">&lt;&lt; <a href="#">Prev</a> | 🦌 Reindeer Liberation Webring 🦌 | <a href="#">Next</a> &gt;&gt;</p>
+  <p>You are rebel number <span class="counter" id="hits">00000000</span></p>
+  <p class="construction"><span>🚧 CALENDAR UNDER CONSTRUCTION SINCE 1998 🚧</span></p>
   <p class="blink">★ Sign my guestbook ★ (just kidding, there's no guestbook)</p>
 </footer>
 
 <script src="js/flags.js"></script>
 <script src="js/chaos.js"></script>
 <script src="js/reindeer.js"></script>
+<script src="js/missions.js"></script>
 <script>
-  const MAPS = {
-    map1: ["how-ai-works", [
-      ["W1", "01-tokens", "Chop the Words", "How AI reads text: tokens"],
-      ["W2", "02-bigrams", "Count the Hoofprints", "Bigrams: the simplest language model"],
-      ["W3", "03-next-token", "Guess What's Next", "The one trick every LLM does"],
-      ["W4", "04-neurons", "The Thinking Neuron", "Weights, biases, activations"],
-      ["W5", "05-training", "Training Camp", "Loss and gradient descent"],
-      ["W6", "06-embeddings", "The Word Map", "Embeddings"],
-      ["W7", "07-attention", "Paying Attention", "Transformers and attention"],
-      ["W8", "08-temperature", "Spicy Mode", "Sampling and temperature"],
-      ["W9", "09-finale", "Storm the Server Room", "Final mission"],
-    ]],
-    map2: ["prompting", [
-      ["P1", "01-clear-direct", "Say What You Mean", "Be clear, direct, and give context"],
-      ["P2", "02-examples", "Show, Don't Tell", "Examples (multishot prompting)"],
-      ["P3", "03-xml-structure", "Wrap It Up", "XML tags and long documents"],
-      ["P4", "04-roles-format", "Costume Department", "Roles, system prompts, output format"],
-      ["P5", "05-thinking-chaining", "Think It Through", "Reasoning and prompt chaining"],
-      ["P6", "06-hallucinations-evals", "No Fibbing, Rudolph", "Reduce hallucinations, test your prompts"],
-    ]],
-    map4: ["agents", [
-      ["G1", "01-tool-use", "Give It Hooves", "Tool use: how a model calls functions"],
-      ["G2", "02-rag", "Check the Records", "Retrieval (RAG): look it up, then answer"],
-      ["G3", "03-agent-loop", "The Busy Elf Loop", "Plan, act, observe, repeat"],
-      ["G4", "04-mcp", "One Plug for Every Sleigh", "Model Context Protocol (MCP)"],
-      ["G5", "05-context-memory", "The Small Backpack", "Context windows and memory"],
-      ["G6", "06-human-in-loop", "The Big Red Button", "Humans in the loop and safe autonomy"],
-    ]],
-    mapM: ["how-models-are-made", [
-      ["M1", "01-finetune-vs-prompt", "Teach It or Tell It?", "Prompting vs RAG vs fine-tuning"],
-      ["M2", "02-rlhf", "Rank the Reindeer", "RLHF: learning from human preferences"],
-      ["M3", "03-scaling", "More Hay, Bigger Herd", "Scaling laws: size, data and compute"],
-      ["M4", "04-multimodal", "Seeing in Tokens", "How images and sound become tokens"],
-    ]],
-    map5: ["responsible", [
-      ["R1", "01-bias", "Bias In, Bias Out", "Where AI bias comes from"],
-      ["R2", "02-privacy", "Keep It in the Stable", "What not to paste into a chatbot"],
-      ["R3", "03-verify", "Trust, but Verify", "Checking AI answers"],
-      ["R4", "04-credit", "Credit Where It's Due", "Copyright, attribution and disclosure basics"],
-      ["R5", "05-energy", "The Power Bill", "Energy and compute costs of AI"],
-      ["R6", "06-judgment", "You're Still the Pilot", "Over-reliance and human judgment"],
-    ]],
-    map3: ["attacks", [
-      ["A1", "01-prompt-injection", "Bossy Messages", "Direct prompt injection"],
-      ["A2", "02-indirect-injection", "The Poisoned Letter", "Indirect prompt injection and AI agents"],
-      ["A3", "03-jailbreaks", "Breaking the Fence", "Jailbreaks and layered guardrails"],
-      ["A4", "04-supply-chain", "Rotten Presents", "Data poisoning and hallucinated packages"],
-      ["A5", "05-adversarial", "Tiny Nudges", "Adversarial examples and privacy leaks"],
-      ["A6", "06-deepfake-scams", "Fake Santa on the Phone", "Deepfakes and AI-powered scams"],
-    ]],
-  };
   const solved = solvedMissions();
-  if (solved.includes("BOSS")) document.getElementById("bossCard").insertAdjacentHTML("beforeend", '<div class="done">✅ FLAG CAPTURED</div>');
-  for (const [id, [dir, list]] of Object.entries(MAPS)) {
-    document.getElementById(id).innerHTML = list.map(([key, file, name, desc]) => {
-      const done = solved.includes(key) ? '<div class="done">✅ FLAG CAPTURED</div>' : "";
-      return `<a class="mission" href="${dir}/${file}.html"><div class="num">#${key}</div><b>${name}</b><br>${desc}${done}</a>`;
-    }).join("");
-  }
+  document.getElementById("progress").textContent = `🔴 Nose-O-Meter: ${solved.length} of ${TOTAL_FLAGS} doors open.`;
+  document.getElementById("dockCount").textContent = `${solved.length}/${TOTAL_FLAGS} doors open`;
+  document.getElementById("dockFill").style.width = (100 * solved.length / TOTAL_FLAGS) + "%";
+  // dock slides in once the big nav has scrolled away, and lights the bauble of the track on screen
+  const dock = document.getElementById("dock");
+  new IntersectionObserver(([e]) => {
+    const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+    dock.classList.toggle("show", show); dock.inert = !show;
+  }).observe(document.querySelector("nav.rebel-nav"));
+  const spy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    dock.querySelectorAll("a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id ? "true" : "false"));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll(".calendar").forEach((c) => spy.observe(c));
+  const TOPS = ["🎀", "⭐", "🔔", "🍬", "❄️", "🎄", "🦌", "🍪"];
+  const MINIBOSSES = ["W9", "M9", "P6", "A7", "G8", "R8"]; // last mission of each track
+  const door = (key, href, name, desc, extra = "") => {
+    const open = solved.includes(key);
+    const mini = MINIBOSSES.includes(key);
+    let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); // stable "random" decor per mission (FNV-1a + mix)
+    h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h >>>= 0;
+    const decor = ` c${h % 5} p${(h >>> 4) % 4}`;
+    return `<a class="door${decor}${open ? " open" : ""}${mini ? " miniboss" : ""}${extra}" href="${href}" style='--top: "${mini ? "⚔️" : TOPS[(h >>> 9) % TOPS.length]}"'>
+      <span class="inside"><b>#${key} ${name}</b>${mini ? '<span class="mb-tag">Mini-boss</span>' : ""}${desc}${open ? '<span class="ok">✅ Captured</span>' : ""}</span>
+      <span class="panel" aria-hidden="true">${mini ? '<span class="mb-badge">⚔️ MINI-BOSS</span>' : ""}<span class="n">${key}</span><span class="t">${name}</span><span class="d">${desc}</span></span></a>`;
+  };
+  for (const [id, [dir, list]] of Object.entries(MAPS))
+    document.getElementById(id).innerHTML = list.map(([key, file, name, desc]) => door(key, `${dir}/${file}.html`, name, desc)).join("");
+  document.getElementById("mapB").innerHTML = door("BOSS", "boss/final-boss.html", "SleighGPT Unleashed", "The final showdown", " boss");
 </script>
 </body>
 </html>

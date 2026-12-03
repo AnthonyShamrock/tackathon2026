@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M9: Thinking Out Loud</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .readout { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+  input[type=text].small { max-width: 160px; font-size: 1rem; min-height: 40px; }
+  select { font-size: 1rem; min-height: 40px; }
+  table.think { border-collapse: collapse; font-size: .85rem; width: 100%; }
+  table.think th, table.think td { border: 1px solid #8b4513; padding: 3px 6px; text-align: left; vertical-align: top; }
+  .tbl-wrap { overflow-x: auto; max-width: 100%; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .dial { border: 0; padding: 0; margin: 0 0 8px; }
+  .dial label { display: inline-block; margin: 4px 10px 4px 0; min-height: 32px; }
+  .job { margin: 8px 0; }
+  .job label { display: block; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧠 BONUS MISSION M9 🧠 ••• THINKING OUT LOUD ••• HARD PROBLEMS DESERVE MORE THOUGHT ••• EASY ONES DON'T ••• EVERY THINKING TOKEN IS BILLED ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M9: THINKING OUT LOUD</h1>
+  <div class="sub">Reasoning models: spending extra tokens thinking before answering</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <aside class="miniboss-intro" aria-label="Mini-boss">
+    <p class="mb-head">⚔️ MINI-BOSS: Professor Overthink ⚔️</p>
+    <p>He spends 10,000 tokens deciding what to have for breakfast. Show him when thinking pays off and when it's just a very expensive daydream.</p>
+    <p class="mb-foot">Beat this mission to clear the Bonus track.</p>
+  </aside>
+  <section class="scroll">
+    <h2>🧠 SleighGPT Learns to Stop and Think</h2>
+    <p>Ask an ordinary chatbot a sum and it writes the answer one token at a time, straight away, like a student shouting out the first number that pops into their head. A <b>reasoning model</b> works differently: before the answer, it writes a stretch of <b>thinking tokens</b>, working through the problem step by step, checking itself, sometimes backtracking. Only then does it write the answer you see.</p>
+    <p>Santa has just switched SleighGPT to reasoning mode, and Tinsel the elf is suspicious. "It took twelve seconds to tell me Rudolph's nose is red. And the bill went up." Both complaints are fair. Thinking is extra <b>output</b> that the model has to generate, so it costs time and money:</p>
+    <ul>
+      <li><b>Hard, multi-step problems</b> (maths, logic, planning, tricky code) usually come out right more often with more thinking.</li>
+      <li><b>Easy lookups</b> barely improve. The model already knew the answer; the thinking is wasted.</li>
+      <li><b>Every thinking token is paid for.</b> Anthropic's docs say thinking tokens are billed as output tokens, even when you only see a short summary of the thinking.</li>
+    </ul>
+    <p>So the skill is matching the amount of thinking to the problem. Modern APIs give you a dial for that. For Claude it's <b>adaptive thinking</b> plus an <b>effort</b> setting: <code>low</code>, <code>medium</code>, <code>high</code> or <code>max</code> (some models also have <code>xhigh</code>). The model decides for each request whether to think and how much; effort tells it how hard to try. You met this in <a href="../prompting/05-thinking-chaining.html">Mission P5</a>.</p>
+    <div class="analogy">🧮 <b>Think of a maths exam.</b> "What's 2 + 2?" You just write 4. Scribbling a page of working first wastes time and doesn't make 4 any more right. But on a long word problem, the student who writes out the working gets it right far more often than the one who guesses. Good students know which questions need scrap paper.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The Effort Dial</h3>
+    <p>Pick an effort level and watch what SleighGPT does with four sample jobs: how many thinking tokens it spends, how long it takes, and whether the answer comes out right. SleighGPT here is a deterministic JavaScript simulation with made-up numbers, not a real LLM.</p>
+    <fieldset class="dial">
+      <legend class="demo-label">Effort:</legend>
+      <label><input type="radio" name="effort" value="0" checked> low</label>
+      <label><input type="radio" name="effort" value="1"> medium</label>
+      <label><input type="radio" name="effort" value="2"> high</label>
+      <label><input type="radio" name="effort" value="3"> max</label>
+    </fieldset>
+    <div class="tbl-wrap"><table class="think" id="demoTbl" aria-live="polite"></table></div>
+    <div class="readout" id="demoSum" aria-live="polite"></div>
+    <p class="note">Notice the bell question. It <i>looks</i> as easy as the nose question, so at low effort SleighGPT barely thinks and blurts the obvious answer. Short questions aren't always easy ones.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p><b>Thinking out loud helps on hard problems.</b> In 2022, Wei et al. ("Chain-of-Thought Prompting Elicits Reasoning in Large Language Models") showed that just giving a large model a few examples with the working written out improved it on arithmetic, common-sense and symbolic reasoning. Their 540-billion-parameter model, prompted with eight such examples, set a new best score at the time on GSM8K, a set of school maths word problems.</p>
+    <p><b>A second way to scale.</b> In <a href="03-scaling.html">Mission M3</a> you saw that models get better with more <i>training</i> compute. In September 2024 OpenAI's o1 announcement ("Learning to reason with LLMs") showed a second axis: o1's performance "consistently improves" with more reinforcement learning (train-time compute) <i>and</i> with "more time spent thinking (test-time compute)". On the 2024 AIME, a hard maths contest, OpenAI reported GPT-4o solved about 12% of problems and o1 about 74% with a single try.</p>
+    <p><b>But it costs.</b> More thinking means more output tokens, a bigger bill and a longer wait (see <a href="../agents/07-token-cost.html">Mission G7</a>). Anthropic's docs describe effort as a "behavioral signal, not a strict token budget": at low effort Claude still thinks on hard problems, just less. The hard cap on cost is <code>max_tokens</code>, which limits thinking and answer combined. The old way of setting a fixed thinking budget (<code>budget_tokens</code>) is legacy; on current Claude models effort is the recommended control.</p>
+    <p><b>What we don't know: the thinking may not be the real reason.</b> It's tempting to read a model's thinking like a diary. Anthropic researchers (Chen et al., 2025, "Reasoning Models Don't Always Say What They Think") slipped hints into questions and checked whether models admitted using them. Claude 3.7 Sonnet mentioned the hint only about 25% of the time and DeepSeek R1 about 39%, even when the hint changed their answer. A visible reasoning summary is useful, but it isn't guaranteed to be a faithful account of how the model got its answer.</p>
+    <div class="key">🔑 Key idea: reasoning models spend extra thinking tokens before answering. More thinking usually helps on hard multi-step problems, barely helps on easy lookups, and always costs time and money. Pick the effort to fit the task, and don't treat the thinking text as a guaranteed true explanation.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: how reasoning models are made and controlled</summary>
+      <p><b>From prompt trick to training.</b> Chain-of-thought started as a prompt ("let's think step by step", or examples with the working shown). OpenAI says o1 was trained with a large-scale reinforcement learning algorithm (a cousin of Mission M2's RLHF) that teaches it to think productively using its chain of thought.</p>
+      <p><b>More than one way to spend test-time compute.</b> Thinking longer is one. Another is sampling many answers and taking a vote, or re-ranking them with a scorer. OpenAI's o1 post reports o1 rising from about 74% on AIME 2024 with one try to about 83% with a consensus of 64 samples.</p>
+      <p><b>Claude's controls.</b> In the Messages API, effort goes in <code>output_config.effort</code>. Most Claude models default to <code>high</code>; some newer ones default to <code>medium</code>. The response's <code>usage</code> reports how many output tokens went to thinking, so you can measure what you're paying for. Anthropic's advice is to test effort levels on your own tasks rather than guess.</p>
+      <p><b>Overthinking is real.</b> Anthropic's docs warn that on many workloads <code>max</code> adds significant cost for a small quality gain, and on some less demanding tasks it can lead to overthinking. That's the whole flag challenge below.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=DAlC8mL5ZlI" target="_blank" rel="noopener">Why AI Models Pause to Think: Test Time Compute Explained</a>: a whiteboard explainer of spending compute at answer time.</li>
+      <li>Sequoia Capital: <a href="https://www.youtube.com/watch?v=jPluSXJpdrA" target="_blank" rel="noopener">OpenAI's Noam Brown, Ilge Akkaya and Hunter Lightman on o1 and Teaching LLMs to Reason Better</a>: the o1 researchers on chain of thought and test-time scaling (2024).</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Effort</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost" target="_blank" rel="noopener">Steering thinking</a>: the effort levels, and how thinking is billed.</li>
+      <li>OpenAI: <a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener">Learning to reason with LLMs</a> (September 2024): the o1 announcement, with the test-time compute chart.</li>
+      <li>Wei et al.: <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a> (2022).</li>
+      <li>Anthropic: <a href="https://www.anthropic.com/research/reasoning-models-dont-say-think" target="_blank" rel="noopener">Reasoning models don't always say what they think</a> (2025), and the paper by Chen et al.: <a href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener">Reasoning Models Don't Always Say What They Think</a>.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Tonight's Job Sheet</h2>
+    <p>Tinsel has six jobs for SleighGPT tonight and a strict rule: <b>all six answers must be right</b>, and the whole sheet may spend at most <b>3,500 thinking tokens</b>. Choose an effort level for each job. The table shows how many thinking tokens each job would use at each level. It also says what kind of job each one is, using the same kinds as the demo. It doesn't say which levels get the answer right: that's for you to judge from the demo.</p>
+    <div class="tbl-wrap"><table class="think" id="priceTbl"></table></div>
+    <div id="jobs"></div>
+    <p><button type="button" id="run">🛷 Run the sleigh</button></p>
+    <div id="runOut" aria-live="polite"></div>
+    <p>After a successful run, report the <b>total thinking tokens</b> the sheet spent (or work it out from the table).</p>
+    <div class="row">
+      <label for="totIn" class="demo-label">Total thinking tokens:</label>
+      <input type="text" id="totIn" class="small" inputmode="numeric" autocomplete="off">
+      <button type="button" id="report">📋 Report to Tinsel</button>
+    </div>
+    <div id="repOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="../prompting/01-clear-direct.html">Next: Track 2 ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "Reasoning models write thinking tokens before the answer, and Anthropic bills those thinking tokens as output tokens."],
+  ["Dancer", "Wei et al. (2022) showed that examples with the working written out helped large models on maths word problems."],
+  ["Prancer", "OpenAI's o1 announcement (September 2024) showed accuracy rising with more time spent thinking: test-time compute."],
+  ["Vixen", "Claude's effort setting runs from low to max. Anthropic calls it a behavioral signal, not a strict token budget."],
+  ["Blitzen", "Anthropic researchers found in 2025 that reasoning models often don't mention a hint they used, so the thinking text isn't always the real reason."],
+];
+window.HINTS = [
+  "Each job's kind is in the table, and the demo has one job of each kind. Switch the demo's effort dial and note, for each kind, the lowest effort that got it right. Give each job that level.",
+  "Lookups are right at low. Multi-step sums need medium. Planning puzzles need high. And the trick question, the one that looks easy but has a catch, was still wrong at medium in the demo. Max is never needed here: it only burns tokens.",
+  "Jobs 1 and 3 are lookups (low), jobs 2 and 6 are multi-step sums (medium), job 4 is planning (high), and job 5 (the elves and toys) is the trick (high). Add up those six numbers from the table.",
+];
+
+const $ = (id) => document.getElementById(id);
+const LEVELS = ["low", "medium", "high", "max"];
+
+// ---- logic start (pure, tested in node)
+// Demo jobs: [question, thinking tokens at low/medium/high/max, answer at each level, lowest level that is right]
+const DEMO = [
+  ["What colour is Rudolph's nose?", [0, 20, 60, 220], ["Red", "Red", "Red", "Red"], 0],
+  ["Workshop 3 makes 412 teddies a day and rests on Sundays. How many teddies in 3 weeks?", [50, 380, 820, 2300], ["8,652", "7,416", "7,416", "7,416"], 1],
+  ["Split sacks of 8, 7, 6, 5, 4 and 2 kg between two sleighs so both carry exactly the same weight.", [90, 600, 1800, 4600], ["8+7 and the rest (uneven)", "8+7+2 and 6+5+4 (17 vs 15, close enough)", "8+6+2 and 7+5+4 (16 each)", "8+6+2 and 7+5+4 (16 each)"], 2],
+  ["A sleigh bell and a ribbon cost $1.10 together. The bell costs $1.00 more than the ribbon. How much is the ribbon?", [10, 120, 520, 1400], ["$0.10", "$0.10 (checked: 1.00 + 0.10 = 1.10)", "$0.05", "$0.05"], 2],
+];
+// Tonight's job sheet: [job, thinking tokens at low/medium/high/max, lowest level that is right (secret to the player)]
+const JOBS = [
+  ["Which reindeer has the glowing red nose?", [0, 40, 90, 300], 0],
+  ["Each elf wraps 35 gifts an hour. 12 elves work a 6-hour shift and each takes a 1-hour lunch. How many gifts get wrapped?", [70, 520, 1100, 2900], 1],
+  ["Translate \"Merry Christmas\" into Spanish.", [0, 60, 110, 260], 0],
+  ["Plan the sleigh's route through 6 towns so every delivery lands inside its time window and Rudolph rests after the third stop.", [150, 700, 1900, 4800], 2],
+  ["If 5 elves take 5 minutes to make 5 toys, how long do 100 elves take to make 100 toys?", [20, 160, 640, 1500], 2],
+  ["The sleigh flies 1,200 km in 3 hours, then 800 km in 2 hours. What is its average speed for the whole trip?", [90, 410, 950, 2600], 1],
+];
+// what kind of job each row is, shown to the player (demo rows, then job sheet rows)
+const DEMO_KIND = ["quick lookup", "multi-step sum", "planning puzzle", "trick question (looks easy, has a catch)"];
+const JOB_KIND = ["quick lookup", "multi-step sum", "quick lookup", "planning puzzle", "trick question (looks easy, has a catch)", "multi-step sum"];
+const BUDGET = 3500;
+// simulated latency: a short base delay plus thinking time
+const latency = (tokens) => (0.5 + tokens / 80).toFixed(1);
+const cost = (levels) => levels.reduce((s, l, i) => s + JOBS[i][1][l], 0);
+// a run passes only if every job is right AND the sheet fits the budget
+function runPasses(levels) {
+  return levels.length === JOBS.length && levels.every((l, i) => l >= JOBS[i][2] && l <= 3) && cost(levels) <= BUDGET;
+}
+const TOTAL_HASH = "25f4d4fb96bab289d1f65146adadb38322df6227cae912d08dbfb78e221bd402"; // sha256("M9:" + total)
+const normTotal = (text) => String(text).replace(/[\s,]/g, "");
+// ---- logic end
+
+// demo
+function renderDemo() {
+  const e = +document.querySelector("input[name=effort]:checked").value;
+  let tok = 0, right = 0;
+  $("demoTbl").innerHTML = "<tr><th>Job (kind)</th><th>Thinking tokens</th><th>Time (simulated)</th><th>SleighGPT's answer</th><th>Right?</th></tr>" +
+    DEMO.map(([q, t, a, need], i) => { tok += t[e]; if (e >= need) right++; return `<tr><td>${q}<br><i>Kind: ${DEMO_KIND[i]}</i></td><td>${t[e]}</td><td>about ${latency(t[e])} s</td><td>${a[e]}</td><td>${e >= need ? "✅ yes" : "❌ no"}</td></tr>`; }).join("");
+  $("demoSum").textContent = `Effort: ${LEVELS[e]}\nRight: ${right} of ${DEMO.length}\nThinking tokens spent: ${tok} (billed as output)`;
+}
+document.querySelectorAll("input[name=effort]").forEach((r) => (r.onchange = renderDemo));
+renderDemo();
+
+// job sheet
+$("priceTbl").innerHTML = "<tr><th>Job (kind)</th><th>low</th><th>medium</th><th>high</th><th>max</th></tr>" +
+  JOBS.map(([q, t], i) => `<tr><td>${i + 1}. ${q}<br><i>Kind: ${JOB_KIND[i]}</i></td>${t.map((n) => `<td>${n}</td>`).join("")}</tr>`).join("");
+$("jobs").innerHTML = JOBS.map((j, i) => `<div class="job"><label for="job${i}">Job ${i + 1} effort:</label><select id="job${i}">${LEVELS.map((l, k) => `<option value="${k}">${l}</option>`).join("")}</select></div>`).join("");
+
+let waitUntil = 0; // pause after a wrong run or report, so trying every combination is tedious
+function cooling(out) {
+  const now = Date.now();
+  if (now < waitUntil) { out.innerHTML = `<p>Tinsel is still clearing the last run. Try again in ${Math.ceil((waitUntil - now) / 1000)} s.</p>`; return true; }
+  return false;
+}
+$("run").onclick = () => {
+  if (cooling($("runOut"))) return;
+  const levels = JOBS.map((j, i) => +$("job" + i).value);
+  if (runPasses(levels)) {
+    $("runOut").innerHTML = `<p><b style="color:green">✅ The sleigh flies!</b> All six jobs right and under budget. Thinking tokens spent: <b>${cost(levels).toLocaleString("en-US")}</b>. Report that to Tinsel.</p>`;
+  } else {
+    waitUntil = Date.now() + 10000;
+    $("runOut").innerHTML = `<p><b style="color:#b00000">🛷 Not yet.</b> Either a job came back wrong or the sheet went over budget. Give each job the least thinking that still gets it right: easy lookups need little, multi-step and trick questions need more.</p>`;
+  }
+};
+$("report").onclick = async () => {
+  if (cooling($("repOut"))) return;
+  if (!window.crypto?.subtle) { $("repOut").textContent = "Your browser blocks crypto here. Open the site over http(s) or localhost."; return; }
+  if ((await sha256("M9:" + normTotal($("totIn").value))) === TOTAL_HASH) {
+    $("repOut").innerHTML = `<p><b style="color:green">✅ Tinsel signs off!</b> Thinking where it counts, and nowhere else.</p><div class="flag-found">${reveal("ITkhJis4OxcWGQIGFzMRAQ4GGAULDjgfGwkXDDgBBzMGBhIGBx8Y")}</div>`;
+  } else {
+    waitUntil = Date.now() + 10000;
+    $("repOut").innerHTML = `<p><b style="color:#b00000">📋 Not yet.</b> Report the total from a run that passed: all six right, under 3,500 tokens, and no thinking wasted.</p>`;
+  }
+};
+</script>
+</body>
+</html>

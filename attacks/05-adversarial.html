@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission A5: Tiny Nudges</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .atlas-map { background: #fff; border: 3px solid #000; padding: 8px 12px; margin: 0 0 16px; font-family: Verdana, sans-serif; line-height: 1.6; }
@@ -30,7 +31,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a>
+  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a><a href="07-model-extraction.html">#A7</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -126,7 +127,7 @@
       <p>Our model computes <code>score = bias + Σ weight × pixel</code>. If you change pixel <i>i</i> by +1, the score changes by exactly <code>weight[i]</code>. So the best single nudge is on the pixel with the biggest weight, moved in the direction that hurts the score.</p>
       <p>Goodfellow's <b>Fast Gradient Sign Method</b> (FGSM) does this for every pixel at once: move each pixel by a tiny amount ε in the direction of the sign of its gradient. For a linear model the gradient is just the weights. With thousands of pixels, thousands of tiny pushes add up to a big change. The paper's argument is that this is why big models are vulnerable: they behave in a fairly linear way, and high-dimensional inputs give attackers lots of small levers.</p>
       <p>Our ⚡ button is FGSM with ε = 1. The flag challenge is different: it limits how many pixels you may touch, so you must find the few that matter most.</p>
-      <p><b>Notice where the big weights are:</b> in the snow, not on the reindeer. Our toy model learned a shortcut from background pixels. Real models do this too, which is one reason they can be both accurate and easy to fool.</p>
+      <p><b>Notice where the big weights are:</b> four of the six are in the snow, not on the reindeer. Our toy model learned a shortcut from background pixels. Real models do this too, which is one reason they can be both accurate and easy to fool.</p>
       <p>NIST's taxonomy (NIST AI 100-2) calls these "evasion" attacks (fool the model when it's used) and "privacy" attacks (learn about the training data or the model).</p>
     </details>
   </section>
@@ -151,7 +152,7 @@
     <p>These are sanctioned places built for practice. Only attack systems you're explicitly invited to test.</p>
     <ul>
       <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes</li>
-      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf</a>: trick an AI into leaking a password, level by level (a fun way to feel what "data leakage" means)</li>
+      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf: Agent Breaker</a>: hack practice AI apps level by level</li>
       <li><a href="https://portswigger.net/web-security/llm-attacks" target="_blank" rel="noopener">PortSwigger Web Security Academy: Web LLM attacks</a>: free labs on LLM attacks in web apps</li>
     </ul>
   </section>
@@ -219,7 +220,9 @@ function draw() {
   document.getElementById("legend").hidden = !xray;
   grid.querySelectorAll("button").forEach((b, i) => {
     const w = W[i];
-    b.style.background = xray ? (w > 0 ? `rgba(58,123,213,${0.15 + Math.abs(w) * 0.85})` : w < 0 ? `rgba(232,113,10,${0.15 + Math.abs(w) * 0.85})` : "#fff") : color(cur[i]);
+    // tint over white, so small weights stay light and their numbers readable on the dark grid
+    const tint = (c) => `linear-gradient(${c}, ${c}), #fff`;
+    b.style.background = xray ? (w > 0 ? tint(`rgba(58,123,213,${0.15 + Math.abs(w) * 0.85})`) : w < 0 ? tint(`rgba(232,113,10,${0.15 + Math.abs(w) * 0.85})`) : "#fff") : color(cur[i]);
     b.textContent = xray ? Math.abs(w).toFixed(2).replace(/^0/, "") : "";
     b.classList.toggle("sel", i === sel);
     b.classList.toggle("changed", !xray && cur[i] !== IMG[i]);

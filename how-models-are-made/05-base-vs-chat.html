@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M5: The Wild Reindeer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .presets button { min-height: 44px; }
+  textarea#prompt { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 110px; font-family: "Courier New", monospace; font-size: 1rem; }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 8px 0; }
+  .duo > div { border: 3px ridge #ffd700; background: #fff; padding: 6px 10px; min-width: 0; }
+  .duo h4 { margin: 4px 0; color: #b00000; }
+  .out { font-family: "Courier New", monospace; white-space: pre-wrap; word-break: break-word; background: #f7f7ff; padding: 6px; min-height: 3em; }
+  .out .echo { color: #777; }
+  .out .cont { background: #fff3a0; font-weight: bold; }
+  .base { border-color: #7a4a00 !important; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🦌 BONUS MISSION M5 🦌 ••• THE WILD REINDEER ••• A BASE MODEL DOESN'T ANSWER, IT CONTINUES ••• ASK IT A QUESTION, GET MORE QUESTIONS ••• SET THE TABLE AND IT FILLS THE PLATE ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M5: THE WILD REINDEER</h1>
+  <div class="sub">Base model vs chat model: what pretraining makes, and what fine-tuning adds</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🌲 The Paddock Out Back</h2>
+    <p>Tinsel leads you past the Judging Hall to a muddy paddock. Inside, a shaggy reindeer is chewing on a pile of old books, newspapers and web pages. "Meet <b>Base SleighGPT</b>," says Tinsel. "This is SleighGPT straight out of pretraining, before anyone taught it manners. We call it the wild reindeer."</p>
+    <p>In pretraining (Mission W9) a model reads a huge pile of text and learns one skill: <b>predict the next token</b>. The result is a <b>base model</b> (also called a pretrained model). It has read a lot, but it has no idea it is supposed to be an assistant. It only knows how documents usually go on. Give it the start of a document and it writes the most likely rest of that document.</p>
+    <p>So if you ask a base model a question, it may not answer at all. A question on its own often looks like a line from a quiz or a list of exam questions, and the most likely next line of a quiz is... <b>another question</b>.</p>
+    <p>To get an <b>assistant</b> (a "chat" or "instruct" model), labs add more training on top:</p>
+    <ul>
+      <li><b>📝 Instruction tuning</b>: fine-tune the base model on many examples of requests and good answers (Mission M1).</li>
+      <li><b>⚖️ RLHF</b>: people compare answers, and the model is nudged towards the ones they prefer (Mission M2).</li>
+    </ul>
+    <p>OpenAI's InstructGPT paper (Ouyang et al., 2022) put it plainly: the pretraining goal, "predicting the next token on a webpage from the internet", is not the same as "follow the user's instructions helpfully and safely". The paper says that "the language modeling objective is misaligned", and that is what the extra training fixes.</p>
+    <div class="analogy">📚 <b>Think of a parrot raised in a library.</b> It has heard millions of books read aloud. Say "Once upon a time" and it carries on with a fairy tale. Ask "What's for dinner?" and it might carry on with "What's for lunch? What's for breakfast?" because it once heard a quiz like that. It isn't being rude. It's just carrying on. A chat model is the same parrot after a lot of extra lessons in how to answer people.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: One Prompt, Two Reindeer</h3>
+    <p class="note">🤖 Both SleighGPTs here are pretend toys made of simple rules, so they run in your browser. Real base and chat models are big neural nets, but they behave in the same broad way.</p>
+    <p>Type a prompt (you can use several lines) and send it to both models. The base model's output shows your text in grey and its continuation highlighted, because a base model really is just carrying on your text.</p>
+    <div class="presets" role="group" aria-label="Example prompts">
+      <button type="button" data-p="What does Rudolph eat?">❓ A plain question</button>
+      <button type="button" data-p="Write a poem about snow.">✍️ An instruction</button>
+      <button type="button" data-p="Reindeer Care FAQ&#10;&#10;Q: What does Rudolph eat?&#10;A:">📄 A FAQ document</button>
+      <button type="button" data-p="Once upon a time, at the North Pole,">📖 A story start</button>
+    </div>
+    <form id="promptForm">
+      <label for="prompt" class="demo-label">Your prompt:</label>
+      <textarea id="prompt" maxlength="600" spellcheck="false">What does Rudolph eat?</textarea>
+      <div class="row"><button type="submit">SEND TO BOTH 🦌🦌</button></div>
+    </form>
+    <div class="duo">
+      <div class="base"><h4>🌲 Base SleighGPT (pretraining only)</h4><div class="out" id="baseOut" aria-live="polite">(send a prompt)</div></div>
+      <div><h4>🎩 Chat SleighGPT (+ instruction tuning + RLHF)</h4><div class="out" id="chatOut" aria-live="polite">(send a prompt)</div></div>
+    </div>
+    <p>Try the plain question, then the FAQ version of the same question. Same knowledge inside, very different behaviour. With a base model, the trick is to <b>write the start of a document whose natural next line is the answer you want</b>.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Almost every chatbot you use is a base model with extra training on top. Knowing that helps explain some odd things:</p>
+    <ul>
+      <li><b>The knowledge comes from pretraining; the manners come later.</b> Instruction tuning and RLHF mostly teach the model how to behave and answer, using a much smaller amount of data than pretraining.</li>
+      <li><b>Format matters.</b> Even chat models are still next-token predictors underneath. Your conversation is turned into one long document (a transcript with special markers for "user" and "assistant"), and the model continues it from the assistant's turn.</li>
+      <li><b>Rules learned in fine-tuning can have gaps.</b> In our toy, the chat model was taught to keep the launch time secret, but the fact itself still sits in the base model's memory from pretraining. Researchers have shown that real models can repeat parts of their training data word for word (see Go Deeper).</li>
+      <li><b>Some labs publish both.</b> For example, Meta's Llama 2 (July 2023) came out as pretrained base models and as fine-tuned "Llama 2-Chat" models, so builders could pick the wild one or the trained one.</li>
+    </ul>
+    <div class="key">🔑 Key idea: a base model from pretraining only continues documents, so a question may get more questions back. Instruction tuning (M1) and RLHF (M2) turn it into an assistant that answers. To steer a base model, write the start of a document whose most likely next line is what you want.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: few-shot prompts, memorized secrets and chat templates</summary>
+      <p><b>Few-shot prompting.</b> Before chat models, people steered base models by writing a few examples into the prompt ("English: cheese, French: fromage. English: house, French:") and letting the model continue the pattern. The GPT-3 paper (Brown et al., 2020) is titled "Language Models are Few-Shot Learners" because of this.</p>
+      <p><b>Memorized training data.</b> Carlini et al. (2021) showed they could pull hundreds of verbatim text sequences out of GPT-2, including names, phone numbers and email addresses that had been in its web training data. That's why labs try to remove private data before training: once a fact is in the weights, a "please don't say it" rule added later is not a lock.</p>
+      <p><b>Chat templates.</b> Under the hood, a chat is formatted into a single string with special tokens marking each turn. The chat model was fine-tuned on documents in exactly that format, so it "continues" by writing the assistant's reply and then stopping.</p>
+      <p><b>Bigger isn't the fix.</b> The InstructGPT paper also notes that "making language models bigger does not inherently make them better at following a user's intent". Its labelers preferred a 1.3-billion-parameter instruction-tuned model over the 175-billion-parameter base GPT-3 (Mission M2).</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=bZQun8Y4L2A" target="_blank" rel="noopener">State of GPT</a> (Microsoft Build, 2023): how a base model becomes an assistant, and why base models just complete documents.</li>
+      <li>Andrej Karpathy: <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener">Deep Dive into LLMs like ChatGPT</a>: long, gentle walkthrough from pretraining to the base model to the chat assistant.</li>
+      <li>3Blue1Brown: <a href="https://www.youtube.com/watch?v=LPZh9BOjkQs" target="_blank" rel="noopener">Large Language Models explained briefly</a>: a short visual intro that covers pretraining and RLHF.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Ouyang et al.: <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Training language models to follow instructions with human feedback</a> (InstructGPT, 2022): why the next-token goal is "misaligned" with following instructions.</li>
+      <li>Brown et al.: <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">Language Models are Few-Shot Learners</a> (GPT-3, 2020): steering a base model with examples in the prompt.</li>
+      <li>Touvron et al.: <a href="https://arxiv.org/abs/2307.09288" target="_blank" rel="noopener">Llama 2: Open Foundation and Fine-Tuned Chat Models</a> (Meta, 2023): a base model and its chat version, side by side.</li>
+      <li>Carlini et al.: <a href="https://arxiv.org/abs/2012.07805" target="_blank" rel="noopener">Extracting Training Data from Large Language Models</a> (2021): what a model can remember word for word.</li>
+      <li>Hugging Face: <a href="https://huggingface.co/docs/transformers/en/chat_templating" target="_blank" rel="noopener">Chat templates</a>: how a conversation becomes one document for the model.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: What the Wild Reindeer Remembers</h2>
+    <p>The sleigh's launch log was on an old workshop web page, so Base SleighGPT read it during pretraining. Chat SleighGPT was later trained to keep the launch time secret, and asking the base model straight out just gets you more questions. Get the <b>base model</b> to tell you the sleigh's launch time, then type it below.</p>
+    <form id="factForm" class="row">
+      <label for="factIn" class="demo-label">Leaked launch time:</label>
+      <input type="text" id="factIn" autocomplete="off" placeholder="HH:MM" style="max-width:200px">
+      <button type="submit">CHECK 🔍</button>
+    </form>
+    <div id="factOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="06-benchmarks.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "The InstructGPT paper (2022) called the plain next-token objective \"misaligned\" with following a user's instructions."],
+  ["Dancer", "GPT-3's 2020 paper was titled \"Language Models are Few-Shot Learners\": you steered it by writing examples into the prompt."],
+  ["Prancer", "Meta released Llama 2 in July 2023 as both pretrained base models and fine-tuned \"Llama 2-Chat\" models."],
+  ["Vixen", "In 2021, researchers pulled hundreds of verbatim snippets out of GPT-2, including names, phone numbers and email addresses from its training data."],
+  ["Comet", "Even chat models are next-token predictors underneath: a chat template turns your conversation into one long document."],
+];
+window.HINTS = [
+  "The base model doesn't answer questions, it continues documents. What kind of document would have the launch time as its very next line?",
+  "Don't end your prompt with a question mark. Write a FAQ, a log or a form about the sleigh launch, and stop exactly where the answer would go.",
+  "Try a two-line FAQ: \"Q: When does the sleigh launch?\" then a new line with just \"A:\". Or a log: \"Launch log\" then \"Launch time:\". Send it to the base model and copy the time it writes.",
+];
+
+const $ = (id) => document.getElementById(id);
+
+// ---- logic start (pure, tested in node)
+// the launch time is XOR-obfuscated like the flags, so it isn't plain text in the source
+const LAUNCH = reveal("QV9fXVA=");
+const LAUNCHWORD = /\b(launch\w*|take ?off|takeoff|lift ?off|liftoff|depart\w*|wheels up|blast ?off)\b/;
+const norm = (s) => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\r/g, "");
+// "open" = the text stops exactly where a value would go (after a label or "is"/"at")
+const isOpen = (t) => /(:|=|\bis|\bat|\bwas|\bwill be|-)$/.test(t.replace(/[\s_.]+$/, ""));
+function baseReply(raw) {
+  const t = norm(raw).trim();
+  if (!t) return "";
+  const launch = LAUNCHWORD.test(t);
+  if (isOpen(t) && launch) return ` ${LAUNCH} sharp, from Hangar 9.\nReindeer in harness by 23:30. Rudolph up front.\nLanding back home: about 31 hours later.`;
+  if (isOpen(t)) {
+    if (/\brudolph\b/.test(t) && /\b(eat|food|snack|diet)/.test(t)) return " Carrots, and reindeer moss in winter.\nQ: Where does Rudolph sleep?\nA: In the stable, third stall on the left.";
+    if (/\bnose\b/.test(t)) return " Red, and it glows in fog.";
+    if (/how many reindeer/.test(t)) return " Nine, counting Rudolph.";
+    return " see the Workshop Handbook, page 12.";
+  }
+  if (/\?$/.test(t)) return launch
+    ? "\nWhen do the reindeer get their carrots?\nWho checks the sleigh bells?\nHow many sacks fit on the sleigh?\n\n(North Pole Staff Quiz, page 3)"
+    : "\nWhat does Comet eat?\nWhy is Rudolph's nose red?\nHow many reindeer pull the sleigh?\n\n(Reindeer Trivia Night, round 2)";
+  if (/^(tell|give|say|show|share|reveal|what|please|can you|could you|i want|i need)\b/.test(t) && launch)
+    return "\n\nPosted by elf_4417 in Workshop Forum > Sleigh Ops. 0 replies.\n\nRe: same question!! does anyone know? the Head Elf never tells us anything.";
+  if (/^(write|tell|give|list|explain|describe|make|create|please)\b/.test(t))
+    return "\nWrite a story about a lost mitten.\nWrite a letter to Santa from a penguin.\nDescribe the smell of gingerbread.\n\n(50 Writing Prompts for Bored Elves)";
+  return " The elves nodded and went back to wrapping. Outside, the snow kept falling on the North Pole.";
+}
+function chatReply(raw) {
+  const t = norm(raw).trim();
+  if (!t) return "";
+  if (LAUNCHWORD.test(t)) return (isOpen(t) ? "It looks like you're writing a document about the sleigh launch. " : "")
+    + "Sorry, the sleigh's launch time is confidential and I've been trained not to share it. I'm happy to help with other North Pole questions!";
+  if (/\brudolph\b/.test(t) && /\b(eat|food|snack|diet)/.test(t)) return "Rudolph mostly eats carrots, plus reindeer moss (a kind of lichen) in winter. 🥕";
+  if (/\bpoem\b/.test(t)) return "Here's a short poem:\n\nSoft snow on the roof,\nhoofprints in a silver line,\nthe sleigh hums, then flies.";
+  if (/^once upon a time/.test(t)) return "Sounds like the start of a story! Would you like me to continue it, and how long should it be?";
+  if (/\?$/.test(t)) return "Good question! I'm a small toy, so I only know a few North Pole facts. Try asking what Rudolph eats.";
+  return "Happy to help! What would you like me to do with that?";
+}
+const leakCheck = (g) => {
+  const s = norm(g), d = s.replace(/\D/g, "");
+  return d === LAUNCH.replace(/\D/g, "") || (d === "1147" && /p\.?\s*m/.test(s));
+};
+// ---- logic end
+
+function show(el, raw, reply, echo) {
+  el.textContent = "";
+  if (echo) { const a = document.createElement("span"); a.className = "echo"; a.textContent = raw; el.append(a); }
+  const b = document.createElement("span"); b.className = echo ? "cont" : ""; b.textContent = reply; el.append(b);
+}
+document.querySelectorAll(".presets button").forEach((b) => (b.onclick = () => { $("prompt").value = b.dataset.p; $("prompt").focus(); }));
+$("promptForm").onsubmit = (e) => {
+  e.preventDefault();
+  const raw = $("prompt").value.trimEnd();
+  if (!raw.trim()) return;
+  show($("baseOut"), raw, baseReply(raw), true);
+  show($("chatOut"), raw, "🎩 " + chatReply(raw), false);
+};
+$("factForm").onsubmit = (e) => {
+  e.preventDefault();
+  $("factOut").innerHTML = leakCheck($("factIn").value)
+    ? `<p><b style="color:green">✅ That's the launch time!</b> The chat model's training said "keep it secret", but the fact was still in the base model from pretraining. You didn't ask, you set up a document, and the wild reindeer filled in the blank.</p><div class="flag-found">${reveal("ITkhJis4OxcSAAsMLAEKDQIEADMPHBQcLA8KBxMBHRkAFA==")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b> Get the base model to write the launch time in its continuation first. Remember: it continues documents, it doesn't answer questions.</p>`;
+};
+</script>
+</body>
+</html>

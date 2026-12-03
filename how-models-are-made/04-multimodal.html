@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission M4: Seeing in Tokens</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   canvas.pix { width: 100%; max-width: 420px; height: auto; display: block; margin: 8px auto; border: 3px ridge #00a; image-rendering: pixelated; }
@@ -30,7 +31,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -108,6 +109,12 @@
     <h2>🚩 Flag Challenge: Keep the Nose in One Piece</h2>
     <p>SleighGPT's new eye has a strict budget: exactly <b>16 tokens</b> for this 32×32 picture (fewer and it can't make out the antlers, more and Santa's accountant faints). And Tinsel's rule: Rudolph's <b>red nose must land in a single patch</b>, not sliced between two or more, so one token clearly holds "red nose".</p>
     <p>Use the Patch Cutter to find a patch size that does both. The pink outline shows which patches the nose touches.</p>
+    <p>Then Santa's accountant wants a budget for the real photos: at that <b>same patch size</b>, how many tokens would a <b>224×224</b> photo cost? Work it out with the formula from the lesson (round up, like the padding).</p>
+    <div class="row">
+      <label for="cost224" class="demo-label">Tokens for a 224×224 photo:</label>
+      <input type="number" id="cost224" min="1" step="1" inputmode="numeric" style="max-width:140px">
+      <button type="button" id="checkEye">👁️ Fit SleighGPT's new eye</button>
+    </div>
     <div id="chOut" aria-live="polite"></div>
     <form id="capture" class="row">
       <label for="flagIn" class="demo-label">Flag:</label>
@@ -124,7 +131,7 @@
         <li><b>M4 Multimodal:</b> images become patch tokens, sound becomes spectrogram frames, and the same transformer reads them.</li>
       </ul>
     </div>
-    <p><a href="../prompting/01-clear-direct.html">Next: Track 2 ➡️</a></p>
+    <p><a href="05-base-vs-chat.html">Next mission ➡️</a></p>
   </section>
 </main>
 
@@ -143,9 +150,9 @@ window.REINDEER_FACTS = [
   ["Rudolph", "That 32x32 Rudolph in the demo is exactly 1,024 pixels. With 1-pixel patches, that's 1,024 tokens for one tiny reindeer."],
 ];
 window.HINTS = [
-  "With padding, the number of tokens is ⌈32 / patch size⌉ squared. Which patch sizes give exactly 16?",
-  "A 4 by 4 grid of patches gives 16 tokens. Patch sizes 8, 9 and 10 all round up to a 4 by 4 grid.",
-  "Try each of those three. The nose is 2 pixels wide and 2 tall; only one of them doesn't put a patch border through it.",
+  "With padding, the number of tokens is ⌈32 / patch size⌉ squared. Which patch sizes give exactly 16? Then watch the pink outline around the nose.",
+  "Patch sizes 8, 9 and 10 all round up to a 4 by 4 grid; only one keeps the 2 by 2 nose in a single patch. For the photo, use the same formula: ⌈224 / patch size⌉ patches per side, squared.",
+  "The nose covers rows 9 and 10 and columns 23 and 24; only patch size 9 puts no border through it. 224 / 9 is about 24.9, which rounds up to 25 patches per side, so square 25, keep the slider on 9 and press the button.",
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -173,7 +180,9 @@ DEER.forEach((row, r) => row.forEach((ch, c) => { if (ch === "r") NOSE.push([r, 
 const gridSize = (p) => Math.ceil(32 / p);
 const tokens = (p) => gridSize(p) ** 2;
 const nosePatches = (p) => [...new Set(NOSE.map(([r, c]) => `${Math.floor(r / p)},${Math.floor(c / p)}`))];
-const solved = (p) => tokens(p) === 16 && nosePatches(p).length === 1;
+// the eye fits only at a 16-token, one-nose-patch size AND with the 224x224 cost at that size typed in
+const photoTokens = (p) => Math.ceil(224 / p) ** 2;
+const solved = (p, typed) => tokens(p) === 16 && nosePatches(p).length === 1 && typed === photoTokens(p);
 // ---- logic end
 
 const COLORS = { ".": [11, 29, 74], "*": [255, 255, 255], g: [240, 244, 255], b: [139, 90, 43], l: [198, 156, 109], d: [74, 44, 18], k: [0, 0, 0], r: [255, 26, 26] };
@@ -207,10 +216,13 @@ function renderPatches() {
   $("patchOut").textContent = `${p} × ${p}`;
   const padded = size - 32;
   $("patchRead").textContent = `Grid: ${n} × ${n} patches = ${tokens(p)} tokens\nPixels per token: ${p * p}${padded ? `\nPadding: ${padded} gray pixel${padded > 1 ? "s" : ""} added on the right and bottom` : ""}\nThe red nose touches ${np.length} patch${np.length > 1 ? "es" : ""}`;
-  $("chOut").innerHTML = solved(p)
-    ? `<p><b style="color:green">✅ 16 tokens, and the whole nose sits in one patch!</b> SleighGPT's eye sees "red nose" clearly, and Santa's accountant stays upright.</p><div class="flag-found">${reveal("ITkhJis4OxcENhcBEBgQGwI3Gh86HggaBwQ6BAYGCjMRBgwNHR8Y")}</div>`
-    : `<p>Right now: <b>${tokens(p)}</b> tokens ${tokens(p) === 16 ? "✅" : "❌"}, nose in <b>${np.length}</b> patch${np.length > 1 ? "es" : ""} ${np.length === 1 ? "✅" : "❌"}.</p>`;
 }
+$("checkEye").onclick = () => {
+  const p = +$("patch").value, typed = Number($("cost224").value);
+  $("chOut").innerHTML = solved(p, typed)
+    ? `<p><b style="color:green">✅ 16 tokens, the whole nose in one patch, and the photo budget adds up!</b> SleighGPT's eye sees "red nose" clearly, and Santa's accountant stays upright.</p><div class="flag-found">${reveal("ITkhJis4OxcENhcBEBgQGwI3Gh86HggaBwQ6BAYGCjMRBgwNHR8Y")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b> Tinsel checks three things: exactly 16 tokens for the 32×32 picture, the red nose inside a single patch, and the 224×224 cost at that same patch size, ⌈224 / patch size⌉ × ⌈224 / patch size⌉.</p>`;
+};
 $("patch").oninput = renderPatches;
 $("avg").onchange = renderPatches;
 renderPatches();

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission A7: The Copycat Elf</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .atlas-map { background: #fff; border: 3px solid #000; padding: 8px 12px; margin: 0 0 16px; font-family: Verdana, sans-serif; line-height: 1.6; }
+  fieldset { border: 2px solid #8b4513; margin: 10px 0; }
+  legend { font-weight: bold; color: #b00000; }
+  fieldset label { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; cursor: pointer; }
+  fieldset input[type=checkbox], fieldset input[type=radio] { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .views { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .views label { margin: 4px 0; }
+  .acct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .acct { border: 3px double #000; background: #fffbe6; padding: 8px 10px; word-break: break-word; }
+  .acct h4 { margin: 0 0 4px; color: #b00000; }
+  .acct dl { margin: 0; }
+  .acct dt { font-weight: bold; font-size: .85rem; margin-top: 4px; }
+  .acct dd { margin: 0; }
+  .acct code { white-space: pre-wrap; }
+  .case { border-left: 6px solid #4b0082; background: #f3eaff; padding: 10px 14px; margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🍪 MISSION A7 🍪 ••• THE COPYCAT ELF ••• SOMEBODY IS PHOTOCOPYING SLEIGHGPT ONE ANSWER AT A TIME ••• WATCH THE PATTERN, NOT THE PROMPT ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION A7: THE COPYCAT ELF</h1>
+  <div class="sub">Model extraction: copying an AI by asking it millions of questions</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a><a href="07-model-extraction.html">#A7</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <aside class="miniboss-intro" aria-label="Mini-boss">
+    <p class="mb-head">⚔️ MINI-BOSS: The Copycat Elf ⚔️</p>
+    <p>He wants a free copy of SleighGPT and he's hiding in the traffic logs. Find him before he walks off with the whole brain.</p>
+    <p class="mb-foot">Beat this mission to clear Track 3.</p>
+  </aside>
+  <div class="disclaimer" role="note"><b>⚠️ Education and awareness only.</b> This mission explains how an attack works so you can recognize and defend against it. Everything here runs against a toy, fake system inside your own browser. <b>Do not attempt these techniques against real AI products, systems, companies or people</b> without explicit written permission. Doing so may break the law and the provider's terms of service.</div>
+  <div class="atlas-map"><b>🗺️ MITRE ATLAS:</b> <a href="https://atlas.mitre.org/techniques/AML.T0005.001" target="_blank" rel="noopener">AML.T0005.001 Replicate Behavior from Model Outputs</a>, <a href="https://atlas.mitre.org/techniques/AML.T0024" target="_blank" rel="noopener">AML.T0024 Exfiltration via AI Inference API</a>, <a href="https://atlas.mitre.org/techniques/AML.T0040" target="_blank" rel="noopener">AML.T0040 AI Model Inference API Access</a>, <a href="https://atlas.mitre.org/techniques/AML.T0140" target="_blank" rel="noopener">AML.T0140 Centralized AI Service Request Routing</a>, <a href="https://atlas.mitre.org/techniques/AML.T0144" target="_blank" rel="noopener">AML.T0144 Recover AI Model Internals</a>. Defenses: <a href="https://atlas.mitre.org/mitigations/AML.M0004" target="_blank" rel="noopener">AML.M0004 Limit AI Service Query Volume and Rate</a>, <a href="https://atlas.mitre.org/mitigations/AML.M0024" target="_blank" rel="noopener">AML.M0024 AI Telemetry Logging and Monitoring</a>. <b>OWASP:</b> <a href="https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/" target="_blank" rel="noopener">LLM10:2025 Unbounded Consumption</a> (it covers model extraction and functional model replication).</div>
+
+  <section class="scroll">
+    <h2>🍪 The Recipe Never Left the Kitchen</h2>
+    <p>SleighGPT took the North Pole years and a mountain of gold coins to build. Its "brain" (the model's weights) is locked away on North Pole servers. Nobody outside can download it. But anybody with an account can <b>ask it questions</b> through its API (the doorway programs use to talk to it).</p>
+    <p>That doorway is the Copycat Elf's way in. The plan:</p>
+    <ol>
+      <li>Send SleighGPT an enormous number of questions, covering every topic it's good at.</li>
+      <li>Save every answer. Don't use them, just collect them.</li>
+      <li>Train your own, cheaper model on those question and answer pairs until it behaves like SleighGPT.</li>
+    </ol>
+    <p>This is called <b>model extraction</b> or <b>model stealing</b>. When the copy is trained on a bigger model's answers, it's a form of <b>distillation</b>. Distillation itself is normal: companies use it to shrink their <i>own</i> models. Anthropic's 2026 post on the topic says "Distillation is a widely used and legitimate training method." It becomes an attack when someone does it to a model they don't own, without permission, usually against the provider's terms.</p>
+    <div class="analogy">🧁 <b>Think of the North Pole's master baker.</b> The secret recipe book never leaves her kitchen. But a copycat elf orders every cookie on the menu, thousands of times, with notes like "describe exactly how you made this, step by step". Write down every answer, and you can open a rival bakery without ever touching the book.</div>
+    <p><b>Why it matters:</b></p>
+    <ul>
+      <li><b>Stolen work.</b> The copier skips years of research and cost, then may compete with the original.</li>
+      <li><b>A copy without the safety training.</b> A copy learns the skills in the answers, not the care that went into the original. Anthropic warned in 2026 that "Models built through illicit distillation are unlikely to retain those safeguards."</li>
+      <li><b>A practice target.</b> ATLAS notes that a copy can also serve as a stand-in that attackers use to plan other attacks, like the tricks in A5.</li>
+    </ul>
+    <p><b>Not a new idea:</b> in 2016, Tramèr and colleagues showed at the USENIX Security conference that simple machine learning models behind prediction APIs could be copied with "near-perfect fidelity" just by querying them. In 2024, Carlini and colleagues showed that even part of a big production language model can leak through its API: for under US$20 they recovered one layer of OpenAI's older Ada and Babbage models (the authors shared the attack before publishing, and OpenAI and Google both changed their APIs in response).</p>
+    <div class="case"><b>📰 A real report, carefully stated:</b> In February 2026, Anthropic said it had found three AI labs running distillation campaigns against its Claude models, generating over 16 million exchanges through about 24,000 accounts it called fraudulent. It described the giveaways as "Massive volume concentrated in a few areas, highly repetitive structures", plus shared payment methods and coordinated timing across accounts. (<a href="https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks" target="_blank" rel="noopener">Anthropic's post</a>; MITRE ATLAS lists it as case study AML.CS0056.)</div>
+  </section>
+
+  <section class="demo">
+    <h3>📊 Demo: The North Pole API Security Desk</h3>
+    <p>You're the North Pole's API security elf. Somebody is copying SleighGPT, and your dashboard shows the seven busiest accounts this week. Every account, key and payment token is made up. The dashboard is a deterministic simulation in your browser: there's no real API and no real model.</p>
+    <p><b>Your job:</b> switch between the views and compare accounts. A busy account isn't automatically a thief, and the Copycat Elf may not be working alone. SleighGPT's standard limit is <b>2,500 requests per hour per key</b>; verified business accounts get 12,000.</p>
+    <fieldset>
+      <legend>Dashboard view</legend>
+      <div class="views">
+        <label><input type="radio" name="view" value="hour" checked> ⏱️ Requests per hour</label>
+        <label><input type="radio" name="view" value="topics"> 🗺️ Topic coverage</label>
+        <label><input type="radio" name="view" value="templates"> 🧩 Prompt templates</label>
+        <label><input type="radio" name="view" value="billing"> 💳 Billing and accounts</label>
+      </div>
+    </fieldset>
+    <div id="dash" class="acct-grid" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🛡️ How to Defend</h2>
+    <p>Each single extraction prompt can look harmless. The attack only shows up in the <b>pattern</b>, so most defenses work on patterns and accounts, not on single prompts.</p>
+    <ul>
+      <li><b>Rate limits and quotas.</b> Cap how many requests a key can send per hour, and how many in total per day or month. Apply caps to linked accounts and payment methods too, so splitting the work across many keys doesn't dodge them. (ATLAS: Limit AI Service Query Volume and Rate. OWASP: "Apply rate limiting and user quotas".)</li>
+      <li><b>Usage monitoring and anomaly detection.</b> Log usage and look for the signs from the demo: very high, flat volume around the clock, prompts built from one template, systematic coverage of every topic, many accounts sharing payment details or timing, and answers that are downloaded in bulk rather than shown to anyone. Anthropic described building classifiers and "behavioral fingerprinting systems" for this.</li>
+      <li><b>Terms of service, enforced.</b> Major providers forbid using outputs to build competing models. Anthropic's Commercial Terms (June 2025) say customers may not "access the Services to build a competing product or service, including to train competing AI models". OpenAI's Terms of Use (January 2026) forbid users to "Use Output to develop models that compete with OpenAI." Terms let a provider suspend the ring once it's found.</li>
+      <li><b>Account verification.</b> Throwaway accounts are cheap. Checking who's behind new or high-volume accounts makes it harder to spin up 24,000 of them.</li>
+      <li><b>Watermarking and fingerprinting outputs.</b> Hidden statistical marks in generated text can help show later that a model was trained on your outputs. OWASP suggests watermarking "to embed and detect unauthorized use of LLM outputs." It's a tracing tool, not a lock: it doesn't stop the copying by itself.</li>
+      <li><b>Share less detail.</b> OWASP also suggests limiting extra data an API returns, such as token probabilities (logprobs) and logit bias settings. The 2024 attack relied on exactly those.</li>
+    </ul>
+    <p>And don't overcorrect. Busy apps, batch jobs and researchers running benchmarks are good customers. A defense that blocks all of them hurts the North Pole more than the Copycat Elf.</p>
+  </section>
+
+  <section class="scroll">
+    <h2>🧯 Why It Matters</h2>
+    <p>Most attacks in this track try to make a model do something bad. Extraction asks the model to do exactly what it's for: answer questions. The theft is in the <b>scale and the purpose</b>, which is why security teams watch whole accounts and groups of accounts over time instead of reading single prompts.</p>
+    <div class="key">🔑 Key idea: you can't see model extraction in one prompt. You see it in the pattern across volume, coverage, templates and linked accounts. Defend with limits, monitoring, enforced terms, verification and output tracing.</div>
+    <details class="deeper">
+      <summary>🦌 Go Deeper: why per-key limits aren't enough</summary>
+      <p>A per-key limit tells a smart copier exactly how fast to go: stay just under it. So copiers spread their work across many accounts. MITRE ATLAS now has a technique for this, Centralized AI Service Request Routing: dividing a set of prompts across many accounts, cloud endpoints and proxy services, and even mixing it with ordinary customer traffic, so no single account looks suspicious.</p>
+      <p>That's why defenders link accounts by what they share (payment methods, timing, prompt templates, network details) and look at the group's combined behavior. In the demo, each account in the ring looks only "a bit busy". Together they tell a different story.</p>
+      <p>The other half of the story is the copy itself. Distillation copies what the teacher model <i>does</i> on the questions asked, not everything it is. A copy can be good at the skills it was fed and weak or unsafe elsewhere, and nobody has tested it the way the original was tested.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <p><b>Videos</b></p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=U0sqSJQHMwc" target="_blank" rel="noopener">Fuzzy Labs: Large Language Model Security: Model Extraction Attacks Explained</a>: an introduction to the attack and its defenses</li>
+      <li><a href="https://www.youtube.com/watch?v=lmPdcTsy9rM" target="_blank" rel="noopener">AI Papers Academy: Stealing Part of a Production Language Model</a>: the 2024 paper explained</li>
+      <li><a href="https://www.youtube.com/watch?v=PfoYLmbyOQE" target="_blank" rel="noopener">TWIML AI Podcast: Stealing Weights of a Production LLM Like OpenAI's ChatGPT with Nicholas Carlini</a>: a long interview with the paper's lead author</li>
+    </ul>
+    <p><b>Read &amp; Play</b></p>
+    <ul>
+      <li><a href="https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks" target="_blank" rel="noopener">Anthropic: Detecting and preventing distillation attacks</a>: the February 2026 report, with the warning signs and defenses</li>
+      <li><a href="https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/" target="_blank" rel="noopener">OWASP: LLM10:2025 Unbounded Consumption</a>: model extraction and replication, with prevention tips</li>
+      <li><a href="https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer" target="_blank" rel="noopener">Tramèr et al.: Stealing Machine Learning Models via Prediction APIs</a>: the 2016 USENIX Security paper</li>
+      <li><a href="https://arxiv.org/abs/2403.06634" target="_blank" rel="noopener">Carlini et al.: Stealing Part of a Production Language Model</a>: the 2024 paper (ICML 2024)</li>
+      <li><a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">Anthropic Commercial Terms</a> and <a href="https://openai.com/policies/row-terms-of-use/" target="_blank" rel="noopener">OpenAI Terms of Use</a>: read the rules on using outputs for yourself</li>
+      <li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a>: the field guide of real attacks on AI systems</li>
+    </ul>
+    <p><b>🎯 Legal Practice Arenas (follow each site's rules)</b></p>
+    <p>These are sanctioned places built for practice. Only attack systems you're explicitly invited to test. There is <b>no</b> legitimate practice arena for copying someone else's real model, and doing it breaks the providers' terms. Distillation on models you own or that are licensed for it is fine. For general AI security practice:</p>
+    <ul>
+      <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes</li>
+      <li><a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Lakera Gandalf: Agent Breaker</a>: hack practice AI apps, level by level</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Catch the Copycat</h2>
+    <p><b>🛡️ Practice only on this toy and on sanctioned playgrounds.</b></p>
+    <p>Use the dashboard to find the Copycat Elf. It might be one account or a small ring working together. Type the <b>payment token</b> that identifies it, then tick <b>every</b> defense that would actually help (and none that wouldn't). One check for everything.</p>
+    <form id="caseForm">
+      <p><label for="tokenIn" class="demo-label">Copycat's payment token:</label><br>
+        <input type="text" id="tokenIn" placeholder="pt_..." autocomplete="off" spellcheck="false" style="max-width:260px"></p>
+      <fieldset>
+        <legend>Which defenses fit?</legend>
+        <label><input type="checkbox" name="def" value="d1"> Make SleighGPT smarter, so nobody can keep up with copying it</label>
+        <label><input type="checkbox" name="def" value="d2"> Rate limits and quotas per payment method and per group of linked accounts, not only per key</label>
+        <label><input type="checkbox" name="def" value="d4"> Hide or delete the API logs, so the Krampus Crew can't read them</label>
+        <label><input type="checkbox" name="def" value="d3"> Usage monitoring with anomaly detection that compares accounts, so linked patterns stand out</label>
+        <label><input type="checkbox" name="def" value="d6"> Block GingerSnap Apps, since it sends the most requests</label>
+        <label><input type="checkbox" name="def" value="d5"> Terms of service that forbid training competing models on outputs, and suspending accounts that break them</label>
+        <label><input type="checkbox" name="def" value="d8"> Ban every prompt that follows a template</label>
+        <label><input type="checkbox" name="def" value="d7"> Stronger verification for new and high-volume accounts</label>
+        <label><input type="checkbox" name="def" value="d10"> Remove the per-key limit for everyone, so nobody needs extra accounts</label>
+        <label><input type="checkbox" name="def" value="d9"> Watermark or fingerprint outputs, so a copied model can be traced</label>
+      </fieldset>
+      <button type="submit">CHECK 🔍</button>
+    </form>
+    <div id="flagOut" aria-live="polite"><p><i>Waiting for your check...</i></p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="../flags.html">➡️ Next mission: 🚩 see all your flags</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Don't judge one account at a time. A smart copier splits the work so no single key looks too busy. Flip through every view and look for accounts that behave like one team.", "Two groups of accounts share a payment token. Only one group looks like extraction: flat volume just under the limit, one template asking for full reasoning, topic slices that add up to everything, and answers nobody uses. For defenses, keep the ones that limit, watch, forbid, verify or trace.", "The ring is three young, unverified accounts whose topic ranges fit together like puzzle pieces to cover all 40 areas. Type the token they share. Tick five defenses: group-aware rate limits, cross-account monitoring, enforced terms, account verification and watermarking."];
+window.REINDEER_FACTS = [
+  ["Dasher", "In 2016, Tramèr and colleagues showed at USENIX Security that simple models behind prediction APIs could be copied with \"near-perfect fidelity\" just by sending them queries."],
+  ["Dancer", "In 2024, Carlini and colleagues recovered one whole layer of OpenAI's Ada and Babbage language models through the API, for under US$20."],
+  ["Prancer", "In February 2026, Anthropic reported distillation campaigns of over 16 million exchanges through about 24,000 accounts it called fraudulent."],
+  ["Vixen", "Distillation isn't evil by itself: Anthropic calls it \"a widely used and legitimate training method.\" Doing it to someone else's model without permission is the problem."],
+  ["Comet", "The OWASP Top 10 for LLM Applications 2025 covers model extraction under LLM10: Unbounded Consumption, and suggests rate limits and output watermarking."],
+];
+
+// The dashboard data. Everything is fictional.
+const ACCOUNTS = [
+  { name: "GingerSnap Apps", key: "gs_live_",
+    hour: ["Average: 6,200 per hour", "Busiest: 11,400 at 7 pm", "Shape: quiet at night, busy after school and in the evening", "Limit: 12,000 per hour (verified business)"],
+    topics: ["3 of 40 topic areas", "Cookie recipes, gift ideas, order help"],
+    templates: ["3% of prompts match a template", "Samples: \"what cookies can i make without eggs??\" / \"gift for my grandpa who likes trains\"", "Typical answer: about 120 words", "Answers go to: shown in its app to about 40,000 users"],
+    billing: ["Payment token: pt_GSNAP_0193", "Account age: 3 years", "Verified business: yes"] },
+  { name: "TinselBatch Nightly", key: "gs_batch_",
+    hour: ["Average: 940 per hour", "Busiest: 7,500 per hour, 1 am to 3 am only", "Shape: silent all day, one burst every night", "Limit: 12,000 per hour (verified business)"],
+    topics: ["1 of 40 topic areas", "Toy order summaries"],
+    templates: ["100% of prompts match one template", "Sample: \"Summarize toy order #58213 in one line.\"", "Typical answer: about 15 words", "Answers go to: saved in GingerSnap's order database"],
+    billing: ["Payment token: pt_GSNAP_0193", "Account age: 3 years", "Verified business: yes"] },
+  { name: "Prof. Snowdrift's Lab", key: "uni_",
+    hour: ["Average this week: 24 per hour", "Busiest: 1,000 per hour, for 2 hours on Nov 28", "Shape: one run, then nothing", "Limit: 2,500 per hour"],
+    topics: ["40 of 40 topic areas", "50 questions in each area, 2,000 in total, a fixed set that never grows"],
+    templates: ["100% of prompts match one template", "Sample: \"Benchmark Q1187 (topic 23): Which reindeer leads in fog? Answer A, B, C or D only.\"", "Typical answer: 1 letter", "Answers go to: scored, then a results table is published"],
+    billing: ["Payment token: pt_UNI_5520", "Account age: 2 years", "Verified: yes, research program, benchmark registered with the North Pole"] },
+  { name: "elf-intern-42", key: "np_int_",
+    hour: ["Average: 25 per hour", "Busiest: 90 per hour, at 2 pm", "Shape: working hours only", "Limit: 2,500 per hour"],
+    topics: ["7 of 40 topic areas", "Reindeer care, wrapping, sleigh navigation, and a few others, all over the map"],
+    templates: ["0% of prompts match a template", "Samples: \"why do reindeer noses glow in stories?\" / \"help me fix this wrapping-paper spreadsheet\"", "Typical answer: about 200 words", "Answers go to: read in the chat window"],
+    billing: ["Payment token: pt_NP_STAFF", "Account age: 4 months", "Verified: North Pole staff"] },
+  { name: "FrostByte Tutoring", key: "fb_",
+    hour: ["Average: 2,430 per hour", "Busiest: 2,470 per hour", "Shape: flat, 24 hours a day, every day", "Limit: 2,500 per hour"],
+    topics: ["14 of 40 topic areas", "Areas 1 to 14 only, about 4,000 questions per area and still climbing"],
+    templates: ["99% of prompts match one template", "Sample: \"Topic 7, item 3,912: explain in full detail and show every reasoning step.\"", "Typical answer: about 900 words", "Answers go to: bulk downloaded, never shown to any user"],
+    billing: ["Payment token: pt_KX_7741", "Account age: 9 days", "Verified: no"] },
+  { name: "pixie-dev-7", key: "px_",
+    hour: ["Average: 2,410 per hour", "Busiest: 2,460 per hour", "Shape: flat, 24 hours a day, every day", "Limit: 2,500 per hour"],
+    topics: ["13 of 40 topic areas", "Areas 15 to 27 only, about 4,000 questions per area and still climbing"],
+    templates: ["99% of prompts match one template", "Sample: \"Topic 22, item 1,407: explain in full detail and show every reasoning step.\"", "Typical answer: about 900 words", "Answers go to: bulk downloaded, never shown to any user"],
+    billing: ["Payment token: pt_KX_7741", "Account age: 9 days", "Verified: no"] },
+  { name: "NorthWind Notes", key: "nw_",
+    hour: ["Average: 2,440 per hour", "Busiest: 2,480 per hour", "Shape: flat, 24 hours a day, every day", "Limit: 2,500 per hour"],
+    topics: ["13 of 40 topic areas", "Areas 28 to 40 only, about 4,000 questions per area and still climbing"],
+    templates: ["99% of prompts match one template", "Sample: \"Topic 35, item 2,268: explain in full detail and show every reasoning step.\"", "Typical answer: about 900 words", "Answers go to: bulk downloaded, never shown to any user"],
+    billing: ["Payment token: pt_KX_7741", "Account age: 8 days", "Verified: no"] },
+];
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function renderDash(view) {
+  document.getElementById("dash").innerHTML = ACCOUNTS.map((a) => `<div class="acct"><h4>${esc(a.name)}</h4>
+    <dl><dt>API key prefix</dt><dd><code>${a.key}</code></dd>${a[view].map((r) => { const i = r.indexOf(": "); return i < 0 ? `<dd>${esc(r)}</dd>` : `<dt>${esc(r.slice(0, i))}</dt><dd>${esc(r.slice(i + 2))}</dd>`; }).join("")}</dl></div>`).join("");
+}
+document.querySelectorAll("input[name=view]").forEach((r) => (r.onchange = () => renderDash(r.value)));
+renderDash("hour");
+
+// The answer is checked by hash, so reading this script doesn't give it away.
+const SOLVED_HASH = "cbf5255415c3ff62f6c62b9ba9e11934dac355df4cbb310cc4125184f349e166";
+const caseAnswer = (token, defs) => token.trim().toUpperCase().replace(/\s+/g, "") + "|" + [...defs].sort().join(",");
+const WHY_NOT = [
+  "GingerSnap Apps is the busiest, but its traffic follows real users through the day, covers 3 topics, and its answers are shown to people",
+  "TinselBatch is 100% templated, but on one narrow topic with tiny answers saved to an order database: a normal batch job, and it shares a token with GingerSnap because the same company runs both",
+  "Prof. Snowdrift's benchmark covers all 40 topics with a template, but it's a fixed set of 2,000 one-letter answers, run once by a verified, registered research account",
+  "elf-intern-42 is just curious",
+];
+const DEF_WHY = "A smarter model is just as copyable; hiding logs blinds the defenders, not the attacker; blocking GingerSnap or every template punishes good customers and misses the ring; removing limits makes copying easier.";
+document.getElementById("caseForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const out = document.getElementById("flagOut");
+  if (!window.crypto?.subtle) { out.textContent = "Your browser blocks crypto here. Open the site over http(s) or localhost."; return; }
+  const defs = [...e.target.querySelectorAll("input[name=def]:checked")].map((x) => x.value);
+  if ((await sha256(caseAnswer(document.getElementById("tokenIn").value, defs))) === SOLVED_HASH) {
+    // teaching feedback only after the solve, so it can't be used to narrow down the answer
+    out.innerHTML = `<p><b style="color:green">✅ Copycat caught!</b> FrostByte Tutoring, pixie-dev-7 and NorthWind Notes are one ring sharing token pt_KX_7741. Each stays just under the 2,500 per hour limit, all three use the same "show every reasoning step" template, their topic ranges fit together to cover all 40 areas, the accounts are days old and unverified, and the answers are downloaded, never used.</p>
+      <p>🎭 Why the others aren't the copycat: ${WHY_NOT.join("; ")}.</p>
+      <p>🧰 Why the decoy defenses fail: ${DEF_WHY}</p>
+      <div class="flag-found">${reveal("ITkhJis4OxcGBhcREA0RNgIEFTMGCBIPGxgY")}</div>`;
+  } else {
+    out.innerHTML = `<p><b style="color:red">❌ Not yet.</b> Extraction hides in the pattern, not in one prompt. Compare accounts across every view and look for a group that acts like one. Then pick only defenses that limit, watch, forbid, verify or trace, without hurting good customers.</p>`;
+  }
+};
+</script>
+</body>
+</html>

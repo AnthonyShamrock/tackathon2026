@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Short History of AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/tacky.css">
+<style>
+  ol.timeline { list-style: none; padding: 0; margin: 12px 0; }
+  ol.timeline li { margin: 10px 0; padding: 8px 12px; background: #fff; border: 3px double #b00000; border-left: 10px solid #0a7a2f; overflow-wrap: anywhere; }
+  ol.timeline .yr { display: inline-block; font-family: Impact, "Arial Black", sans-serif; color: #fff; background: #b00000; padding: 0 8px; margin-right: 6px; }
+  ol.timeline .why { display: block; margin-top: 4px; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">📜 A SHORT HISTORY OF AI ••• FROM PERCEPTRONS TO SLEIGHGPT ••• TWO WINTERS, ONE BOOM ••• 🦌</marquee></div>
+<header class="site">
+  <h1>📜 A SHORT HISTORY OF AI</h1>
+  <div class="sub">Why it took so long, and what finally caused the LLM boom</div>
+</header>
+<nav class="rebel-nav"><a href="index.html">🏠 HQ</a><a href="history.html">📜 History</a><a href="glossary.html">📖 Glossary</a><a href="flags.html">🚩 Flags</a></nav>
+<main>
+  <section class="scroll" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">⏳ Why Did AI Take So Long? (And What Caused the LLM Boom?)</h2>
+    <p>Rudolph squints at the humming boxes. "If the pieces are this simple, why didn't someone build SleighGPT in 1960?" Great question, rebel! The core ideas are old. For decades they were stuck waiting for enough <b>data</b>, enough <b>computer power</b>, and a few clever <b>tricks</b>. People also kept promising more than the machines could deliver, so the money came and went in "booms" and "AI winters". Here is the sleigh ride through history, one jingle at a time:</p>
+    <ol class="timeline">
+      <li><span class="yr">1958</span> <b>The perceptron.</b> Frank Rosenblatt's perceptron, shown off by the US Navy's Office of Naval Research and run on an IBM 704, learned after 50 tries to tell punch cards marked on the left from cards marked on the right. It was a single layer of artificial neurons (<a href="how-ai-works/04-neurons.html">Mission W4</a>) that adjusted itself after wrong answers.
+        <span class="why">Why it mattered: a machine that <i>learned from examples</i> instead of following hand-written rules. But it had only one layer, and nobody yet knew how to train networks with many layers.</span></li>
+      <li><span class="yr">1969 to 1970s</span> <b>The first AI winter.</b> In 1969 Marvin Minsky and Seymour Papert's book <i>Perceptrons</i> attacked the single-layer perceptron as too simple. In 1973 the UK published the Lighthill report, which said no part of AI had produced the big impact promised around 1960, and that methods that worked on toy problems would not scale to real ones. AI research in the UK was cut back sharply, and the US military funder DARPA moved toward shorter-term, practical projects.
+        <span class="why">Why it mattered: overpromising plus methods that did not scale meant funding froze. Ideas went into hibernation, not extinction.</span></li>
+      <li><span class="yr">1986</span> <b>Backpropagation goes mainstream.</b> David Rumelhart, Geoffrey Hinton and Ronald Williams published "Learning representations by back-propagating errors" in <i>Nature</i>. Backprop sends each error backward through every layer and works out how to nudge every weight a little bit downhill: the gradient descent you played with in <a href="how-ai-works/05-training.html">Mission W5</a>. Others, such as Paul Werbos, had proposed similar ideas earlier.
+        <span class="why">Why it mattered: finally, a practical way to train networks with <i>many</i> layers, the exact thing the perceptron was missing.</span></li>
+      <li><span class="yr">Late 1980s</span> <b>The second AI winter.</b> In the early 1980s, governments and companies expected far too much from AI (especially rule-based "expert systems"). When those hopes weren't met, a downturn hit in the mid to late 1980s: AI companies closed, and DARPA's budget for basic AI and its Strategic Computing research fell from $47 million to $31 million between 1987 and 1989. Computers were also much slower then: a famous 1987 neural network that learned to read text aloud took a few days to train.
+        <span class="why">Why it mattered: the same lesson twice. Hype runs ahead of hardware, and when the results don't show up, the money leaves.</span></li>
+      <li><span class="yr">2009</span> <b>ImageNet.</b> Jia Deng, Fei-Fei Li and colleagues released ImageNet, which at launch had about 3.2 million labeled images, checked by paid online workers through Amazon Mechanical Turk. The team aimed to grow it much bigger.
+        <span class="why">Why it mattered: neural networks are hungry, and the internet finally gave them a giant, labeled pile of food.</span></li>
+      <li><span class="yr">2012</span> <b>AlexNet and the GPU moment.</b> Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton trained a deep neural network on ImageNet using two NVIDIA GTX 580 graphics cards (GPUs) for five to six days. It won the 2012 ImageNet challenge with a top-5 error of 15.3%, against 26.2% for the second-best entry. The authors even wrote that their results could improve "simply by waiting for faster GPUs and bigger datasets".
+        <span class="why">Why it mattered: GPUs, built to draw video game graphics, are brilliant at doing huge numbers of multiplications at the same time. Deep learning plus big data plus GPUs suddenly beat everything else, and the boom began.</span></li>
+      <li><span class="yr">2017</span> <b>The Transformer.</b> A team of researchers, mostly at Google, published "Attention Is All You Need", the design built around attention (<a href="how-ai-works/07-attention.html">Mission W7</a>). Older language models (RNNs) read text one token at a time, and each step had to wait for the one before it, which the paper says "precludes parallelization". A Transformer looks at all the tokens at once, so it is "more parallelizable and requiring significantly less time to train".
+        <span class="why">Why it mattered: training could now use thousands of GPU cores at full speed. Text could finally be fed in at enormous scale. (The T in GPT stands for Transformer!)</span></li>
+      <li><span class="yr">2019 to 2020</span> <b>GPT-2, scaling laws and GPT-3.</b> OpenAI's GPT-2 (February 2019) had 1.5 billion parameters, trained on about 40 GB of web text to play the next-token game (<a href="how-ai-works/03-next-token.html">Mission W3</a>). In January 2020, Jared Kaplan and colleagues at OpenAI found that a language model's loss improves in a smooth, predictable way (a "power law") as you add more parameters, data and compute. In May 2020 came GPT-3, with 175 billion parameters, over 100 times bigger than GPT-2.
+        <span class="why">Why it mattered: "bigger is predictably better" turned scaling into a plan you could budget for, not a gamble. See <a href="how-models-are-made/03-scaling.html">Mission M3</a> for more.</span></li>
+      <li><span class="yr">30 Nov 2022</span> <b>ChatGPT.</b> OpenAI launched ChatGPT as a free chat window. It was fine-tuned on example conversations written by people, then trained with RLHF (<a href="how-models-are-made/02-rlhf.html">Mission M2</a>), the same recipe as InstructGPT. About two months later, analysts at the bank UBS estimated it had reached 100 million monthly users in January 2023, which they called the fastest growth of any consumer app (as reported by <a href="https://www.reuters.com/technology/chatgpt-sets-record-fastest-growing-user-base-analyst-note-2023-02-01/" target="_blank" rel="noopener">Reuters</a>; an outside estimate, not an official OpenAI number).
+        <span class="why">Why it mattered: the technology had been improving for years, but now anyone could just <i>talk</i> to it. A usable product turned a research field into a worldwide craze.</span></li>
+    </ol>
+    <div class="key">🎄 <b>The recipe that finally lined up:</b> 📚 <b>data</b> (the internet, ImageNet), 🖥️ <b>compute</b> (cheap, fast GPUs), 🧠 <b>algorithms</b> (backprop, then the Transformer), 💰 <b>money and scale</b> (scaling laws made bigger models a safe bet), and 💬 <b>a usable product</b> (instruction tuning and RLHF in a chat box anyone could use). Each ingredient alone was not enough. All five together made the LLM boom.</div>
+    <p><small>🦌 <b>Honest footnote:</b> this is a simplified slice of history. Thousands of people contributed, many ideas were found more than once, and historians still debate the details (for example, how much the Lighthill report really caused the first AI winter). Sources: <a href="https://news.cornell.edu/stories/2019/09/professors-perceptron-paved-way-ai-60-years-too-soon" target="_blank" rel="noopener">Cornell Chronicle on the perceptron</a>, Nils Nilsson's history <a href="https://ai.stanford.edu/~nilsson/QAI/qai.pdf" target="_blank" rel="noopener"><i>The Quest for Artificial Intelligence</i></a> (2009), <a href="https://www.nature.com/articles/323533a0" target="_blank" rel="noopener">the backprop paper</a>, <a href="https://wordnet.cs.princeton.edu/papers/imagenet_cvpr09.pdf" target="_blank" rel="noopener">the ImageNet paper</a>, <a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener">the AlexNet paper</a>, <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">the Transformer paper</a>, <a href="https://openai.com/index/better-language-models/" target="_blank" rel="noopener">OpenAI on GPT-2</a>, <a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">the scaling laws paper</a>, <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">the GPT-3 paper</a> and <a href="https://openai.com/index/chatgpt/" target="_blank" rel="noopener">OpenAI's ChatGPT launch post</a>.</small></p>
+  </section>
+  <p style="text-align:center"><a href="index.html">⬅️ Back to HQ</a> · <a href="how-ai-works/01-tokens.html">Start Track 1 ➡️</a></p>
+</main>
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="js/flags.js"></script>
+<script src="js/chaos.js"></script>
+<script src="js/reindeer.js"></script>
+</body>
+</html>

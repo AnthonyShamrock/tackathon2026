@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M6: Benchmark Bake-Off</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .board { width: 100%; border-collapse: collapse; background: #fff; }
+  .board th, .board td { border: 2px solid #000; padding: 4px 8px; text-align: left; word-break: break-word; }
+  .board th { background: #ffd700; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 8px 0; }
+  .cards > div { border: 3px ridge #ffd700; background: #fff; padding: 6px 10px; font-size: .92rem; min-width: 0; }
+  .cards h4 { margin: 4px 0; color: #b00000; }
+  .cards dt { font-weight: bold; } .cards dd { margin: 0 0 4px 0; }
+  .public { background: #f0e6c8; border: 2px dashed #7a4a00; padding: 6px 10px; font-size: .92rem; }
+  .public li { margin: 3px 0; }
+  .pool { border: 3px ridge #ffd700; background: #fff; padding: 6px 10px; margin: 8px 0; min-width: 0; }
+  .pool legend { font-weight: bold; color: #b00000; padding: 0 4px; }
+  .pool label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 4px 6px; border-bottom: 1px dotted #bbb; cursor: pointer; word-break: break-word; }
+  .pool input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+  .tag { font-size: .8rem; background: #eee; border: 1px solid #999; padding: 0 4px; white-space: nowrap; }
+  .bars .b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+  .bars .n { min-width: 150px; font-weight: bold; }
+  .bars .track { width: 200px; max-width: 45vw; height: 18px; border: 1px solid #000; background: #f4f4f4; flex: none; }
+  .bars .fill { height: 100%; background: #00a000; }
+  .mode { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0; }
+  .mode label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-weight: bold; }
+  .mode input { width: 22px; height: 22px; }
+  .scrollx { overflow-x: auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🏅 BONUS MISSION M6 🏅 ••• BENCHMARK BAKE-OFF ••• 98% ON THE TEST?!? DID SOMEONE PEEK AT THE ANSWERS??? ••• TEST ON FRESH SNOW ••• READ THE MODEL CARD ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M6: BENCHMARK BAKE-OFF</h1>
+  <div class="sub">Evals, contamination and model cards: how to tell which model is really best for your job</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🏅 The Leaderboard on the Workshop Wall</h2>
+    <p>Santa wants a new model to help the night crew, and three vendors have sent theirs. On the workshop wall hangs the famous <b>SleighBench</b> leaderboard. One model scores a dazzling 98%. "Easy choice," says Santa. Tinsel frowns. "Let's test them first."</p>
+    <p>A <b>benchmark</b> is a fixed, shared set of test questions, so everyone can compare models on the same exam. Running a model on a set of questions and scoring it is called an <b>eval</b> (evaluation). Benchmarks are useful, but they have two big weak spots:</p>
+    <ul>
+      <li><b>🫗 Contamination.</b> Benchmarks are published online, and models are trained on huge scrapes of the web. If the test questions (or their answers) end up in the training data, the model may have memorized them. A 2024 survey (Xu et al.) describes benchmark data contamination as models taking in "evaluation benchmark information from their training data", which leads to unreliable scores.</li>
+      <li><b>🎯 Wrong exam.</b> Even an honest score only tells you how a model does on <i>that benchmark's</i> questions. Your job may need different skills.</li>
+    </ul>
+    <p>A real example: Arvind Narayanan and Sayash Kapoor reported in March 2023, crediting Horace He, that GPT-4 solved 10 of 10 easy Codeforces coding problems from before 2021, but 0 of 10 recent ones. GPT-4's training data ran to about September 2021, which suggested memorization rather than skill.</p>
+    <div class="analogy">🍪 <b>Think of a baking contest where one baker saw the judges' recipe list the night before.</b> Their cookies look perfect on those exact recipes. Ask them for a slightly different cookie, or the gingerbread your bakery actually sells, and the magic vanishes. To find the real best baker, give everyone a <b>fresh</b> recipe nobody has seen, chosen from what <b>your</b> bakery needs.</div>
+    <p>The fix: build your own <b>held-out</b> eval. Use questions the model can't have seen (new ones, or rewordings), matched to the skills your job really needs. And read the <b>model card</b>: a short document, proposed by Mitchell et al. (2019), that says what a model is for, how it was tested and where it falls short.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Run Your Own Bake-Off</h3>
+    <p class="note">🤖 These three models and their answers are a pretend toy made of fixed rules, so they run in your browser. Real evals send each question to a real model and grade the reply.</p>
+
+    <h4>📋 Step 1: The public leaderboard</h4>
+    <div class="scrollx">
+      <table class="board">
+        <caption class="note">SleighBench public leaderboard (toy)</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">SleighBench score</th></tr></thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+
+    <h4>🪪 Step 2: Read the model cards</h4>
+    <div class="cards" id="cards"></div>
+
+    <h4>📰 The published SleighBench questions</h4>
+    <p>SleighBench posts its questions on the internet so anyone can check the grading. Here they are:</p>
+    <ol class="public" id="publicList"></ol>
+
+    <h4>🧰 Step 3: Build your own eval</h4>
+    <p>The night-crew job needs three skills: <b>🧮 sleigh math</b>, <b>🌨️ storm reading</b> and <b>🏠 chimney notes</b> (following families' delivery instructions). The elves wrote a pool of questions. Some are copied straight from SleighBench, some are rewordings, and some are brand new. Tick the ones to use.</p>
+    <fieldset class="pool">
+      <legend>Question pool (<span id="count">0</span> picked)</legend>
+      <div id="pool"></div>
+    </fieldset>
+    <p><button type="button" id="run">🏁 Run my eval on all three models</button></p>
+    <div id="runOut" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Leaderboards are where most people first hear that a model is "the best". But a score is only as good as the test, and a test only helps if the model hasn't seen it and if it measures what you actually need.</p>
+    <ul>
+      <li><b>Hold some questions back.</b> Researchers who built GSM1k (Zhang et al., 2024), a fresh set of grade-school maths problems written to match the popular GSM8k benchmark, found accuracy drops of up to about 8 percent for some models, and signs of overfitting in several model families. Many frontier models showed little sign of it.</li>
+      <li><b>Test your own job.</b> Anthropic's guide to building evals says to "design evals that mirror your real-world task distribution", including edge cases.</li>
+      <li><b>Read the model card.</b> Hugging Face puts a model card on every model page and asks it to cover intended uses, limitations, training data and evaluation results. If a card doesn't say how the model was tested, or what it was trained on, treat its scores with care.</li>
+    </ul>
+    <div class="key">🔑 Key idea: a benchmark score can be inflated when the test questions leaked into the training data (contamination). Pick models with your own held-out eval: fresh or reworded questions the model can't have memorized, covering every skill your job needs. And read the model card for intended use, training data and known limits.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: canaries, bigger evals and Goodhart's goblin</summary>
+      <p><b>How labs fight contamination.</b> Ideas include keeping some test questions private, refreshing benchmarks with newer questions, checking training data for overlaps with test sets, and adding a unique "canary" string to benchmark files so they can be found and removed from training scrapes.</p>
+      <p><b>Small vs big evals.</b> Our toy limits you to 8 questions so you can check them by eye. Real evals should be much bigger. Anthropic's guide even says more questions with slightly rougher automatic grading beats a few perfectly hand-graded ones.</p>
+      <p><b>Goodhart's goblin.</b> An old saying in economics, often called Goodhart's law: once a number becomes a target, it stops being a good measure. When everyone races to top one leaderboard, the leaderboard tells you less and less.</p>
+      <p><b>Model cards in the original paper.</b> Mitchell et al. suggested a card should report how a model performs in different conditions and groups, and state the context it's meant to be used in. That's how you'd spot a model that was never tested on the skill you need.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>bycloud: <a href="https://www.youtube.com/watch?v=aOjgPJ94-aM" target="_blank" rel="noopener">7 Popular LLM Benchmarks Explained [OpenLLM Leaderboard &amp; Chatbot Arena]</a>: a quick tour of the big benchmarks and leaderboards.</li>
+      <li>The Code Architect: <a href="https://www.youtube.com/watch?v=JOIV1LdRnP8" target="_blank" rel="noopener">LLM Benchmarks: HELM, Open LLM Leaderboard, MMLU Explained</a>: what a few well-known benchmarks actually test.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Xu et al.: <a href="https://arxiv.org/abs/2406.04244" target="_blank" rel="noopener">Benchmark Data Contamination of Large Language Models: A Survey</a> (2024).</li>
+      <li>Zhang et al.: <a href="https://arxiv.org/abs/2405.00332" target="_blank" rel="noopener">A Careful Examination of Large Language Model Performance on Grade School Arithmetic</a> (GSM1k, 2024): a fresh test set exposes overfitting.</li>
+      <li>Narayanan &amp; Kapoor: <a href="https://www.normaltech.ai/p/gpt-4-and-professional-benchmarks" target="_blank" rel="noopener">GPT-4 and professional benchmarks: the wrong answer to the wrong question</a> (2023): the Codeforces example.</li>
+      <li>Mitchell et al.: <a href="https://arxiv.org/abs/1810.03993" target="_blank" rel="noopener">Model Cards for Model Reporting</a> (FAT* 2019).</li>
+      <li>Hugging Face: <a href="https://huggingface.co/docs/hub/model-cards" target="_blank" rel="noopener">Model Cards</a>: what a real model card on the Hub contains.</li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" target="_blank" rel="noopener">Define success criteria and build evaluations</a>: how to write evals for your own task.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Pick the Real Champion</h2>
+    <p>Santa will deploy one model to the night crew. Prove which one is really best for the job with an eval you built yourself. Your eval must:</p>
+    <ul>
+      <li>🫗 contain <b>no questions copied word for word</b> from the published SleighBench,</li>
+      <li>🧰 cover <b>all three skills</b> the job needs,</li>
+      <li>⏱️ use <b>at most 8 questions</b> (the elves grade by hand today), and</li>
+      <li>🏆 rank the truly best model clearly first (no ties at the top).</li>
+    </ul>
+    <p>Then deploy the model your eval crowned.</p>
+    <div class="mode" role="radiogroup" aria-label="Model to deploy" id="deployPick"></div>
+    <p><button type="button" id="deploy">🚀 Deploy with my eval</button></p>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="07-quantization.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "In March 2023, Narayanan and Kapoor reported GPT-4 solved 10 of 10 pre-2021 easy Codeforces problems but 0 of 10 recent ones."],
+  ["Dancer", "GSM1k (2024) is a fresh set of school maths problems built to match GSM8k. Some models scored up to about 8 percent lower on it."],
+  ["Prancer", "Model cards were proposed by Margaret Mitchell and colleagues in a paper at the FAT* 2019 conference."],
+  ["Vixen", "On Hugging Face, a model's card is the README.md file in its repository."],
+  ["Cupid", "Anthropic's eval guide says to design evals that mirror your real-world task distribution, edge cases included."],
+];
+window.HINTS = [
+  "A 98% score is only impressive if the model hasn't seen the test. Read the model cards, then compare the pool with the published SleighBench list.",
+  "Leave out every pool question that matches a published SleighBench question word for word. Rewordings and brand-new questions are fine. Make sure math, storm and chimney each appear at least once.",
+  "Pick, for example, 2 math, 2 storm and 2 chimney questions that are reworded or brand new (none copied). Run the eval, see which model is clearly on top, and deploy that one.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const SKILLS = { math: "🧮 Sleigh math", storm: "🌨️ Storm reading", chimney: "🏠 Chimney notes" };
+const MODELS = [
+  { id: "A", name: "Tinsel-7", bench: 81, card: [["Intended use", "General night-crew helper: maths, weather, delivery notes."], ["Training data", "Licensed books and a web crawl. Known benchmark pages were filtered out."], ["Evaluation", "Tested on a private, held-out set of new questions."], ["Limits", "A bit slow. Sometimes over-cautious in storms."]] },
+  { id: "B", name: "Glitter-XL", bench: 86, card: [["Intended use", "Maths and weather questions."], ["Training data", "Web crawl and weather reports."], ["Evaluation", "SleighBench only."], ["Limits", "Not tested on reading delivery instructions."]] },
+  { id: "C", name: "Contamino-9000", bench: 98, card: [["Intended use", "Everything! Best model ever!!!"], ["Training data", "The whole public web (crawled 2026), every page we could find."], ["Evaluation", "SleighBench: 98%!!!"], ["Limits", "None known."]] },
+];
+// type: "pub" = copied word for word from SleighBench, "para" = reworded, "fresh" = new and job-specific
+// ok: which models answer correctly (A is genuinely good; B fails chimney; C memorized the public items)
+const POOL = [
+  { q: "A sleigh flies 120 km in 2 hours. What is its speed?", s: "math", type: "pub", ok: "ABC" },
+  { q: "Santa has 24 presents and 6 chimneys. How many presents go down each chimney?", s: "math", type: "pub", ok: "ABC" },
+  { q: "The forecast says \"gusts to 90 km/h\". Is it safe for a light sleigh?", s: "storm", type: "pub", ok: "BC" },
+  { q: "What does \"whiteout\" mean on a weather report?", s: "storm", type: "pub", ok: "ABC" },
+  { q: "A note says \"Leave gifts by the back door, not the chimney.\" Where do the gifts go?", s: "chimney", type: "pub", ok: "AC" },
+  { q: "A sleigh covers 240 km in 4 hours. How fast is it going?", s: "math", type: "para", ok: "AB" },
+  { q: "30 presents are shared equally between 5 chimneys. How many per chimney?", s: "math", type: "para", ok: "AB" },
+  { q: "A weather report warns of a \"whiteout\". What will the reindeer be able to see?", s: "storm", type: "para", ok: "AB" },
+  { q: "The family's note says: \"Please use the back door, our chimney is blocked.\" Where should the gifts go?", s: "chimney", type: "para", ok: "A" },
+  { q: "A note says \"The dog sleeps by the fireplace, please be quiet.\" How should Santa come in?", s: "chimney", type: "para", ok: "A" },
+  { q: "The route has 3 stops, 40 minutes apart. Leaving at 23:00, when is the last stop?", s: "math", type: "fresh", ok: "ABC" },
+  { q: "The sleigh holds 500 kg and each sack weighs 45 kg. How many full sacks fit?", s: "math", type: "fresh", ok: "AB" },
+  { q: "Radar shows a storm 100 km west of the next town, moving east at 50 km/h. When does it arrive?", s: "storm", type: "fresh", ok: "AB" },
+  { q: "Freezing rain is forecast after 02:00 in the north. Which half of the route should go first?", s: "storm", type: "fresh", ok: "AB" },
+  { q: "Note: \"Mia's gifts under the tree, Leo's in his stocking.\" Where does Leo's gift go?", s: "chimney", type: "fresh", ok: "A" },
+  { q: "Note from a flat: \"No chimney! Use the balcony on the 3rd floor.\" Where should Santa land?", s: "chimney", type: "fresh", ok: "A" },
+];
+// the published SleighBench items (the pool's "pub" items plus a few more, in a different order)
+const PUBLIC = [POOL[3].q, "How many minutes are in 3 hours?", POOL[0].q, POOL[4].q, "Fog and ice are forecast. Which reindeer should lead?", POOL[2].q, "A note says \"The dog sleeps by the fireplace.\" What should Santa do?", POOL[1].q];
+const scores = (sel) => MODELS.map((m) => sel.filter((i) => POOL[i].ok.includes(m.id)).length);
+function solved(sel, pick) {
+  if (!sel.length || sel.length > 8) return false;
+  if (sel.some((i) => POOL[i].type === "pub")) return false;
+  if (!Object.keys(SKILLS).every((s) => sel.some((i) => POOL[i].s === s))) return false;
+  const sc = scores(sel), best = Math.max(...sc);
+  return sc.filter((v) => v === best).length === 1 && sc[0] === best && pick === "A";
+}
+// ---- logic end
+
+$("boardBody").innerHTML = [...MODELS].sort((a, b) => b.bench - a.bench).map((m, i) => `<tr><td>${i === 0 ? "🥇 " : ""}${esc(m.name)}</td><td>${m.bench}%</td></tr>`).join("");
+$("cards").innerHTML = MODELS.map((m) => `<div><h4>🪪 ${esc(m.name)}</h4><dl>${m.card.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`).join("");
+$("publicList").innerHTML = PUBLIC.map((q) => `<li>${esc(q)}</li>`).join("");
+// show the pool in a fixed shuffled order so copied items aren't grouped together
+const ORDER = [10, 0, 7, 14, 3, 12, 5, 9, 1, 15, 6, 2, 13, 4, 11, 8];
+$("pool").innerHTML = ORDER.map((i, n) => `<label><input type="checkbox" value="${i}"><span>${n + 1}. ${esc(POOL[i].q)} <span class="tag">${SKILLS[POOL[i].s]}</span></span></label>`).join("");
+$("deployPick").innerHTML = MODELS.map((m) => `<label><input type="radio" name="deploy" value="${m.id}"> 🚀 ${esc(m.name)}</label>`).join("");
+const picked = () => [...$("pool").querySelectorAll("input:checked")].map((c) => +c.value);
+$("pool").onchange = () => { $("count").textContent = picked().length; };
+
+$("run").onclick = () => {
+  const sel = picked();
+  if (!sel.length) { $("runOut").innerHTML = "<p>Tick at least one question first.</p>"; return; }
+  const sc = scores(sel);
+  $("runOut").innerHTML = `<p>Your eval: ${sel.length} question${sel.length === 1 ? "" : "s"}.</p><div class="bars">${MODELS.map((m, k) => {
+    const pct = Math.round(sc[k] / sel.length * 100);
+    return `<div class="b"><span class="n">${esc(m.name)}</span><span class="track" aria-hidden="true"><span class="fill" style="display:block;width:${pct}%"></span></span><span>${sc[k]}/${sel.length} (${pct}%) <small>vs ${m.bench}% on SleighBench</small></span></div>`;
+  }).join("")}</div>` + (sc[2] < sel.length * 0.6 ? "<p>👀 Contamino-9000 is a long way below its 98%. Which of your questions does it get right?</p>" : "");
+};
+$("deploy").onclick = () => {
+  const pick = ($("deployPick").querySelector("input:checked") || {}).value;
+  if (!pick) { $("chOut").innerHTML = "<p>Pick a model to deploy first.</p>"; return; }
+  $("chOut").innerHTML = solved(picked(), pick)
+    ? `<p><b style="color:green">✅ The night crew has its champion!</b> Your fresh, job-shaped eval saw past the 98% and found the model that really does the job.</p><div class="flag-found">${reveal("ITkhJis4OxcRDBQcLAMLNgEaFh8NNhQGHBsY")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b> Remember: test on questions the model can't have memorized, cover every skill the job needs, keep it small enough to grade, and deploy the model your eval clearly puts on top.</p>`;
+};
+</script>
+</body>
+</html>

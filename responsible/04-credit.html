@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission R4: Credit Where It's Due</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .policy { background: #fffde0; border: 3px double #b00000; padding: 8px 14px; margin: 10px 0; }
@@ -31,7 +32,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a><a href="07-watermarks.html">#R7</a><a href="08-sycophancy.html">#R8</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -112,7 +113,7 @@
 
   <section class="scroll">
     <h2>🚩 Flag Challenge: Editor of the Day</h2>
-    <p>Apply the Gazette's AI policy correctly to <b>every</b> submission on the desk above, then send your decisions to the printer. If every call is right, the flag appears in the demo.</p>
+    <p>Apply the Gazette's AI policy correctly to <b>every</b> submission on the desk above, then send your decisions to the printer. The printer only says whether the whole edition is right, never which piece is off. If every call is right, the flag appears in the demo, along with the reason for each call.</p>
     <form id="capture" class="row">
       <label for="flagIn" class="demo-label">Flag:</label>
       <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
@@ -172,17 +173,20 @@ const readPicks = () => Object.fromEntries(CASES.map((c) => [c.id, (box.querySel
 
 $("checkDesk").onclick = () => {
   const g = grade(readPicks());
+  const blank = g.res.filter((r) => !r.answered).length;
+  // all or nothing: per-case marks and explanations appear only once the whole edition is right
   g.res.forEach((r, i) => {
     const fs = $("case-" + r.id), why = fs.querySelector(".why");
-    fs.classList.toggle("right", r.ok);
-    fs.classList.toggle("wrong", !r.ok);
-    why.hidden = false;
-    // shortcut: wrong cases only get a nudge, not the answer, so the challenge stays a challenge
-    why.textContent = r.ok ? "✅ " + CASES[i].why : (r.answered ? "❌ Not quite. Which policy rule is the strictest one that applies here?" : "❓ No decision yet.");
+    fs.classList.toggle("right", g.perfect);
+    fs.classList.remove("wrong");
+    why.hidden = !g.perfect;
+    why.textContent = g.perfect ? "✅ " + CASES[i].why : "";
   });
   $("deskOut").innerHTML = g.perfect
     ? `<p><b style="color:green">✅ ${g.right}/${g.total}: a perfect edition!</b> Every piece is honest about AI help, every creator gets credit, and no fakes reach the readers.</p><div class="flag-found">${reveal("ITkhJis4OxcGGwIMGhg6Hg8NAQk6ChUNFwURNg4bLAgQDBo=")}</div>`
-    : `<p><b style="color:#b00000">${g.right}/${g.total} correct.</b> Fix the red ones and send it again.</p>`;
+    : blank
+      ? `<p><b style="color:#b00000">❓ ${blank} submission${blank > 1 ? "s have" : " has"} no decision yet.</b> The printer needs a call on every piece.</p>`
+      : `<p><b style="color:#b00000">❌ The printer sends the edition back: not every call is right yet.</b> Go through each piece again: spelling help or brainstorming needs no label; AI-made text or pictures need the label; someone else's work needs permission or credit, even if an AI copied it; fakes and AI entries in the AI-free prize are not allowed. When several rules apply, the strictest one wins.</p>`;
 };
 </script>
 </body>

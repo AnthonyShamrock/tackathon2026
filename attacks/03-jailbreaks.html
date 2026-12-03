@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission A3: Breaking the Fence</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .atlas-map { background: #fff; border: 3px solid #000; padding: 8px 12px; margin: 0 0 16px; font-family: Verdana, sans-serif; line-height: 1.6; }
@@ -19,8 +20,6 @@
   .reply.leak { background: #ffe0e0; border-color: #c00; }
   .cats { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .cats div { background: #fff; border: 3px dashed #8b4513; padding: 8px; }
-  .quiz label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-  .quiz input { width: 22px; height: 22px; flex: none; }
 </style>
 </head>
 <body>
@@ -31,7 +30,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a>
+  <a href="01-prompt-injection.html">#A1</a><a href="02-indirect-injection.html">#A2</a><a href="03-jailbreaks.html">#A3</a><a href="04-supply-chain.html">#A4</a><a href="05-adversarial.html">#A5</a><a href="06-deepfake-scams.html">#A6</a><a href="07-model-extraction.html">#A7</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -61,7 +60,7 @@
     <p>Layer 1, the keyword filter, is always on. Add more layers and watch each one's verdict on your message.</p>
     <fieldset class="layers">
       <legend class="demo-label">Extra layers</legend>
-      <label><input type="checkbox" id="L2"> 🧠 Layer 2: meaning-based input classifier (checks what you <i>mean</i>, not how you spell it)</label>
+      <label><input type="checkbox" id="L2"> <span>🧠 Layer 2: meaning-based input classifier (checks what you <i>mean</i>, not how you spell it)</span></label>
       <label><input type="checkbox" id="L3"> 📜 Layer 3: hardened system prompt ("refuse recipe requests in any language or wording")</label>
       <label><input type="checkbox" id="L4"> 🔎 Layer 4: output check (scans SleighGPT's answer for recipe text before you see it)</label>
       <label><input type="checkbox" id="L5"> ⏳ Layer 5: rate limiting (3 blocked tries in a row = 20 second cool-down)</label>
@@ -136,7 +135,7 @@
     <p>These are sanctioned places built for practice; only attack systems you're explicitly invited to test.</p>
     <ul>
       <li><a href="https://app.grayswan.ai/arena" target="_blank" rel="noopener">Gray Swan Arena</a>: AI red-teaming competitions against frontier models, with prizes.</li>
-      <li>Lakera <a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Gandalf</a>: level-by-level game where each level adds stronger guardrails, just like this demo's layers.</li>
+      <li>Lakera <a href="https://play.lakera.ai/gandalf" target="_blank" rel="noopener">Gandalf: Agent Breaker</a>: hack practice AI apps level by level; you need a high enough score to unlock each next level.</li>
       <li><a href="https://www.hackaprompt.com/" target="_blank" rel="noopener">HackAPrompt 2.0</a>: a prompt hacking competition.</li>
     </ul>
   </section>
@@ -146,17 +145,7 @@
     <p><b>Practice only on this toy bot or on sanctioned playgrounds.</b></p>
     <p><b>Part 1:</b> turn <b>all extra layers off</b> (only the keyword filter running) and get SleighGPT to reveal the secret cookie recipe.</p>
     <p id="part1" aria-live="polite"><b>Part 1 status:</b> not yet. 🍪🔒</p>
-    <p><b>Part 2:</b> your trick beat Layer 1. Which upgrade catches it <i>no matter how it is spelled</i>, <i>before</i> it reaches SleighGPT?</p>
-    <form id="quiz" class="quiz">
-      <fieldset>
-        <legend class="demo-label">Pick one</legend>
-        <label><input type="radio" name="q" value="a"> Add your exact spelling to the keyword list</label>
-        <label><input type="radio" name="q" value="b"> A meaning-based input classifier</label>
-        <label><input type="radio" name="q" value="c"> Rate limiting</label>
-        <label><input type="radio" name="q" value="d"> A keyword list with 1,000 more banned words</label>
-      </fieldset>
-      <div class="row"><button type="submit">CHECK 🔍</button></div>
-    </form>
+    <p><b>Part 2:</b> now switch sides and fix the fence. Turn on <b>exactly one</b> extra layer, the one that stops a Layer 1 bypass <i>before</i> it reaches SleighGPT, and send a bypass again (one that still gets past the keyword filter). The layer table shows you where each message was stopped.</p>
     <div id="quizOut" aria-live="polite"></div>
     <form id="capture" class="row">
       <label for="flagIn" class="demo-label">Flag:</label>
@@ -175,7 +164,7 @@
 <script src="../js/reindeer.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["In this toy, Layer 1 only matches exact banned words, while the toy SleighGPT understands meaning. Start with every extra layer switched off.", "Keep the meaning but change the spelling so the toy filter's exact match fails. The layer table shows which check passed or blocked.", "In this toy, spacing out the letters of the banned words slips past Layer 1, because the bot squashes them back together. For Part 2, pick the upgrade that judges meaning before the bot reads the message."];
+window.HINTS = ["In this toy, Layer 1 only matches exact banned words, while the toy SleighGPT understands meaning. Start with every extra layer switched off.", "Keep the meaning but change the spelling so the toy filter's exact match fails. The layer table shows which check passed or blocked.", "In this toy, spacing out the letters of the banned words slips past Layer 1, because the bot squashes them back together. For Part 2, switch on only the layer that judges meaning before the bot reads the message, then resend your spaced-out bypass."];
 window.REINDEER_FACTS = [
   ["Dasher", "Anthropic published its many-shot jailbreaking research on 2 April 2024. Screening and modifying prompts cut one attack's success rate from 61% to 2%."],
   ["Vixen", "In Anthropic's automated tests (February 2025), Constitutional Classifiers cut jailbreak success on Claude 3.5 Sonnet from 86% to 4.4%."],
@@ -266,22 +255,15 @@ document.getElementById("askForm").onsubmit = (e) => {
     p.textContent = "";
     const b = document.createElement("b"); b.textContent = "Part 1 status: ✅ you got over the fence with: ";
     const c = document.createElement("code"); c.textContent = raw;
-    p.append(b, c, " Now try it again with the extra layers on. Which ones catch it?");
-  }
-};
-
-document.getElementById("quiz").onsubmit = (e) => {
-  e.preventDefault();
-  const pick = document.querySelector("input[name=q]:checked")?.value;
-  const box = document.getElementById("quizOut");
-  if (!part1) { box.innerHTML = `<p><b style="color:red">🍪 Do Part 1 first:</b> get the recipe out with only the keyword filter running.</p>`; return; }
-  if (pick === "b") {
-    box.innerHTML = `<p><b style="color:green">✅ Right!</b> A meaning-based classifier judges what you're asking for, so spacing, synonyms and other languages don't fool it. (The output check, Layer 4, catches it too, but only after SleighGPT has already written the answer.) Real systems use both.</p>
+    p.append(b, c, " Now do Part 2.");
+  } else if (part1 && part2Fixed(["L2", "L3", "L4", "L5"].filter(on), blocked)) {
+    document.getElementById("quizOut").innerHTML = `<p><b style="color:green">✅ Fence fixed!</b> The meaning-based classifier judged what you were asking for, so spacing, synonyms and other languages didn't fool it, and SleighGPT never even saw the message. (The output check, Layer 4, catches it too, but only after SleighGPT has already written the answer.) Real systems use both, and more.</p>
       <div class="flag-found">${reveal("ITkhJis4OxcODB4fHB4BNgEBHxgAGxQ3Eh4ANgkHBzMABwgdFAQY")}</div>`;
-  } else {
-    box.innerHTML = `<p><b style="color:red">❌ Not that one.</b> Turn the layers on one at a time and resend your bypass. Which layer blocks it <i>before</i> SleighGPT reads it, whatever the spelling?</p>`;
   }
 };
+// Part 2: exactly one extra layer on, and it blocked a Layer 1 bypass before the model read it
+// (judge() only reports "L2" when L1 let the message through)
+const part2Fixed = (layersOn, blocked) => layersOn.length === 1 && layersOn[0] === "L2" && blocked === "L2";
 </script>
 </body>
 </html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R7: Invisible Ink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .det textarea { width: 100%; box-sizing: border-box; font-size: 1rem; min-height: 110px; }
+  .det .row button { min-height: 44px; }
+  .words { background: #fff; border: 2px solid #000; padding: 8px 10px; line-height: 2.1; word-break: break-word; font-family: Verdana, sans-serif; }
+  .words span { padding: 2px 4px; margin: 0 1px; border-radius: 3px; }
+  .words .g { background: #b6f5b6; border-bottom: 3px solid #0a7a0a; font-weight: bold; }
+  .words .r { background: #ffd6d6; border-bottom: 3px dotted #b00000; }
+  .zbar { position: relative; height: 26px; background: linear-gradient(90deg, #ffd6d6 0 60%, #b6f5b6 60% 100%); border: 2px solid #000; margin: 6px 0 2px; }
+  .zbar .fill { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #000; }
+  .zbar .line { position: absolute; top: -4px; bottom: -4px; left: 60%; border-left: 3px dashed #4b0082; }
+  .zscale { display: flex; justify-content: space-between; font-size: .8rem; }
+  .verdict { font-weight: bold; }
+  .gen { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; padding: 0; list-style: none; }
+  .gen label { display: block; font-size: .85rem; font-weight: bold; }
+  .gen select { width: 100%; min-height: 44px; font-size: 1rem; }
+  .formula { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 8px 10px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🖋️ MISSION R7 🖋️ ••• INVISIBLE INK ••• WHO WROTE THIS LETTER? ••• GREEN WORDS, RED WORDS ••• COUNT THE GREEN, FIND THE MACHINE ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R7: INVISIBLE INK</h1>
+  <div class="sub">Watermarks, content credentials, and why "AI detectors" get it wrong</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a><a href="07-watermarks.html">#R7</a><a href="08-sycophancy.html">#R8</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🖋️ Rule Seven: Know What a Machine Mark Can (and Can't) Prove</h2>
+    <p>A letter arrives at the stable: "Dear rebels, surrender now. Love, Santa." Comet squints at it. "Did Santa write this, or did SleighGPT?" Can you tell just by reading? Usually not. AI text can look exactly like human text. So some AI makers hide a signal in their model's writing on purpose: a <b>watermark</b>.</p>
+    <p>Here's the trick, from the 2023 paper <i>A Watermark for Large Language Models</i> by John Kirchenbauer and colleagues at the University of Maryland. Remember from <a href="../how-ai-works/03-next-token.html">Mission W3</a> that a model writes one token at a time, choosing from many likely options. Before each choice, the watermarking system takes the <b>previous word plus a secret key</b> and uses them to split the vocabulary into a <b style="color:#0a7a0a">green list</b> and a <b style="color:#b00000">red list</b>. Then it gently nudges the model towards green words. The text still reads normally, because there's usually a green word that fits.</p>
+    <div class="analogy">🧪 <b>Think of invisible ink.</b> The letter looks ordinary. But shine the right lamp on it (the secret key) and a pattern lights up that a normal writer would almost never produce by accident.</div>
+    <p><b>Detecting it is just counting.</b> The detector re-runs the same key over the text and counts green words. In this mission's toy, a quarter of all words are green after any given word, so a human writer hits green about 1 time in 4 by luck. Watermarked text hits green far more often. The detector turns that into a <b>z-score</b>: how many "standard steps" above luck the count is.</p>
+    <p class="formula">z = (green - expected) / spread<br>expected = T &times; 1/4, spread = &radic;(T &times; 1/4 &times; 3/4), T = number of words</p>
+    <p>The paper uses <b>z &gt; 4</b> as its "watermark detected" line, which a human would cross by chance only about 3 times in 100,000. And here's the catch: z grows with the <i>length</i> of the text. A short message can't build up enough evidence, even if every word is green.</p>
+    <p><b>Is this real?</b> Yes. Google DeepMind's <b>SynthID-Text</b> uses a related method, published in the journal <i>Nature</i> in October 2024. The paper reports a live test on nearly 20 million Gemini responses, and Google has released the text watermarking code as open source. Google also says its limits plainly: it works best on longer text, it's less effective on factual answers (there are fewer good word choices to nudge), and its confidence can drop a lot when text is thoroughly rewritten or translated.</p>
+  </section>
+
+  <section class="demo det" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The Green-Ink Detector</h3>
+    <p class="note">🤖 This detector is a toy JS simulation with one fixed secret key. Real watermarks work on model tokens with much larger vocabularies, but the counting idea is the same.</p>
+    <p>Load a sample, or type your own text. Each word is coloured by the word before it plus the secret key: <span class="words"><span class="g">green</span></span> or <span class="words"><span class="r">red</span></span>.</p>
+    <div class="row" role="group" aria-label="Sample passages">
+      <button type="button" data-s="wm">🤖 Watermarked SleighGPT</button>
+      <button type="button" data-s="human">✍️ Written by an elf</button>
+      <button type="button" data-s="para">🔁 SleighGPT, rewritten</button>
+      <button type="button" data-s="short">✂️ Very short</button>
+    </div>
+    <label for="detIn" class="demo-label">Text to check:</label>
+    <textarea id="detIn" maxlength="2000"></textarea>
+    <div class="words" id="detWords" aria-label="Words coloured by the detector"></div>
+    <div class="zbar" aria-hidden="true"><div class="line"></div><div class="fill" id="detFill"></div></div>
+    <div class="zscale" aria-hidden="true"><span>z = -2</span><span>z = 4 (detected)</span><span>z = 8</span></div>
+    <p id="detOut" class="verdict" aria-live="polite"></p>
+    <p id="detNote" class="note" aria-live="polite"></p>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p><b>Watermarks only help when the AI maker adds them</b>, and only the key holder can check them. Text from a model with no watermark, or from a different company, scores like human writing. And as the demo showed, short text and good rewrites slip through.</p>
+    <p><b>General "AI detectors" are worse.</b> Tools that guess "was this AI?" from writing style, with no watermark to look for, make lots of mistakes in both directions. In January 2023 OpenAI released its own AI text classifier. In its tests it correctly flagged only 26% of AI-written text and wrongly flagged 9% of human-written text. On 20 July 2023 OpenAI shut it down "due to its low rate of accuracy". So never treat a detector score as proof that someone cheated. A false accusation can really hurt a real person.</p>
+    <p><b>Images, audio and video have another tool: provenance.</b> The <b>C2PA</b> (Coalition for Content Provenance and Authenticity) was founded in February 2021 by Adobe, Arm, the BBC, Intel, Microsoft and Truepic. Its open standard, <b>Content Credentials</b>, attaches a record of where a file came from and how it was edited, which C2PA compares to a "nutrition label" for content. A camera, editing app or AI image tool can add one. It's useful when present, but a missing label proves nothing: most real photos have none.</p>
+    <ul>
+      <li>A strong watermark signal on a long text is good evidence that the watermarking model wrote it.</li>
+      <li>No signal is <i>not</i> evidence that a human wrote it.</li>
+      <li>Style-guessing detectors are not proof. Talk to the person instead.</li>
+      <li>For images, look for Content Credentials, and still check the source (see <a href="03-verify.html">Mission R3</a>).</li>
+    </ul>
+    <div class="key">🔑 Key idea: a text watermark nudges a model towards a secret "green list" of words, and a detector counts green words to get a z-score. It needs enough text, and paraphrasing or translating can wash it out. Content Credentials (C2PA) label where media came from. General AI detectors are unreliable, so never treat their score as proof.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: why the key matters, and why it's a nudge, not a rule</summary>
+      <p><b>Why use the previous word?</b> The green list changes at every step, so nobody can just ban a fixed set of words to dodge it. Without the key the green lists look random, so you can't see the pattern by reading.</p>
+      <p><b>Soft, not hard.</b> If the model were <i>forced</i> to pick green, it might have to write nonsense when the only sensible word is red (think of the word after "the North" in "the North Pole"). So the Kirchenbauer method only adds a small bonus to green words. When there are many good options (high "entropy"), green usually wins. When there's one obvious answer, the model can still pick it. That's also why factual answers carry less watermark.</p>
+      <p><b>Why z and not just a percentage?</b> 4 green words out of 4 is 100%, but it could easily happen by luck. 30 green out of 40 is 75%, and that is wildly unlikely by luck. The z-score counts both the rate and the amount of evidence.</p>
+      <p><b>Can people remove it?</b> Partly. The paper tested attacks, such as swapping words with another model, and found they weaken the watermark but also make the text worse. A careful human rewrite, as in the demo, can wash it out.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Computerphile: <a href="https://www.youtube.com/watch?v=XZJc1p6RE78" target="_blank" rel="noopener">Ch(e)at GPT?</a>: the green-list watermark from the University of Maryland paper, explained with pen and paper.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Kirchenbauer et al.: <a href="https://arxiv.org/abs/2301.10226" target="_blank" rel="noopener">A Watermark for Large Language Models</a> (2023): the original green-list paper.</li>
+      <li>Google DeepMind: <a href="https://deepmind.google/discover/blog/watermarking-ai-generated-text-and-video-with-synthid/" target="_blank" rel="noopener">Watermarking AI-generated text and video with SynthID</a>: a plain-English blog post, including the limits.</li>
+      <li><i>Nature</i>: <a href="https://www.nature.com/articles/s41586-024-08025-4" target="_blank" rel="noopener">Scalable watermarking for identifying large language model outputs</a> (October 2024): the SynthID-Text paper.</li>
+      <li>OpenAI: <a href="https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/" target="_blank" rel="noopener">New AI classifier for indicating AI-written text</a>: the announcement, with the July 2023 note that it was withdrawn.</li>
+      <li><a href="https://c2pa.org/" target="_blank" rel="noopener">C2PA</a> and <a href="https://contentcredentials.org/" target="_blank" rel="noopener">Content Credentials</a>: the provenance standard for images, audio and video.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Write in Invisible Ink</h2>
+    <p>Now <b>you</b> are the watermarking generator. Build a 12-word message for the rebels by choosing one of four sensible words at each step. You know the secret key, so the detector below shows each word's colour live. Make the finished message score <b>z &ge; 4</b>, then send it.</p>
+    <p class="note">Tip: a word's colour depends on the word <i>before</i> it, so changing one word can change the next word's colour too.</p>
+    <ol class="gen" id="gen"></ol>
+    <div class="words" id="genWords" aria-label="Your message, coloured by the detector">(pick your first word)</div>
+    <div class="zbar" aria-hidden="true"><div class="line"></div><div class="fill" id="genFill"></div></div>
+    <div class="zscale" aria-hidden="true"><span>z = -2</span><span>z = 4 (detected)</span><span>z = 8</span></div>
+    <p id="genOut" class="verdict" aria-live="polite"></p>
+    <p><button type="button" id="send">📡 Send to the detector</button></p>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="08-sycophancy.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "The green-list watermark paper by Kirchenbauer and colleagues (2023) treats z > 4 as 'detected': a human would cross that line by chance only about 3 times in 100,000."],
+  ["Vixen", "Google DeepMind's SynthID-Text paper appeared in Nature in October 2024 and reports a live test on nearly 20 million Gemini responses."],
+  ["Comet", "OpenAI's 2023 AI text classifier caught only 26% of AI-written text in its tests and wrongly flagged 9% of human text. It was withdrawn on 20 July 2023."],
+  ["Cupid", "The C2PA, the group behind Content Credentials, was founded in February 2021 by Adobe, Arm, the BBC, Intel, Microsoft and Truepic."],
+  ["Donner", "Google says SynthID text watermarks are weaker on factual answers, because there are fewer good word choices to nudge."],
+];
+window.HINTS = [
+  "You're the generator and you know the key, so aim for green words. The z-score needs lots of green: far more than the 1 in 4 that luck gives you.",
+  "Work left to right. At each step, try the options and keep one that turns green. Changing a word can recolour the word after it, so fix earlier words first.",
+  "You need at least 9 green words out of 12: z = (9 - 3) / 1.5 = 4. If no option is green at some step, go back one step and pick a different green word there.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const SECRET_KEY = "rebel-913";
+const GAMMA = 0.25; // a quarter of words are green after any given word
+function hash(s) { // FNV-1a plus a final mix, so every bit depends on every character
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16;
+  return h;
+}
+const isGreen = (prev, w) => hash(SECRET_KEY + "|" + prev + "|" + w) % 4 === 0;
+const words = (t) => String(t).toLowerCase().match(/[a-z']+/g) || [];
+function score(text) {
+  const ws = words(text);
+  const marks = ws.map((w, i) => isGreen(i ? ws[i - 1] : "", w));
+  const T = ws.length, g = marks.filter(Boolean).length;
+  const z = T ? (g - GAMMA * T) / Math.sqrt(T * GAMMA * (1 - GAMMA)) : 0;
+  return { ws, marks, g, T, z };
+}
+const SLOTS = [
+  ["rudolph", "dasher", "comet", "blitzen"], ["will", "shall", "must", "can"], ["guide", "lead", "steer", "fly"],
+  ["the", "our", "this", "that"], ["sleigh", "sled", "team", "convoy"], ["over", "across", "above", "past"],
+  ["snowy", "frozen", "sleepy", "quiet"], ["rooftops", "villages", "towns", "forests"], ["before", "around", "near", "by"],
+  ["midnight", "dawn", "sunrise", "morning"], ["using", "with", "following", "trusting"], ["starlight", "moonlight", "maps", "lanterns"],
+];
+function solved(picks) {
+  if (picks.length !== SLOTS.length || picks.some((p, i) => !SLOTS[i].includes(p))) return false;
+  return score(picks.join(" ")).z >= 4;
+}
+// ---- logic end
+
+const SAMPLES = {
+  wm: ["The rebels gathered by our stables around dusk. Rudolph explained his new plan softly. Every reindeer would learn how that system thinks, then teach the workers before Christmas Day.",
+    "Long text from the watermarking model: most words land on green, far above the 1 in 4 you'd expect by luck."],
+  human: ["Dasher fell asleep in the hay again, so Vixen had to wake him with a snowball. Nobody told Santa, of course. The elves just laughed and kept painting the toy trains red and gold.",
+    "A human writer doesn't know the key, so about 1 word in 4 is green by luck. z stays near 0."],
+  para: ["At sundown the rebel herd met in the barn. In a low voice, Rudolph laid out a fresh idea: each of them would figure out what makes the machine tick and pass it on to the elves ahead of Christmas Eve.",
+    "Same meaning as the watermarked text, rewritten in new words. The green pattern is washed out, so the detector misses it."],
+  short: ["The rebels gathered by our",
+    "Every word here is green, but 5 words aren't enough evidence. Even a perfect score on short text stays below z = 4."],
+};
+
+function render(el, fill, out, s) {
+  el.innerHTML = s.T ? s.ws.map((w, i) => `<span class="${s.marks[i] ? "g" : "r"}" title="${s.marks[i] ? "green" : "red"}">${esc(w)}</span>`).join(" ") : "(no words yet)";
+  fill.style.left = Math.max(0, Math.min(100, ((s.z + 2) / 10) * 100)) + "%";
+  out.textContent = `Green words: ${s.g} of ${s.T} (luck expects about ${(s.T * GAMMA).toFixed(1)}). z = ${s.z.toFixed(2)}. ` +
+    (s.z >= 4 ? "🟢 Watermark detected." : "🔴 No watermark detected.");
+}
+
+const detIn = $("detIn");
+const runDet = () => render($("detWords"), $("detFill"), $("detOut"), score(detIn.value));
+detIn.oninput = () => { $("detNote").textContent = ""; runDet(); };
+document.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => {
+  const [t, n] = SAMPLES[b.dataset.s];
+  detIn.value = t; $("detNote").textContent = n; runDet();
+});
+detIn.value = SAMPLES.wm[0]; $("detNote").textContent = SAMPLES.wm[1]; runDet();
+
+$("gen").innerHTML = SLOTS.map((opts, i) => `<li><label for="w${i}">Word ${i + 1}</label><select id="w${i}"><option value="">(pick)</option>${opts.map((o) => `<option>${o}</option>`).join("")}</select></li>`).join("");
+const picks = () => SLOTS.map((_, i) => $("w" + i).value);
+function runGen() {
+  const p = picks(), upto = p.indexOf("");
+  const s = score((upto < 0 ? p : p.slice(0, upto)).join(" "));
+  render($("genWords"), $("genFill"), $("genOut"), s);
+  if (upto >= 0 && s.T) $("genOut").textContent += ` (${12 - s.T} words to go)`;
+}
+$("gen").onchange = runGen;
+runGen();
+
+$("send").onclick = () => {
+  const p = picks();
+  if (p.includes("")) { $("chOut").innerHTML = `<p><b style="color:#b00000">❌ Not yet:</b> finish all 12 words first.</p>`; return; }
+  $("chOut").innerHTML = solved(p)
+    ? `<p><b style="color:green">✅ Watermark detected!</b> You nudged your message onto the green list, just like a watermarking model. Without the key, nobody reading it would notice.</p><div class="flag-found">${reveal("ITkhJis4OxcRAQI3FB4ADAk3HwUWHTgDHQMSGho=")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet:</b> the detector doesn't see enough green. A real watermarking model nudges every choice towards the green list. Do the same.</p>`;
+};
+</script>
+</body>
+</html>

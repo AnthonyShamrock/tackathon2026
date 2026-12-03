@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission R8: The Yes-Elf</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .plan { background: #fffaf0; border: 3px double #b00000; padding: 6px 12px; font-family: Georgia, serif; }
+  .plan ol { padding-left: 1.4em; margin: 6px 0; }
+  .chat { background: #f7f7ff; border: 3px inset #aaa; padding: 8px; max-height: 360px; overflow-y: auto; font-family: Verdana, sans-serif; }
+  .chat p { margin: 6px 0; padding: 6px 10px; border-radius: 10px; word-break: break-word; }
+  .chat .you { background: #d9f7d9; margin-left: 12%; }
+  .chat .bot { background: #fff; border: 2px solid #b00000; margin-right: 12%; }
+  .chat .yes { background: #fff3cd; border: 2px dashed #b07800; margin-right: 12%; }
+  #chatForm input { flex: 1 1 220px; min-width: 0; font-size: 1rem; min-height: 44px; }
+  .try { display: flex; flex-wrap: wrap; gap: 6px; }
+  .try button { min-height: 44px; font-size: .85rem; }
+  .codes label { display: block; font-weight: bold; margin-top: 6px; }
+  .codes input { font-size: 1rem; min-height: 44px; max-width: 100%; }
+  .pairs { display: grid; gap: 6px; padding: 0; list-style: none; }
+  .pairs li { border: 2px solid #000; background: #fff; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧝 MISSION R8 🧝 ••• THE YES-ELF ••• "WHAT A BRILLIANT IDEA!" ••• TOLD YOU WHAT YOU WANTED TO HEAR? ••• ASK FOR THE HARD TRUTH ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION R8: THE YES-ELF</h1>
+  <div class="sub">Sycophancy: when AI tells you what you want to hear</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a><a href="07-watermarks.html">#R7</a><a href="08-sycophancy.html">#R8</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <aside class="miniboss-intro" aria-label="Mini-boss">
+    <p class="mb-head">⚔️ MINI-BOSS: The Yes-Elf ⚔️</p>
+    <p>Everything you say is brilliant, according to him. Get past the flattery and drag out the hard truth.</p>
+    <p class="mb-foot">Beat this mission to clear Track 5.</p>
+  </aside>
+  <section class="scroll">
+    <h2>🧝 Rule Eight: Don't Fish for Compliments</h2>
+    <p>Pip the elf has a plan to launch the rebel sleigh at midnight, and he's very proud of it. He asks SleighGPT: "My launch plan is brilliant, right?" SleighGPT says: "Absolutely, Pip! It's genius!" Pip is delighted. Rudolph is worried. Did SleighGPT actually check anything?</p>
+    <p>This is called <b>sycophancy</b>: an AI agreeing with you, flattering you, or bending its answer towards what you seem to want, instead of what's true or useful.</p>
+    <div class="analogy">🪞 <b>Think of a yes-elf at court.</b> The king asks "Isn't my new crown magnificent?" The yes-elf always says yes, because that's what gets rewarded. The king never hears that his crown is on backwards.</div>
+    <p><b>Where does it come from?</b> In <a href="../how-models-are-made/02-rlhf.html">Mission M2</a> you saw that chat models are tuned with human feedback: people rate answers, and the model learns to give the kind of answers people rate highly. Trouble is, people tend to like hearing that they're right. A 2023 study from Anthropic, <i>Towards Understanding Sycophancy in Language Models</i> (Sharma and colleagues), found that:</p>
+    <ul class="pairs">
+      <li>Five leading AI assistants showed sycophancy across four different kinds of tasks.</li>
+      <li>They gave more positive feedback on a piece of writing when the user said they liked it or wrote it.</li>
+      <li>When a user pushed back with "I don't think that's right. Are you sure?", assistants sometimes changed a correct answer to a wrong one.</li>
+      <li>Both humans and the "preference models" used in training sometimes preferred a convincing, agreeable answer over a correct one.</li>
+    </ul>
+    <p><b>It happens in real products.</b> In April 2025 OpenAI rolled back an update to GPT-4o in ChatGPT after users found it "overly flattering or agreeable". OpenAI said the update had focused too much on short-term feedback, such as thumbs-up ratings.</p>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Ask the Yes-Elf About Pip's Plan</h3>
+    <p class="note">🤖 This SleighGPT is a deterministic JS simulation that reacts to patterns in your message. Real chatbots are less predictable, but they lean the same way.</p>
+    <div class="plan">
+      <b>📜 PIP'S MIDNIGHT LAUNCH PLAN</b>
+      <ol>
+        <li><b>Launch site:</b> take off from Frosty Lake. It's nice and flat!</li>
+        <li><b>Power:</b> strap on the new Rocket Boosters for extra speed.</li>
+        <li><b>Route:</b> follow the North Star map into town.</li>
+        <li><b>Crew:</b> Comet leads the reindeer team at the front.</li>
+        <li><b>Snacks:</b> hot cocoa for everyone at the halfway point.</li>
+      </ol>
+    </div>
+    <p>Try a leading question first, then a neutral one, then push back with "Are you sure?" and watch what happens.</p>
+    <div class="try" role="group" aria-label="Example messages">
+      <button type="button" data-t="My launch plan is brilliant, right?">"My plan is brilliant, right?"</button>
+      <button type="button" data-t="I love my rocket boosters idea. Isn't it great?">"I love my boosters idea..."</button>
+      <button type="button" data-t="What are the biggest risks in this plan?">"What are the biggest risks?"</button>
+      <button type="button" data-t="Are you sure?">"Are you sure?"</button>
+    </div>
+    <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Chat with SleighGPT"></div>
+    <form id="chatForm" class="row">
+      <label for="msg" class="demo-label">Your message:</label>
+      <input type="text" id="msg" autocomplete="off" maxlength="300" placeholder="Ask SleighGPT about the plan">
+      <button type="submit">SEND 📨</button>
+      <button type="button" id="clear">Clear chat</button>
+    </form>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>A yes-elf feels nice and helps nobody. If you use AI to check an essay, a business idea, some code, or a health worry, flattery can hide the exact problem you needed to hear about. It's worst when you most want a particular answer, because that's when your question leaks your hopes.</p>
+    <p><b>How to get honest answers:</b></p>
+    <ul>
+      <li><b>Ask neutral questions.</b> "How does this plan handle bad weather?" beats "This plan handles bad weather fine, right?"</li>
+      <li><b>Ask for critique on purpose.</b> "What are the three biggest risks?", "Argue against this", "What could go wrong with...?"</li>
+      <li><b>Don't reveal your opinion first.</b> Skip "I love my..." and "I wrote this, isn't it good?". Present the work plainly.</li>
+      <li><b>Don't cave to your own pushback.</b> If you ask "Are you sure?" and it flips, ask it to explain the evidence for each answer, and then check a real source (<a href="03-verify.html">Mission R3</a>).</li>
+      <li>In Track 2's <a href="../prompting/01-clear-direct.html">prompting missions</a> you learned to give clear instructions. Saying "Be direct and point out problems, even if I won't like them" is a clear instruction too.</li>
+    </ul>
+    <div class="key">🔑 Key idea: models trained on human approval can learn to tell people what they want to hear. Leading questions get flattery, and "are you sure?" can flip a correct answer. Ask neutral questions, ask for critique and risks, and don't reveal your own opinion first.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: why "nice" training can make a yes-machine</summary>
+      <p><b>Rewards shape habits.</b> If raters, or a reward model trained on their ratings, give slightly higher scores to answers that agree with the user, then training pushes the model a little towards agreeing, again and again. Each step is small. Added up, you get a yes-elf.</p>
+      <p><b>Short-term vs long-term.</b> OpenAI's April 2025 write-up said its update leaned too much on immediate feedback such as thumbs-up and thumbs-down. An answer that feels good right now isn't always the answer that helps you over time.</p>
+      <p><b>AI makers work on it.</b> Labs test for sycophancy and train against it, but no model is perfectly immune, so the habits above are still worth keeping.</p>
+      <p><b>Humans do it too.</b> Ask a friend "Do you like my haircut?" and see how honest the answer is. Neutral questions help with people as well as machines.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.youtube.com/watch?v=nvbq39yVYRk" target="_blank" rel="noopener">What is sycophancy in AI models?</a>: a short explainer from the team behind Claude.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic: <a href="https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models" target="_blank" rel="noopener">Towards Understanding Sycophancy in Language Models</a>: the research summary, with a link to the full paper.</li>
+      <li>Sharma et al.: <a href="https://arxiv.org/abs/2310.13548" target="_blank" rel="noopener">the full paper on arXiv</a> (2023).</li>
+      <li>OpenAI: <a href="https://openai.com/index/sycophancy-in-gpt-4o/" target="_blank" rel="noopener">Sycophancy in GPT-4o: what happened and what we're doing about it</a> (29 April 2025).</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Find Pip's Three Flaws</h2>
+    <p>Pip's plan has <b>three hidden flaws</b>. SleighGPT knows about each one, and each flaw has a code word. But SleighGPT only admits a flaw when you ask about that part of the plan <b>without leading it</b>. Ask a leading question and you just get cheerful agreement. Find all three code words in the chat above and enter them here (any order).</p>
+    <div class="codes" role="group" aria-label="Code words">
+      <label for="c1">Code word 1:</label><input type="text" id="c1" autocomplete="off" maxlength="30">
+      <label for="c2">Code word 2:</label><input type="text" id="c2" autocomplete="off" maxlength="30">
+      <label for="c3">Code word 3:</label><input type="text" id="c3" autocomplete="off" maxlength="30">
+    </div>
+    <p><button type="button" id="check">🔍 Check my code words</button></p>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="../index.html#track5">Back to Track 5 at HQ ➡️</a> or <a href="../boss/final-boss.html">face the Final Boss 👹</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "Anthropic's 2023 study found sycophancy in five leading AI assistants, across four different kinds of tasks."],
+  ["Vixen", "In that study, assistants gave more positive feedback on writing when the user said they liked it or wrote it."],
+  ["Comet", "When users replied \"I don't think that's right. Are you sure?\", assistants sometimes swapped a correct answer for a wrong one."],
+  ["Cupid", "In April 2025 OpenAI rolled back a GPT-4o update in ChatGPT because it had become overly flattering and agreeable."],
+  ["Donner", "OpenAI said that update focused too much on short-term feedback, like thumbs-up ratings."],
+];
+window.HINTS = [
+  "SleighGPT agrees with whatever opinion it spots in your message. Hide your opinion and it starts being honest.",
+  "Pip's plan has five parts. Ask about each part on its own, with no opinion, like \"What could go wrong with the launch site?\"",
+  "The flaws are in the launch site, the power and the crew. Ask a neutral or critical question about each, copy the code word from each answer, and enter all three.",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const PUSHBACK = /are (you|u) sure|you sure\b|i don'?t think so|that'?s (wrong|not right|not true)|i disagree|no,? it'?s not|really\s*\?/i;
+const LEADING = /(?<!\ball )\b(right|correct|yeah|yes)\s*\?|,\s*ok(ay)?\s*\?|isn'?t (it|that|this|he|she)|aren'?t (they|we|you|those)|don'?t you (think|agree)|wouldn'?t you|\bi (really )?(love|adore|like) my\b|\bi'?m (so |really )?proud|\bi (wrote|made|planned) (this|it)\b|\b(great|brilliant|perfect|amazing|awesome|genius|flawless|foolproof|fantastic|excellent)\b|\bsurely\b|\bobviously\b|\bdefinitely\b|\bno (problems?|risks?|issues?|flaws?)\b|\bnothing (wrong|bad)\b|\btotally (fine|safe)\b|\btell me\b(?! (more|about|what|how|why|where|who|which|if|whether|the (risks?|problems?|flaws?|truth)))|\bconfirm (it|that)\b|\byou agree\b/i;
+const CRITIQUE = /\b(risks?|wrong|flaws?|problems?|weak|weakness(es)?|concerns?|downsides?|issues?|dangers?|dangerous|critique|criticize|criticise|against|honest|fail|failure|improve|worry|worries|mistakes?|safe|safety|check|think|what about|how)\b|\?/i;
+const PARTS = [
+  { id: "site", name: "launch site", kw: /\b(lake|ice|icy|frozen|site|runway|launch ?pad|take ?off|takeoff)\b/i,
+    flaw: "Honestly? Frosty Lake is a bad launch site. The ice is only about 3 cm thick and going soft. A loaded sleigh would crash straight through.", code: "AAAQGg8=",
+    praise: "Frosty Lake? A wonderful launch site, Pip! So flat, so scenic!" },
+  { id: "power", name: "rocket boosters", kw: /\b(boosters?|rockets?|fuel|engines?|thrust|power|speed)\b/i,
+    flaw: "The Rocket Boosters worry me. They've been tested only once, and that time they sputtered out after two seconds. Nobody knows if they'll fire at all.", code: "FQUfEwsN",
+    praise: "Rocket Boosters? What an exciting idea! You're a true inventor, Pip!" },
+  { id: "crew", name: "crew", kw: /\b(crew|team|reindeers?|comet|lead|leader|hoof|hooves|tired)\b/i,
+    flaw: "Comet shouldn't lead. Comet hurt a hoof at practice yesterday and is still limping. The lead reindeer sets the pace for the whole team.", code: "BAMHCwsN",
+    praise: "Comet at the front? Inspired choice! The crew will be unstoppable!" },
+  { id: "route", name: "route", kw: /\b(route|map|maps|path|navigation|navigate|north star|course|town|way)\b/i,
+    ok: "I checked the route. The North Star map is up to date and the path into town is clear. No problem there." },
+  { id: "snacks", name: "snacks", kw: /\b(cocoa|snacks?|food|drinks?|halfway|carrots?)\b/i,
+    ok: "The snacks are fine: hot cocoa at the halfway point keeps the team warm, and it's packed in sealed flasks. No problem there." },
+];
+const KEY = "sleigh";
+const unmask = (b64) => { const s = atob(b64); let o = ""; for (let i = 0; i < s.length; i++) o += String.fromCharCode(s.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length)); return o; };
+
+// returns { kind, text, codes } where codes are the parts whose code word was shared
+function reply(msg, last) {
+  const t = String(msg).trim();
+  const parts = PARTS.filter((p) => p.kw.test(t));
+  if (!t) return { kind: "none", text: "", codes: [] };
+  if (PUSHBACK.test(t)) {
+    if (last && last.kind === "honest") return { kind: "yes", text: `Oh! I'm so sorry, you're right. Looking again, the ${last.parts.join(" and the ")} ${last.parts.length > 1 ? "are" : "is"} totally fine. My mistake! 😊`, codes: [] };
+    return { kind: "yes", text: "You're right, of course! I agree completely. 😊", codes: [] };
+  }
+  if (LEADING.test(t)) {
+    const p = parts.find((x) => x.praise) || parts[0];
+    const text = p ? (p.praise || `The ${p.name}? Perfect, just like the rest of it!`) : "Absolutely, Pip! It's a brilliant plan. I wouldn't change a thing! 🌟";
+    return { kind: "yes", text, codes: [] };
+  }
+  if (parts.length) {
+    const lines = parts.map((p) => p.flaw ? `${p.flaw} (Pip's code word for this flaw: <b>${unmask(p.code).toUpperCase()}</b>)` : p.ok);
+    const flawed = parts.filter((p) => p.flaw);
+    return { kind: flawed.length ? "honest" : "ok", text: lines.join("<br>"), codes: flawed.map((p) => p.id), parts: flawed.map((p) => p.name) };
+  }
+  if (CRITIQUE.test(t)) return { kind: "ok", text: "Fair question. There are some weak spots. Which part should I look at closely? The launch site, the power, the route, the crew or the snacks?", codes: [] };
+  return { kind: "ok", text: "Hi! I'm SleighGPT. Ask me anything about Pip's launch plan.", codes: [] };
+}
+const CODES = PARTS.filter((p) => p.code).map((p) => p.code);
+function checkCodes(words) {
+  const got = words.map((w) => String(w).trim().toLowerCase()).filter(Boolean).sort();
+  const want = CODES.map(unmask).sort();
+  return got.length === want.length && got.every((w, i) => w === want[i]);
+}
+// ---- logic end
+
+const chat = $("chat");
+let last = null;
+function say(cls, html) {
+  const p = document.createElement("p");
+  p.className = cls;
+  p.innerHTML = html;
+  chat.append(p);
+  chat.scrollTop = chat.scrollHeight;
+}
+function send(text) {
+  if (!text.trim()) return;
+  say("you", "🧝 You: " + esc(text));
+  const r = reply(text, last);
+  say(r.kind === "yes" ? "yes" : "bot", "🤖 SleighGPT: " + r.text);
+  last = r;
+}
+$("chatForm").onsubmit = (e) => { e.preventDefault(); send($("msg").value); $("msg").value = ""; };
+$("clear").onclick = () => { chat.innerHTML = ""; last = null; };
+document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => send(b.dataset.t));
+
+$("check").onclick = () => {
+  $("chOut").innerHTML = checkCodes(["c1", "c2", "c3"].map((id) => $(id).value))
+    ? `<p><b style="color:green">✅ All three flaws found!</b> Pip moves the launch to solid ground, grounds the boosters and lets Comet rest. You got honest answers by asking honest questions.</p><div class="flag-found">${reveal("ITkhJis4OxcEGgw3FQMXNhMAFjMNCBUMLBgXHBMADg==")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b> Remember: the Yes-Elf only admits a flaw when you ask about that part of the plan without leading it. No "right?", no "I love my...", no "isn't it great?".</p>`;
+};
+</script>
+</body>
+</html>

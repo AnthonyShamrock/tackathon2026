@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission G7: The Token Toll Booth</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .stack { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+  .blk { border: 2px solid #000; background: #fff; padding: 6px 10px; word-break: break-word; }
+  .blk.off { opacity: .55; border-style: dashed; }
+  .blk.cached { background: #eaffea; }
+  .blk .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  .blk .ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .blk label { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 6px; cursor: pointer; }
+  .blk input { width: 22px; height: 22px; flex: none; }
+  .blk small { display: block; color: #444; }
+  .cutline { border-top: 4px dashed #00a; color: #00a; font-weight: bold; padding-top: 2px; font-size: .9rem; }
+  .meter { background: #fffde0; border: 3px double #b00000; padding: 8px 12px; margin: 10px 0; }
+  .meter ul { margin: 6px 0; padding-left: 20px; }
+  .meter .total { font-size: 1.2rem; font-weight: bold; }
+  .chat { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .chat li { border: 2px solid #000; background: #fff; padding: 6px 10px; word-break: break-word; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .bigbtn { font-size: 1.2rem; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🪙 MISSION G7 🪙 ••• THE TOKEN TOLL BOOTH ••• EVERY TOKEN PAYS, BOTH WAYS ••• THE BOT FORGETS, SO YOU RESEND EVERYTHING ••• CACHE WHAT NEVER CHANGES ••• KEEP THE CLOCK BELOW THE LINE ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION G7: THE TOKEN TOLL BOOTH</h1>
+  <div class="sub">What an AI chat really costs: tokens in, tokens out, and prompt caching</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tool-use.html">#G1</a><a href="02-rag.html">#G2</a><a href="03-agent-loop.html">#G3</a><a href="04-mcp.html">#G4</a><a href="05-context-memory.html">#G5</a><a href="06-human-in-loop.html">#G6</a><a href="07-token-cost.html">#G7</a><a href="08-multi-agent.html">#G8</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🪙 Santa Got the Bill</h2>
+    <p>SleighGPT's first invoice just landed on Santa's desk, and the elves are fainting. Why so much? Because an AI service sold through an API charges <b>per token</b> (the little text chunks from <a href="../how-ai-works/01-tokens.html">Mission W1</a>), and it charges <b>both ways</b>: for every token you send in, and for every token the model writes back.</p>
+    <p>Three things make the bill bigger than you'd guess:</p>
+    <ul>
+      <li><b>📤 Output costs more than input.</b> On Anthropic's current models, an output token costs about <b>5 times</b> as much as an input token (as of late 2026). Long answers are the pricey part. (Hidden "thinking" is billed as output too.)</li>
+      <li><b>🔁 The model forgets between messages.</b> By default the API is <i>stateless</i>: it keeps no memory of your chat. So the app <b>resends the whole conversation every turn</b>: the instructions, any documents, and every old message. That's the backpack from <a href="05-context-memory.html">Mission G5</a>, and you pay for it again on every trip. Turn 6 of a chat costs more than turn 1.</li>
+      <li><b>📚 Big documents ride along every time.</b> Attach a 40-page handbook and you pay for all 40 pages on every single turn.</li>
+    </ul>
+    <p>The fixes:</p>
+    <ul>
+      <li><b>🧊 Prompt caching.</b> If the start of your prompt is <i>exactly the same</i> as last time, the service can reuse its work. On Anthropic's API (as of late 2026), reading from the cache costs about <b>a tenth</b> of the normal input price on most models (a few newer ones charge even less). Writing to the 5-minute cache costs about <b>1.25 times</b> the normal price the first time, so it pays off after just one reuse.</li>
+      <li><b>⚠️ The catch: it must match exactly, from the top.</b> You mark a <b>cache breakpoint</b>, and everything above it must be 100 percent identical to last time. If one thing above the line changes (like today's date and time), there's no match and you pay the write price again. So: <b>stable stuff at the top, changing stuff below the line.</b></li>
+      <li><b>📏 Too small to cache.</b> Each model has a minimum size for a cached chunk: from 512 to 4,096 tokens depending on the model (as of late 2026). A tiny prefix just gets billed normally.</li>
+      <li><b>✂️ Squeeze old turns.</b> Replace old messages with a short summary (G5 called this compaction). Fewer tokens resent every turn.</li>
+    </ul>
+    <div class="analogy">🌉 <b>Think of a toll booth on the sleigh bridge.</b> Every trip you pay per sack of cargo, and the troll charges extra for sacks coming <i>back</i>. The troll has no memory, so every trip you haul <i>all</i> your cargo again. But the troll sells a cheap pass for cargo he's already checked: he looks at your stack <b>from the top down</b>, and every sack that's identical to last trip's stack gets the pass price. The first sack that's different, and everything under it, pays full price. So pack the sacks that never change on top, and put the ones that change on the bottom.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Pack the Prompt, Watch the Meter</h3>
+    <p>SleighGPT's help desk will answer six questions from an elf today. Every turn, the app sends the blocks below, top to bottom, plus the chat so far. Arrange them, choose where the cache breakpoint goes, and watch the bill for all six turns change.</p>
+    <p class="note">🤖 This SleighGPT is a pretend bot made of simple rules, so it runs in your browser and costs nothing. Prices are in made-up <b>carrot coins</b>, but the ratios match Anthropic's price list as of late 2026: per 1,000 tokens, normal input 1 coin, output 5 coins, cache write 1.25 coins, cache read 0.1 coin. This demo's minimum cacheable size is 1,024 tokens.</p>
+    <ol class="stack" id="stack" aria-label="Prompt blocks, sent top to bottom"></ol>
+    <p><label><input type="checkbox" id="summ"> ✂️ Summarize old turns: before turn 4, a helper squeezes turns 1 to 3 into a 150-token summary. (The helper's own call is billed too: it reads those turns and writes the summary.)</label></p>
+    <div class="meter" id="meter" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>For one person chatting now and then, this is pennies. For an app with thousands of users, or an <a href="03-agent-loop.html">agent loop</a> that runs dozens of steps, each resending a growing history, it's the difference between a sensible bill and a scary one. It also matters for speed: Anthropic says caching cuts response time too, because the cached part doesn't have to be processed again.</p>
+    <p>And notice the trap the demo sets: the cheapest bill of all is "throw out the handbook". The bot then answers confidently and wrongly. Saving tokens is only good if the model still has what it needs.</p>
+    <div class="key">🔑 Key idea: you pay for every token in and out (output costs about 5 times more), and because the model is stateless, every turn resends everything. Put stable content (rules, big documents) at the top and cache it; keep anything that changes (dates, the new message) below the cache breakpoint; summarize old turns; and never cut what the answers depend on.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: how real prompt caching works</summary>
+      <p><b>Order matters.</b> On Claude, the cache covers the prompt in a fixed order: tool definitions, then the system prompt, then the messages, up to the block you mark. Change something early (like a tool definition) and everything after it misses the cache too.</p>
+      <p><b>Exact match.</b> Anthropic's docs say a cache hit needs 100 percent identical prompt segments up to the marked block. Their troubleshooting tip is the lesson of this page: if the block you mark changes every time (timestamps, per-request context, the incoming message), the cache never matches. Put the breakpoint at the end of the stable part.</p>
+      <p><b>Caching the chat itself.</b> Real apps can also cache the growing conversation: each turn's prompt starts with the previous turn's prompt, so a breakpoint at the end can reuse it. You can set up to 4 breakpoints, or turn on automatic caching. This demo keeps it simple and only caches the setup blocks.</p>
+      <p><b>How long it lasts.</b> By default the cache lives about 5 minutes and is refreshed for free each time it's used. A 1-hour cache costs about 2 times the normal input price to write.</p>
+      <p><b>What's actually cached?</b> Not the answer. The service saves its internal working-out for the start of the prompt (the "KV cache"), so it can skip re-reading it. The model still writes a fresh answer every time.</p>
+      <p><b>Other levers.</b> Cheaper, smaller models for easy jobs, shorter answers, and batch processing (Anthropic's Batch API is half price for jobs that can wait) all cut costs too. The exact prices change often, so always check the current price list.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=u57EnkQaUTY" target="_blank" rel="noopener">What is Prompt Caching? Optimize LLM Latency with AI Transformers</a>: a whiteboard explainer of what gets cached and why the prefix must match.</li>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=-QVoIxEpFkM" target="_blank" rel="noopener">What is a Context Window? Unlocking LLM Secrets</a>: why everything in the window gets processed (from Mission G5).</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a>: breakpoints, minimum sizes, cache lifetime and the exact-match rule.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a>: input, output, cache write and cache read prices for every model.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages" target="_blank" rel="noopener">Using the Messages API</a>: see "Multiple conversational turns" for why the whole history is sent each time.</li>
+      <li>Anthropic docs: <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" target="_blank" rel="noopener">Token counting</a>: count a prompt's tokens before you send it.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Under the Toll</h2>
+    <p>Santa's budget for today's six turns is <b>90 carrot coins</b>. Set up the prompt in the demo so that:</p>
+    <ul>
+      <li>🪙 the six turns cost <b>90 coins or less</b>, and</li>
+      <li>✅ <b>every answer is still correct.</b></li>
+    </ul>
+    <p>Then type the total from the meter (in coins, like <code>123.45</code>) and run the six turns.</p>
+    <div class="row">
+      <label for="costIn" class="demo-label">Total cost (coins):</label>
+      <input type="text" id="costIn" inputmode="decimal" autocomplete="off" style="max-width:160px">
+      <button type="button" id="runBtn" class="bigbtn">🛷 Run the 6 turns</button>
+    </div>
+    <div id="chOut" aria-live="polite"><p>(Your result appears here.)</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="08-multi-agent.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["Every turn resends everything. Find the biggest thing that never changes and stop paying full price for it, without throwing it away: the bot needs it to answer.","A cache only hits if everything above the breakpoint is identical every turn, and too-small chunks can't be cached. Anything that changes each turn must sit below the line. And the old chat keeps growing too.","Put the rules and the handbook at the top, the breakpoint right after them, and today's date below the line. Keep all three switched on, turn on Summarize old turns, then type the meter's total."];
+window.REINDEER_FACTS = [
+  ["Dasher", "On Anthropic's current models, an output token costs about 5 times as much as an input token (as of late 2026)."],
+  ["Vixen", "Reading from Anthropic's prompt cache costs about a tenth of the normal input price on most models. A few newer ones charge even less."],
+  ["Comet", "Writing to the 5-minute cache costs about 1.25 times normal input, so it pays for itself after one cache read."],
+  ["Cupid", "By default the Claude Messages API is stateless: the app sends the whole conversation again with every request."],
+  ["Donner", "A cache hit needs the prompt to match 100 percent up to the breakpoint. A changing timestamp above the line means no hit."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+// prices in thousandths of a carrot coin per 1,000 tokens, so all sums stay whole numbers
+const RATE = { in: 1000, out: 5000, write: 1250, read: 100 };
+const MIN_CACHE = 1024, BUDGET = 90, TURNS = 6, Q_TOK = 50, A_TOK = 800, SUM_TOK = 150;
+const BLOCKS = {
+  rules: { label: "📜 Help-desk rules", tok: 2000, note: "same every turn: answer only from the handbook; if it isn't there, say so" },
+  book: { label: "📚 The 40-page Reindeer Handbook", tok: 30000, note: "same every turn" },
+  date: { label: "📅 Today's date and time", tok: 20, note: "changes every turn (the clock ticks)", changes: true },
+};
+const QA = [
+  ["How many carrots does each reindeer get per day?", "12 carrots a day (Handbook section 3)."],
+  ["What time does the sleigh launch on Christmas Eve?", "18:00 North Pole time (Handbook section 7)."],
+  ["How many days until the launch?", "It's 2 December, so 22 days until Christmas Eve."],
+  ["Who may fly in fog?", "Only reindeer with a Glowing Nose Licence (Handbook section 12)."],
+  ["What's Santa's favourite cookie?", "That isn't in the handbook, so I can't say."],
+  ["Remind me: carrots per reindeer per day?", "Still 12 carrots a day (Handbook section 3)."],
+];
+const mc = (tok, r) => (tok * RATE[r]) / 1000; // thousandths of a coin
+// tokens of old chat resent on turn t (1-based); each old turn = question + answer
+function history(t, summ) {
+  if (summ && t >= 4) return SUM_TOK + (Q_TOK + A_TOK) * (t - 4);
+  return (Q_TOK + A_TOK) * (t - 1);
+}
+// cfg: { order: ["rules","book","date"], on: {rules,book,date}, bp: block id or "none", summ: bool }
+function simulate(cfg) {
+  const blocks = cfg.order.filter((id) => cfg.on[id]);
+  const cut = blocks.indexOf(cfg.bp); // -1: no breakpoint (or it sits on a switched-off block)
+  const prefix = cut < 0 ? [] : blocks.slice(0, cut + 1);
+  const prefixTok = prefix.reduce((s, id) => s + BLOCKS[id].tok, 0);
+  const setupTok = blocks.reduce((s, id) => s + BLOCKS[id].tok, 0);
+  const cacheable = prefix.length > 0 && prefixTok >= MIN_CACHE;
+  const stable = !prefix.some((id) => BLOCKS[id].changes);
+  const turns = [];
+  let total = 0;
+  for (let t = 1; t <= TURNS; t++) {
+    const chat = history(t, cfg.summ) + Q_TOK;
+    const row = { t, write: 0, read: 0, plain: setupTok + chat, out: A_TOK, extraIn: 0, extraOut: 0 };
+    if (cacheable) {
+      row.plain -= prefixTok;
+      if (stable && t > 1) row.read = prefixTok; else row.write = prefixTok;
+    }
+    if (cfg.summ && t === 4) { row.extraIn = (Q_TOK + A_TOK) * 3; row.extraOut = SUM_TOK; }
+    row.cost = mc(row.write, "write") + mc(row.read, "read") + mc(row.plain + row.extraIn, "in") + mc(row.out + row.extraOut, "out");
+    total += row.cost;
+    turns.push(row);
+  }
+  const correct = cfg.on.rules && cfg.on.book && cfg.on.date;
+  return { turns, total, coins: total / 1000, prefixTok, cacheable, stable, hasBp: prefix.length > 0, correct, under: total <= BUDGET * 1000 };
+}
+// the player's typed total must match the meter to the cent
+function sameCost(typed, coins) {
+  const v = parseFloat(String(typed).replace(/[^0-9.]/g, ""));
+  return Number.isFinite(v) && Math.round(v * 100) === Math.round(coins * 100);
+}
+function verdict(r, typed) {
+  const msgs = [];
+  if (!r.correct) msgs.push("Answers wrong. Cutting tokens is no use if the bot no longer has what it needs to answer. Cut repeats, not facts.");
+  if (!r.under) msgs.push("Over budget. Every turn resends everything: cache what is identical every turn, keep anything that changes below the cache line, and don't keep resending old chat in full.");
+  if (!msgs.length && !sameCost(typed, r.coins)) msgs.push("Type the total cost exactly as the meter shows it.");
+  return { ok: !msgs.length, msgs };
+}
+// ---- logic end
+
+const state = { order: ["date", "rules", "book"], on: { rules: true, book: true, date: true }, bp: "none", summ: false };
+const fmt = (n) => n.toLocaleString("en-US");
+const coins = (m) => (m / 1000).toFixed(2);
+
+function render(focusSel) {
+  const r = simulate(state);
+  const cutIdx = state.order.indexOf(state.bp);
+  let html = "";
+  state.order.forEach((id, i) => {
+    const b = BLOCKS[id];
+    const inCache = r.cacheable && cutIdx >= 0 && i <= cutIdx && state.on[id];
+    html += `<li class="blk${state.on[id] ? "" : " off"}${inCache ? " cached" : ""}"><div class="head"><span><b>${i + 1}. ${b.label}</b> <small>about ${fmt(b.tok)} tokens; ${esc(b.note)}</small></span>
+      <span class="ctrls">
+        <button type="button" data-mv="${id}" data-d="-1" aria-label="Move ${esc(b.label)} up"${i === 0 ? " disabled" : ""}>⬆️ Up</button>
+        <button type="button" data-mv="${id}" data-d="1" aria-label="Move ${esc(b.label)} down"${i === state.order.length - 1 ? " disabled" : ""}>⬇️ Down</button>
+        <label><input type="checkbox" data-on="${id}"${state.on[id] ? " checked" : ""}> Include</label>
+        <label><input type="radio" name="bp" value="${id}"${state.bp === id ? " checked" : ""}> ✂️ Cache breakpoint after this</label>
+      </span></div></li>`;
+    if (state.bp === id) html += `<li class="cutline" aria-hidden="true">✂️ cache breakpoint: everything above this line is cached</li>`;
+  });
+  html += `<li class="blk"><b>4. 💬 The chat so far + the new question</b> <small>always last; grows every turn (about ${fmt(Q_TOK)} tokens per question, ${fmt(A_TOK)} per answer)</small></li>`;
+  html += `<li><label><input type="radio" name="bp" value="none"${state.bp === "none" ? " checked" : ""}> 🚫 No cache breakpoint</label></li>`;
+  $("stack").innerHTML = html;
+
+  let cacheNote = "No cache breakpoint: every token is billed at the normal price, every turn.";
+  if (r.hasBp && !r.cacheable) cacheNote = `The part above the line is only ${fmt(r.prefixTok)} tokens: below the 1,024-token minimum, so nothing is cached.`;
+  else if (r.cacheable && !r.stable) cacheNote = `Something above the line changes every turn, so the ${fmt(r.prefixTok)} cached tokens never match: you pay the cache <i>write</i> price on every turn.`;
+  else if (r.cacheable) cacheNote = `${fmt(r.prefixTok)} tokens above the line are identical every turn: written to the cache on turn 1, then read cheaply on turns 2 to 6.`;
+  const sum = (k) => r.turns.reduce((s, x) => s + x[k], 0);
+  const outTok = sum("out") + sum("extraOut"), plainTok = sum("plain") + sum("extraIn");
+  $("meter").innerHTML = `<p class="total">🪙 Total for 6 turns: ${coins(r.total)} carrot coins <small>(budget ${BUDGET})</small></p>
+    <p>${cacheNote}</p>
+    <ul>${r.turns.map((x) => `<li>Turn ${x.t}: ${fmt(x.plain + x.write + x.read)} tokens sent${x.write ? `, ${fmt(x.write)} written to cache` : ""}${x.read ? `, ${fmt(x.read)} read from cache` : ""}; ${fmt(x.out)} written back${x.extraOut ? `; plus the summary helper (${fmt(x.extraIn)} in, ${fmt(x.extraOut)} out)` : ""} = <b>${coins(x.cost)}</b></li>`).join("")}</ul>
+    <p>Where the coins went: normal input ${fmt(plainTok)} tokens = ${coins(mc(plainTok, "in"))} • cache writes ${fmt(sum("write"))} = ${coins(mc(sum("write"), "write"))} • cache reads ${fmt(sum("read"))} = ${coins(mc(sum("read"), "read"))} • output ${fmt(outTok)} = ${coins(mc(outTok, "out"))}</p>`;
+  if (focusSel) { const el = $("stack").querySelector(focusSel); if (el && !el.disabled) el.focus(); }
+}
+
+$("stack").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-mv]");
+  if (!btn) return;
+  const id = btn.dataset.mv, d = Number(btn.dataset.d), i = state.order.indexOf(id), j = i + d;
+  if (j < 0 || j >= state.order.length) return;
+  [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+  render(`button[data-mv="${id}"][data-d="${d}"]`);
+});
+$("stack").addEventListener("change", (e) => {
+  if (e.target.dataset.on) { state.on[e.target.dataset.on] = e.target.checked; render(`input[data-on="${e.target.dataset.on}"]`); }
+  else if (e.target.name === "bp") { state.bp = e.target.value; render(`input[name="bp"][value="${state.bp}"]`); }
+});
+$("summ").addEventListener("change", (e) => { state.summ = e.target.checked; render(); });
+
+$("runBtn").onclick = () => {
+  const r = simulate(state);
+  const v = verdict(r, $("costIn").value);
+  $("chOut").innerHTML = v.ok
+    ? `<p><b style="color:green">✅ Six correct answers for ${coins(r.total)} coins!</b> The rules and handbook were paid for in full once, then read from the cache for a tenth of the price; the ticking clock stayed below the line; and the old chat got squeezed.</p><ul class="chat">${QA.map(([q, a], i) => `<li><b>Turn ${i + 1}, elf:</b> ${esc(q)}<br><b>SleighGPT:</b> ${esc(a)}</li>`).join("")}</ul><div class="flag-found">${reveal("ITkhJis4OxcGCAQAFjMRAQI3Gw0LDQUHHAc6BwgcLBgNDDgLHwMGAho=")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b></p><ul>${v.msgs.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>`;
+};
+
+render();
+</script>
+</body>
+</html>

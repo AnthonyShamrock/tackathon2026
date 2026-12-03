@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission W7: Paying Attention</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .att-toks { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -22,7 +23,9 @@
   .wbar { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-family: "Courier New", monospace; font-size: .9rem; }
   .wbar .w { min-width: 70px; }
   .wbar .fill { height: 14px; background: linear-gradient(90deg, var(--red), var(--gold)); border: 1px solid #000; }
-  .slider { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 8px; margin: 4px 0; }
+  .slider { display: grid; grid-template-columns: 5em 1fr 2.5em; align-items: center; gap: 8px; margin: 4px 0; }
+  /* 360px: keep the whole challenge keys table (incl. "cold") visible without sideways scrolling */
+  @media (max-width: 480px) { .scroll .demo { padding: 8px; } .att-tab { font-size: .8rem; } .att-tab td, .att-tab th { padding: 3px 4px; } }
   .slider input { width: 100%; }
   fieldset { border: 2px solid #000; margin: 8px 0; }
 </style>

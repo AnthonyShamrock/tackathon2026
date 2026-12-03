@@ -48,12 +48,14 @@
   // "MIDI" music: an original little loop played with WebAudio square waves
   const btn = document.createElement("button");
   btn.className = "music-btn";
-  btn.textContent = "🔊 PLAY FESTIVE MIDI";
+  // label text hides on phones (CSS), the emoji and aria-label stay
+  const label = (icon, text) => { btn.innerHTML = `${icon}<span class="music-lbl"> ${text}</span>`; btn.setAttribute("aria-label", text); };
+  label("🔊", "PLAY FESTIVE MIDI");
   document.body.appendChild(btn);
   let ctx, timer;
   const tune = [72, 76, 79, 76, 74, 77, 81, 77, 72, 76, 79, 84, 83, 79, 74, 0];
   btn.onclick = () => {
-    if (timer) { clearInterval(timer); timer = null; btn.textContent = "🔊 PLAY FESTIVE MIDI"; return; }
+    if (timer) { clearInterval(timer); timer = null; label("🔊", "PLAY FESTIVE MIDI"); return; }
     ctx = ctx || new AudioContext();
     let i = 0;
     timer = setInterval(() => {
@@ -67,6 +69,6 @@
       o.connect(g).connect(ctx.destination);
       o.start(); o.stop(ctx.currentTime + 0.22);
     }, 220);
-    btn.textContent = "🔇 MAKE IT STOP";
+    label("🔇", "MAKE IT STOP");
   };
 })();

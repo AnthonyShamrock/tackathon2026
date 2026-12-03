@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission M7: Pack Light</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .readout { font-family: "Courier New", monospace; background: #000; color: #0f0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+  select { font-size: 1rem; padding: 6px; min-height: 44px; max-width: 100%; }
+  input[type=checkbox] { width: 24px; height: 24px; }
+  input[type=text].small { max-width: 120px; font-size: 1rem; min-height: 40px; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .kidlist { list-style: none; padding: 0; columns: 2 170px; font-size: .9rem; }
+  .kidlist li { margin: 2px 0; }
+  table.bits { border-collapse: collapse; font-size: .9rem; }
+  table.bits th, table.bits td { border: 1px solid #8b4513; padding: 4px 8px; text-align: left; }
+  .tbl-wrap { overflow-x: auto; max-width: 100%; }
+  .hl { background: #ffd700; padding: 0 4px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🎒 BONUS MISSION M7 🎒 ••• PACK LIGHT ••• FEWER BITS PER WEIGHT ••• 16, 8, 4, 2 ••• MIND THE OUTLIERS ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION M7: PACK LIGHT</h1>
+  <div class="sub">Quantization: squeezing a model into less memory by storing its weights with fewer bits</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <section class="scroll">
+    <h2>🎒 The Sleigh Is Too Heavy</h2>
+    <p>The rebels want a copy of SleighGPT running on Rudolph's own phone, far from Santa's servers. Problem: the model doesn't fit. Tinsel the elf drops a rucksack on the table. "Then we pack light."</p>
+    <p>A model is a huge pile of <b>weights</b> (Mission W4): numbers like 0.58 or -1.13. Each one is usually stored as a 16-bit number (<b>FP16</b> or BF16), which takes <b>2 bytes</b>. So the weights alone need about:</p>
+    <div class="tbl-wrap"><table class="bits">
+      <tr><th>Bits per weight</th><th>Bytes per weight</th><th>A 7-billion-parameter model</th></tr>
+      <tr><td>16 (FP16)</td><td>2</td><td>about 14 GB</td></tr>
+      <tr><td>8 (INT8)</td><td>1</td><td>about 7 GB</td></tr>
+      <tr><td>4 (INT4)</td><td>0.5</td><td>about 3.5 GB</td></tr>
+    </table></div>
+    <p><b>Quantization</b> means storing each weight with fewer bits: rounding it to one of a small set of levels. With b bits (one bit for the sign), the levels are the whole numbers from -(2<sup>b-1</sup>-1) up to +(2<sup>b-1</sup>-1). For 4 bits that's -7 to +7. To fit a layer's weights onto those levels, we use one <b>scale</b> per layer:</p>
+    <pre class="readout">scale = max|w| / (2^(b-1) - 1)     the biggest weight lands on the top level
+q     = round(w / scale)            the small whole number we store
+w'    = q × scale                   the weight the model actually uses</pre>
+    <p>Example: a layer whose biggest weight is 1.4, at 4 bits. scale = 1.4 / 7 = 0.2. A weight of 0.53 becomes q = round(0.53 / 0.2) = round(2.65) = 3, and the model uses 3 × 0.2 = 0.6 instead. Close, not exact. Smaller files and faster maths, at the price of a little rounding error.</p>
+    <p><b>The outlier problem.</b> One giant weight sets the scale for the whole layer. If one weight is 6.0 and the rest are around 0.5, the 4-bit scale becomes 6 / 7 ≈ 0.86, and every small weight gets squashed to 0 or ±1 levels. The fix many methods use: keep the few <b>outliers</b> at full precision and quantize the rest with a much finer scale.</p>
+    <div class="analogy">🎒 <b>Think of packing a rucksack with only 15 pockets of fixed size.</b> If you size the pockets for the sleigh bell, every little thing rattles around in the same pocket. Carry the bell in your hand instead, and the pockets can be small enough to keep the little things apart.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: The Packing Lab</h3>
+    <p>This is a tiny two-layer cousin of the naughty-or-nice neuron from Mission W4: 3 inputs (🍪 cookies, ❄️ snowballs, 🧹 chores) feed 8 hidden neurons (24 weights, Layer 1), which feed 1 output neuron (8 weights, Layer 2). The full-precision version's verdicts on the 24 test kids count as the right answers. Pick the bits for each layer and the simulation really rounds every weight with the formula above, then reruns the kids. Like every SleighGPT on this site, it's a deterministic JavaScript simulation, not a real LLM.</p>
+    <p class="note">⚠️ Simplifications: one scale per layer (real methods use a scale per small group of weights), biases stay at full precision and aren't counted, 16 bits means "the original weights", and an <b>outlier</b> here is any weight at least 4 times the layer's median size. A kept outlier costs 16 bits.</p>
+    <div class="row">
+      <label for="b1" class="demo-label">Layer 1 bits (24 weights):</label>
+      <select id="b1"><option>16</option><option>8</option><option>4</option><option>2</option></select>
+    </div>
+    <div class="row">
+      <label for="b2" class="demo-label">Layer 2 bits (8 weights):</label>
+      <select id="b2"><option>16</option><option>8</option><option>4</option><option>2</option></select>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="keep">
+      <label for="keep" class="demo-label">Keep outliers at full precision (16 bits)</label>
+    </div>
+    <div class="readout" id="readout" aria-live="polite"></div>
+    <h4>Layer 2, weight by weight</h4>
+    <div class="readout" id="l2"></div>
+    <h4>The 24 test kids</h4>
+    <p style="font-size:.9rem">😇 = nice, 😈 = naughty. 🔁 marks a kid whose verdict flipped compared with the full-precision model.</p>
+    <ul class="kidlist" id="kids"></ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>Quantization is why you can run an open-weights model on a laptop or phone at all. Apple, for example, wrote in 2024 that its roughly 3-billion-parameter on-device model uses a mix of 2-bit and 4-bit weights, averaging about 3.7 bits per weight. Fewer bits also means less data to move from memory for every token, which usually makes generation faster.</p>
+    <p>Researchers found that the outliers are not random noise. In 2022, Dettmers et al. (<b>LLM.int8()</b>) reported that large transformers develop a few "outlier features" with huge values that matter a lot for quality. Their fix: do more than 99.9% of the multiplications in 8-bit and the outlier part in 16-bit, which roughly halves memory compared with 16-bit, with no loss in quality even at 175 billion parameters.</p>
+    <p>Going to 4 bits takes cleverer tricks. <b>GPTQ</b> (Frantar et al., 2022) quantizes weights to 3 or 4 bits and adjusts the remaining weights to make up for each rounding error, quantizing a 175-billion-parameter model in about four GPU hours. <b>AWQ</b> (Lin et al., 2023) found that protecting just 1% of "salient" weights, chosen by looking at the activations, greatly reduces the error.</p>
+    <div class="key">🔑 Key idea: quantization stores each weight with fewer bits (16 → 8 → 4 → 2), shrinking memory and speeding things up at some cost in accuracy. The scale is set by the biggest weight, so a few outliers can wreck a layer; good methods treat them specially.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: groups, formats and training in low precision</summary>
+      <p><b>Per-group scales.</b> Using one scale for a whole layer is crude. Real 4-bit formats split each row of weights into small groups and store one scale per group. That costs a little extra memory, so "4-bit" models usually average a bit more than 4 bits per weight.</p>
+      <p><b>Symmetric vs zero-point.</b> Our toy is "symmetric": the levels sit evenly around 0. Some methods add a zero-point so the levels can fit lopsided ranges, for example values that are all positive.</p>
+      <p><b>Weights vs activations.</b> This mission quantizes only the stored weights. Some setups also quantize the activations (the numbers flowing between layers), which is harder because outliers show up there too. That's exactly where LLM.int8() found them.</p>
+      <p><b>After vs during training.</b> GPTQ and AWQ are <i>post-training quantization</i>: take a finished model and round it. <i>Quantization-aware training</i> instead lets the model practise with rounded weights during training, so it learns to cope.</p>
+      <p><b>File formats you'll meet.</b> If you download a local model you'll see labels like GGUF, Q4 or Q8, or "AWQ" and "GPTQ" in the name. They all describe how the weights were packed.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>Matt Williams: <a href="https://www.youtube.com/watch?v=K75j8MkwgJ0" target="_blank" rel="noopener">Optimize Your AI - Quantization Explained</a>: what the q2, q4 and q8 labels on local models mean.</li>
+      <li>Adam Lucek: <a href="https://www.youtube.com/watch?v=3EDI4akymhA" target="_blank" rel="noopener">Quantizing LLMs - How &amp; Why (8-Bit, 4-Bit, GGUF &amp; More)</a>: the idea, then loading a model at 16, 8 and 4 bits.</li>
+      <li>Umar Jamil: <a href="https://www.youtube.com/watch?v=0VdNflU08yA" target="_blank" rel="noopener">Quantization explained with PyTorch - Post-Training Quantization, Quantization-Aware Training</a>: the maths in detail, for the brave.</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Maarten Grootendorst: <a href="https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization" target="_blank" rel="noopener">A Visual Guide to Quantization</a>: lots of pictures, from scales to GPTQ and GGUF.</li>
+      <li>Hugging Face: <a href="https://huggingface.co/blog/hf-bitsandbytes-integration" target="_blank" rel="noopener">A Gentle Introduction to 8-bit Matrix Multiplication</a> (2022): LLM.int8() and outliers, explained by its authors.</li>
+      <li>Dettmers et al.: <a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a> (2022).</li>
+      <li>Frantar et al.: <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a> (2022).</li>
+      <li>Lin et al.: <a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration</a> (2023).</li>
+      <li>Apple: <a href="https://machinelearning.apple.com/research/introducing-apple-foundation-models" target="_blank" rel="noopener">Introducing Apple's On-Device and Server Foundation Models</a> (2024): low-bit weights on a phone.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: Fit It on Rudolph's Phone</h2>
+    <p>Rudolph's phone has room for <b>192 bits</b> of weights (24 bytes, a little over a third of the 512 bits the full model needs). Tinsel needs two things before he'll pack the bag:</p>
+    <ol>
+      <li><b>The plan:</b> set the Packing Lab so memory is <b>at or under 192 bits</b> and at least <b>22 of the 24</b> kids keep their verdict. The Check button reads whatever the lab is set to.</li>
+      <li><b>The proof you understand it:</b> Layer 1's weight from 🍪 cookies to hidden neuron 7 is <span class="hl">w = 0.58</span>. Layer 1's biggest weight is the outlier <b>6.00</b>; with it kept aside, the biggest remaining weight is <b>|-1.13| = 1.13</b>. With Layer 1 at <b>4 bits</b> and outliers <b>kept at full precision</b>, what whole number q gets stored for this weight?</li>
+    </ol>
+    <div class="row">
+      <label for="qIn" class="demo-label">q for w = 0.58:</label>
+      <input type="text" id="qIn" class="small" inputmode="numeric" autocomplete="off">
+      <button type="button" id="check">🎒 Check the packing</button>
+    </div>
+    <div id="chOut" aria-live="polite"></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="08-calibration.html">Next mission ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.REINDEER_FACTS = [
+  ["Dasher", "At 16 bits each weight takes 2 bytes, so a 7-billion-parameter model needs about 14 GB just for its weights. At 4 bits, about 3.5 GB."],
+  ["Dancer", "LLM.int8() (Dettmers et al., 2022) does over 99.9% of its multiplications in 8-bit and keeps the outlier part in 16-bit."],
+  ["Prancer", "GPTQ (2022) quantized a 175-billion-parameter model to 3 or 4 bits in about four GPU hours."],
+  ["Vixen", "AWQ (2023) found that protecting just 1% of the most important weights greatly reduces quantization error."],
+  ["Comet", "Apple said in 2024 that its on-device model mixes 2-bit and 4-bit weights, averaging about 3.7 bits per weight."],
+];
+window.HINTS = [
+  "Watch the memory line and the 'kids keep their verdict' line as you change settings. Which layer holds most of the weights, so most of the memory?",
+  "Layer 1 has 24 of the 32 weights, so it has to go down to 4 bits to fit. At 4 bits its giant 6.00 weight ruins the scale for everyone else, unless you tick the outlier box. Layer 2 can stay at 8 bits.",
+  "Lab: Layer 1 at 4, Layer 2 at 8, outliers kept. For q: scale = 1.13 / (2^3 - 1) = 1.13 / 7, then q = round(0.58 / scale). Round to the nearest whole number, don't just chop off the decimals.",
+];
+
+const $ = (id) => document.getElementById(id);
+
+// ---- logic start (pure, tested in node)
+// Layer 1: W1[h*3 + i] is the weight from input i (cookies, snowballs, chores) to hidden neuron h. W1[4] is the planted outlier.
+const W1 = [-0.08, -0.82, 0.09, 0.37, 6, 0.63, -0.29, 0.8, 0.44, 0.49, -0.46, 0.04, 0.89, -0.56, 0.32, -0.3, 0.44, -0.38, 0.58, -0.26, -1.13, 0.87, 0.04, 0.82];
+const B1 = [0.25, 0.2, 0.48, -0.25, 0.01, 0.32, -0.12, -0.34];
+const W2 = [0.19, 0.18, -1.12, 0.57, -0.21, -0.14, 0.37, 0.23];
+const B2 = 0;
+const KIDS = [["Holly",1,3,5],["Ivy",2,4,3],["Timmy",5,0,1],["Sue",5,2,5],["Noel",5,4,5],["Bart",5,4,4],["Carol",3,4,2],["Kevin",4,5,4],["Gus",1,1,5],["Pip",0,4,3],["Rosie",3,4,3],["Max",3,5,1],["Lulu",1,1,3],["Otto",4,3,2],["Belle",0,0,3],["Finn",4,5,1],["Gwen",3,0,0],["Hugo",0,4,0],["Nora",0,1,3],["Remy",3,4,2],["Tess",1,0,3],["Zane",3,3,0],["Mia",4,3,4],["Jojo",5,4,2]];
+const BUDGET = 192, BAR = 22, ASK = { w: 0.58, rest: 1.13, bits: 4 };
+
+const median = (a) => { const s = a.map(Math.abs).sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const qOf = (w, maxAbs, bits) => Math.round(w / (maxAbs / (2 ** (bits - 1) - 1)));
+// quantize one layer: returns stored weights, which are outliers, the scale and the memory in bits
+function quantize(W, bits, keep) {
+  const med = median(W);
+  const out = W.map((w) => keep && bits < 16 && Math.abs(w) >= 4 * med);
+  if (bits >= 16) return { Wq: W.slice(), out, scale: null, q: null, mem: W.length * 16 };
+  const maxAbs = Math.max(...W.filter((w, i) => !out[i]).map(Math.abs));
+  const scale = maxAbs / (2 ** (bits - 1) - 1);
+  const q = W.map((w, i) => (out[i] ? null : Math.round(w / scale)));
+  return { Wq: W.map((w, i) => (out[i] ? w : q[i] * scale)), out, scale, q, maxAbs, mem: out.reduce((m, o) => m + (o ? 16 : bits), 0) };
+}
+function nice(W1q, W2q, [, c, s, ch]) {
+  let z = B2;
+  for (let h = 0; h < 8; h++) {
+    const a = B1[h] + W1q[h * 3] * c + W1q[h * 3 + 1] * s + W1q[h * 3 + 2] * ch;
+    z += W2q[h] * Math.max(0, a); // ReLU
+  }
+  return z > 0;
+}
+const TRUTH = KIDS.map((k) => nice(W1, W2, k));
+function simulate(b1, b2, keep) {
+  const L1 = quantize(W1, b1, keep), L2 = quantize(W2, b2, keep);
+  const verdicts = KIDS.map((k) => nice(L1.Wq, L2.Wq, k));
+  const kept = verdicts.filter((v, i) => v === TRUTH[i]).length;
+  return { L1, L2, verdicts, kept, mem: L1.mem + L2.mem };
+}
+function solved(b1, b2, keep, qText) {
+  const r = simulate(b1, b2, keep);
+  const t = String(qText).trim();
+  return r.mem <= BUDGET && r.kept >= BAR && /^[+-]?\d+$/.test(t) && +t === qOf(ASK.w, ASK.rest, ASK.bits);
+}
+// ---- logic end
+
+const cur = () => [+$("b1").value, +$("b2").value, $("keep").checked];
+const f2 = (x) => (x < 0 ? "" : " ") + x.toFixed(3);
+
+function layerLine(name, L, bits) {
+  if (bits >= 16) return `${name}: 16 bits, original weights.`;
+  const zeros = L.q.filter((q) => q === 0).length, outs = L.out.filter(Boolean).length;
+  return `${name}: ${bits} bits, levels -${2 ** (bits - 1) - 1}..+${2 ** (bits - 1) - 1}\n  max|w| used = ${L.maxAbs.toFixed(2)}${outs ? ` (${outs} outlier kept at 16 bits)` : ""}, scale = ${L.scale.toFixed(4)}\n  weights rounded to 0: ${zeros}`;
+}
+
+function render() {
+  const [b1, b2, keep] = cur();
+  const r = simulate(b1, b2, keep);
+  const avg = r.mem / 32;
+  $("readout").textContent =
+    `${layerLine("Layer 1", r.L1, b1)}\n${layerLine("Layer 2", r.L2, b2)}\n\n` +
+    `Memory: ${r.mem} bits (${(r.mem / 8).toFixed(1)} bytes), full size 512 bits\n` +
+    `Average ${avg.toFixed(2)} bits per weight. A 7B model at that rate: about ${(7 * avg / 8).toFixed(1)} GB\n` +
+    `Kids who keep their verdict: ${r.kept} of ${KIDS.length}`;
+  $("l2").textContent = W2.map((w, i) => {
+    if (b2 >= 16) return `w${i + 1} = ${f2(w)}  (stored as is)`;
+    if (r.L2.out[i]) return `w${i + 1} = ${f2(w)}  outlier, kept at 16 bits`;
+    return `w${i + 1} = ${f2(w)}  q = round(${f2(w / r.L2.scale).trim()}) = ${r.L2.q[i]}  ->  w' = ${f2(r.L2.Wq[i]).trim()}`;
+  }).join("\n");
+  $("kids").innerHTML = KIDS.map((k, i) => {
+    const v = r.verdicts[i], flip = v !== TRUTH[i];
+    return `<li>${flip ? "🔁" : ""}${v ? "😇" : "😈"} <b>${k[0]}</b> 🍪${k[1]} ❄️${k[2]} 🧹${k[3]}${flip ? " <b>FLIPPED</b>" : ""}</li>`;
+  }).join("");
+}
+for (const id of ["b1", "b2", "keep"]) $(id).onchange = render;
+render();
+
+$("check").onclick = () => {
+  const [b1, b2, keep] = cur();
+  $("chOut").innerHTML = solved(b1, b2, keep, $("qIn").value)
+    ? `<p><b style="color:green">✅ Packed!</b> ${simulate(b1, b2, keep).mem} bits, and the kids barely notice. Rudolph's phone can carry SleighGPT now.</p><div class="flag-found">${reveal("ITkhJis4OxcDBhIaLA4MHRQ3EgIBNgY3ABwEGwI3HBkRBQ4NARE=")}</div>`
+    : `<p><b style="color:#b00000">🎒 Not yet.</b> Tinsel needs both the plan and the q. Remember: the biggest weight sets the scale, and outliers can be carried separately.</p>`;
+};
+</script>
+</body>
+</html>

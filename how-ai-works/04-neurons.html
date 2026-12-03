@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission W4: The Thinking Neuron</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .sliders { display: grid; grid-template-columns: 1fr; gap: 6px; max-width: 520px; }
@@ -72,7 +73,7 @@
       <li>Stack layers: the outputs of one layer become the inputs of the next. Early layers find simple patterns, later layers combine them into complicated ones.</li>
       <li>That's a <b>neural network</b>. Every connection has its own weight.</li>
     </ul>
-    <p>Our neuron has 3 numbers to tune. GPT-3 (2020) has about <b>175 billion</b> of them, and today's LLMs range from a few billion up to about a trillion. Each one is still just "multiply, add, squash". The magic is in the scale and in finding good values for all those weights.</p>
+    <p>Our neuron has 3 numbers to tune. GPT-3 (2020) has about <b>175 billion</b> of them, and today's LLMs range from a few billion up to about a trillion (as of 2026). Each one is still just "multiply, add, squash". The magic is in the scale and in finding good values for all those weights.</p>
     <div class="key">🔑 Key idea: a neuron multiplies inputs by weights, adds them up with a bias, and squashes the result. An LLM is billions of these, and its "knowledge" is nothing but the values of its weights.</div>
 
     <details class="deeper">

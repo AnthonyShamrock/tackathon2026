@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission G8: Too Many Elves</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/tacky.css">
+<style>
+  .team { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+  .team li { border: 2px solid #000; background: #fff; padding: 6px 10px; }
+  .team label { display: block; font-weight: bold; margin-bottom: 4px; }
+  .team select, .wide { width: 100%; max-width: 100%; min-height: 44px; font-size: 1rem; }
+  .meter { background: #fffde0; border: 3px double #b00000; padding: 8px 12px; margin: 10px 0; word-break: break-word; }
+  .meter ul { margin: 6px 0; padding-left: 20px; }
+  .meter .total { font-size: 1.1rem; font-weight: bold; }
+  .bar { height: 12px; border: 2px solid #000; background: #fff; max-width: 320px; }
+  .bar span { display: block; height: 100%; background: #0a0; }
+  .bar.over span { background: #b00000; }
+  .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
+  .bigbtn { font-size: 1.2rem; }
+</style>
+</head>
+<body>
+<div class="top-banner"><marquee scrollamount="9">🧝 MISSION G8 🧝 ••• TOO MANY ELVES ••• ONE LEAD, MANY HELPERS ••• EVERY HELPER GETS A FRESH BACKPACK ••• CLEAR JOBS, NO OVERLAP ••• MORE ELVES, MORE TOKENS ••• SOME JOBS CAN'T BE SPLIT ••• 🦌</marquee></div>
+<header class="site">
+  <h1>MISSION G8: TOO MANY ELVES</h1>
+  <div class="sub">Multi-agent systems: one lead agent (the orchestrator) and its subagents</div>
+</header>
+<nav class="rebel-nav">
+  <a href="../index.html">🏠 HQ</a>
+  <a href="01-tool-use.html">#G1</a><a href="02-rag.html">#G2</a><a href="03-agent-loop.html">#G3</a><a href="04-mcp.html">#G4</a><a href="05-context-memory.html">#G5</a><a href="06-human-in-loop.html">#G6</a><a href="07-token-cost.html">#G7</a><a href="08-multi-agent.html">#G8</a>
+  <a href="../glossary.html">📖 Glossary</a>
+  <a href="../flags.html">🚩 Flags</a>
+</nav>
+
+<main>
+  <aside class="miniboss-intro" aria-label="Mini-boss">
+    <p class="mb-head">⚔️ MINI-BOSS: Sergeant Swarm ⚔️</p>
+    <p>His answer to everything is "MORE ELVES!" Build a team that's fast, cheap and doesn't trip over its own hooves.</p>
+    <p class="mb-foot">Beat this mission to clear Track 4.</p>
+  </aside>
+  <section class="scroll">
+    <h2>🧝 One Elf Can't Carry It All</h2>
+    <p>Santa wants a giant report: the Christmas Eve weather and no-fly zones for <b>six regions</b> of the world, plus the full sleigh route. One agent could try it alone, running the <a href="03-agent-loop.html">agent loop from Mission G3</a> over and over. But every search result it reads goes into its <a href="05-context-memory.html">context window (Mission G5)</a>, the small backpack. Six regions of search results won't fit, and as the backpack overflows the agent loses track and the report gets worse.</p>
+    <p>The fix is a <b>multi-agent system</b>, in a shape called <b>orchestrator and workers</b>:</p>
+    <ul>
+      <li><b>🎩 A lead agent (the orchestrator)</b> reads the big job, breaks it into parts, and writes a task description for each part.</li>
+      <li><b>🧝 Subagents (the workers)</b> each start with a <b>fresh, empty context window</b>. Each one digs through lots of material for its own part only.</li>
+      <li><b>📝 Short summaries come back.</b> A subagent may read tens of thousands of tokens but hands the lead only a short summary. So the lead's context stays small and tidy.</li>
+      <li><b>⚡ They work in parallel.</b> Six helpers searching at once finish much sooner than one helper searching six times in a row.</li>
+    </ul>
+    <p>Sounds perfect? There are catches:</p>
+    <ul>
+      <li><b>🪙 Many more tokens.</b> Every subagent has its own instructions, tools and reading, and you pay for all of it (that's the toll booth from <a href="07-token-cost.html">Mission G7</a>). More elves means a bigger bill.</li>
+      <li><b>📋 Vague jobs go wrong.</b> If the task description is fuzzy, subagents wander off, repeat each other's work, or leave gaps nobody covers.</li>
+      <li><b>🔗 Some jobs can't be split.</b> If every step depends on the one before (a chain), handing the pieces to different helpers makes things worse, not faster.</li>
+      <li><b>🧨 Errors compound.</b> A small mistake by one helper gets passed up and built on, and can spoil the whole result.</li>
+    </ul>
+    <div class="analogy">🎁 <b>Think of Santa's workshop on 23 December.</b> The head elf doesn't wrap every present herself. She hands out clear jobs: "You do every bike, and only bikes." Each elf works at their own bench, with their own pile of paper, and brings back one finished parcel. But if she shouts "someone do the wrapping!", three elves wrap the same bike and nobody wraps the train set. And the final job, loading the sleigh in delivery order, she does herself: that one only works if one person follows the whole list from start to end.</div>
+  </section>
+
+  <section class="demo" aria-labelledby="d1-h">
+    <h3 id="d1-h">🧪 Demo: Build Santa's Research Team</h3>
+    <p>The job: a <b>Christmas Eve weather and route report</b> for six regions: North America, South America, Europe, Africa, Asia and Oceania. Then the six reports must be stitched into <b>one sleigh route</b>, where each leg starts where the last one ended.</p>
+    <p class="note">🤖 These agents are a pretend simulation made of simple rules, so they run in your browser and cost nothing. The numbers are made up but shaped like real ones: every context window holds 100,000 tokens; reading one region's search results takes about 30,000 tokens and 10 minutes; each subagent's own instructions and tools take 10,000 tokens. To keep it simple, the demo counts each token once (a real agent loop resends its context every step, so real totals are bigger).</p>
+    <div class="row">
+      <label for="nSub" class="demo-label">How many subagents?</label>
+      <select id="nSub">
+        <option value="0">0: the lead does everything alone</option>
+        <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+      </select>
+    </div>
+    <ol class="team" id="team" aria-label="Subagent task descriptions"></ol>
+    <div id="routeBox">
+      <label for="route" class="demo-label">🗺️ Who stitches the sleigh route (a chain: each leg starts where the last one ends)?</label>
+      <select id="route" class="wide">
+        <option value="lead">The lead plans the whole route itself, after all the reports are in</option>
+        <option value="split">Split it: each subagent plans the route legs for its own regions</option>
+      </select>
+    </div>
+    <div class="meter" id="meter" aria-live="polite"></div>
+  </section>
+
+  <section class="scroll">
+    <h2>🤔 Why It Matters</h2>
+    <p>This is how real research agents work. Anthropic described its own system in a June 2025 engineering post: a lead agent plans the research and spins up subagents that search in parallel, each with its own context window, and each hands back the most important findings. They reported that a system with Claude Opus 4 as the lead and Claude Sonnet 4 subagents <b>outperformed single-agent Claude Opus 4 by 90.2%</b> on their internal research eval.</p>
+    <p>The bill is the catch. In the same post, Anthropic said agents typically use <b>about 4 times</b> more tokens than chat, and multi-agent systems <b>about 15 times</b> more. They also found that token usage by itself explained <b>80%</b> of the performance variance on a web-browsing test called BrowseComp. In their words, multi-agent systems "work mainly because they help spend enough tokens to solve the problem." So it's worth it only when the job is valuable enough to pay for.</p>
+    <p>And it isn't always a good fit. Anthropic wrote that tasks where all the agents need the same context, or where there are many dependencies between agents, are not a good fit for multi-agent systems today. They noted most coding tasks have fewer truly parallel parts than research. That's the sleigh route in the demo: a chain, so splitting it hurts.</p>
+    <div class="key">🔑 Key idea: an orchestrator splits a wide job into clear, non-overlapping parts; subagents work in parallel with fresh context windows and return short summaries, so no single context overflows. It's faster, but costs many more tokens, so use as few helpers as the job needs. Write clear task descriptions, and keep tightly linked, step-by-step work with one agent.</div>
+
+    <details class="deeper">
+      <summary>🦌 Go Deeper: lessons from real multi-agent systems</summary>
+      <p><b>Workflow or agent?</b> In "Building effective agents" (December 2024), Anthropic describes the <b>orchestrator-workers</b> workflow: a central model breaks a task down on the fly, hands parts to worker models, and combines their results. It suits complex tasks where you can't predict the subtasks in advance, such as searching many sources. The same post's main advice: find the simplest solution possible, and add complexity only when it's needed. Agents mean higher costs and the potential for compounding errors.</p>
+      <p><b>Vague jobs duplicate work.</b> Anthropic's research team found that short instructions from the lead (their example: "research the semiconductor shortage") were often too vague. In one case, one subagent explored the 2021 car-chip crisis while two others duplicated work on 2025 supply chains. Their fix: each subagent gets an objective, an output format, guidance on tools and sources, and clear task boundaries.</p>
+      <p><b>Scale effort to the job.</b> They wrote rules into the lead's prompt: simple fact-finding needs just 1 agent with 3 to 10 tool calls; direct comparisons might need 2 to 4 subagents; complex research might use more than 10 subagents with clearly divided responsibilities.</p>
+      <p><b>Speed.</b> Having the lead start 3 to 5 subagents in parallel (and having each subagent use 3 or more tools in parallel) cut research time by up to 90% for complex queries, they reported.</p>
+      <p><b>Short summaries.</b> Anthropic's context-engineering guide (September 2025) says a subagent might use tens of thousands of tokens exploring, but return a condensed summary of often 1,000 to 2,000 tokens. Tools like Claude Code use the same idea: each subagent runs in its own context window and returns only a summary to the main conversation.</p>
+    </details>
+  </section>
+
+  <section class="tapes">
+    <h3>📼 Rebel Training Tapes &amp; 📚 Rebel Library</h3>
+    <h4>Videos</h4>
+    <ul>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=X3XJeTApVMM" target="_blank" rel="noopener">What Are Orchestrator Agents? AI Tools Working Smarter Together</a>: how a lead agent hands work to specialist agents.</li>
+      <li>IBM Technology: <a href="https://www.youtube.com/watch?v=-QVoIxEpFkM" target="_blank" rel="noopener">What is a Context Window? Unlocking LLM Secrets</a>: the backpack each subagent gets a fresh copy of (from Mission G5).</li>
+    </ul>
+    <h4>Read &amp; Play</h4>
+    <ul>
+      <li>Anthropic Engineering: <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a> (June 2025): the source for this page's numbers and lessons.</li>
+      <li>Anthropic Engineering: <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a> (December 2024): orchestrator-workers and the other basic patterns, and when to keep it simple.</li>
+      <li>Anthropic Engineering: <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a> (September 2025): why subagents return short summaries.</li>
+      <li>Claude Code docs: <a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents</a>: a real tool where each subagent gets its own context window.</li>
+      <li>Simon Willison: <a href="https://simonwillison.net/2025/Jun/14/multi-agent-research-system/" target="_blank" rel="noopener">notes on Anthropic's multi-agent research system</a>: a friendly summary with the key quotes.</li>
+    </ul>
+  </section>
+
+  <section class="scroll">
+    <h2>🚩 Flag Challenge: The Smallest Good Team</h2>
+    <p>Santa's limits: <b>250,000 tokens</b> in total and a <b>35-minute</b> deadline. Build a team in the demo where:</p>
+    <ul>
+      <li>🎒 no context window overflows,</li>
+      <li>📋 every region is covered by exactly one subagent with a clear job (no duplicated work, no gaps),</li>
+      <li>🔗 the route comes out as one unbroken chain,</li>
+      <li>🪙 the total is within the token budget, and ⏱️ the report is done by the deadline.</li>
+    </ul>
+    <p>Then type the total tokens from the meter and send the team out.</p>
+    <div class="row">
+      <label for="tokIn" class="demo-label">Total tokens:</label>
+      <input type="text" id="tokIn" inputmode="numeric" autocomplete="off" style="max-width:160px">
+      <button type="button" id="runBtn" class="bigbtn">🧝 Send the team</button>
+    </div>
+    <div id="chOut" aria-live="polite"><p>(Your result appears here.)</p></div>
+    <form id="capture" class="row">
+      <label for="flagIn" class="demo-label">Flag:</label>
+      <input type="text" id="flagIn" name="flag" placeholder="RUDOLPH{...}" autocomplete="off" style="max-width:460px">
+      <button type="submit">CAPTURE 🚩</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="../boss/final-boss.html">Next: the Final Boss ➡️</a></p>
+  </section>
+</main>
+
+<footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
+
+<script src="../js/flags.js"></script>
+<script src="../js/chaos.js"></script>
+<script src="../js/reindeer.js"></script>
+<script src="../js/hints.js"></script>
+<script>
+window.HINTS = ["One agent can't fit six regions in one backpack. But every extra subagent brings its own 10,000 tokens of instructions and tools, so more helpers means a bigger bill. Look for the fewest helpers that still fit.","A subagent can carry two regions without overflowing, but not three. Give each one a clear job with firm boundaries (fuzzy or overlapping jobs cause duplicates and gaps), and keep the step-by-step route with a single agent.","Three subagents: The Americas, Europe + Africa, and Asia + Oceania, each the version that says 'only' and names its output. The lead stitches the route. Then type the meter's total tokens."];
+window.REINDEER_FACTS = [
+  ["Dasher", "Anthropic reported in June 2025 that a lead Claude Opus 4 with Claude Sonnet 4 subagents outperformed single-agent Claude Opus 4 by 90.2% on its internal research eval."],
+  ["Vixen", "In the same post, Anthropic said multi-agent systems use about 15 times more tokens than chats, and single agents about 4 times more."],
+  ["Comet", "On the BrowseComp test, Anthropic found token usage by itself explained 80% of the performance variance."],
+  ["Cupid", "Anthropic's lead agent starts 3 to 5 subagents in parallel; with parallel tool use too, this cut research time by up to 90% for complex queries."],
+  ["Donner", "Anthropic's 'Building effective agents' (December 2024) advises finding the simplest solution possible and adding complexity only when it's needed."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- logic start (pure, tested in node)
+const C = { LIMIT: 100000, REGION: 30000, PART: 5000, SUM: 1500, SUB_BASE: 10000, LEAD_BASE: 6000, BRIEF: 500, STITCH: 8000, SPLIT_TOK: 5000,
+  BUDGET: 250000, DEADLINE: 35, T_PLAN: 2, T_BRIEF: 1, T_REGION: 10, T_PART: 2, T_STITCH: 6, T_SPLIT: 3 };
+const REGIONS = { NA: "North America", SA: "South America", EU: "Europe", AF: "Africa", AS: "Asia", OC: "Oceania" };
+const ALL = Object.keys(REGIONS);
+const JOB = "storms, wind and no-fly zones for 24 December; return a one-page summary";
+// full: regions researched properly; part: regions half-touched (fuzzy edges); vague: wanders everywhere
+const TASKS = {
+  am: { text: `The Americas (North and South America) only: ${JOB}`, full: ["NA", "SA"] },
+  pac: { text: "Look into the Pacific Rim: Asia, Oceania and the Pacific side of the Americas", full: ["AS", "OC"], part: ["NA", "SA"] },
+  ea: { text: `Europe and Africa only: ${JOB}`, full: ["EU", "AF"] },
+  v1: { text: "Look into the Christmas weather", vague: true },
+  ao: { text: `Asia and Oceania only: ${JOB}`, full: ["AS", "OC"] },
+  north: { text: `North America, Europe and Asia only: ${JOB}`, full: ["NA", "EU", "AS"] },
+  south: { text: `South America, Africa and Oceania only: ${JOB}`, full: ["SA", "AF", "OC"] },
+  atl: { text: "Look into the Atlantic: Europe, Africa and the Atlantic side of the Americas", full: ["EU", "AF"], part: ["NA", "SA"] },
+  v2: { text: "Find out anything useful for the sleigh route", vague: true },
+  na: { text: `North America only: ${JOB}`, full: ["NA"] },
+  sa: { text: `South America only: ${JOB}`, full: ["SA"] },
+  eu: { text: `Europe only: ${JOB}`, full: ["EU"] },
+  af: { text: `Africa only: ${JOB}`, full: ["AF"] },
+  as: { text: `Asia only: ${JOB}`, full: ["AS"] },
+  oc: { text: `Oceania only: ${JOB}`, full: ["OC"] },
+};
+// cfg: { n: 0..8, tasks: [task id or "" per subagent], route: "lead" | "split" }
+function simulate(cfg) {
+  const ctx = [];
+  if (cfg.n === 0) {
+    const tok = C.LEAD_BASE + ALL.length * (C.REGION + C.SUM) + C.STITCH;
+    ctx.push({ name: "🎩 Lead (alone)", tok });
+    const time = C.T_PLAN + ALL.length * C.T_REGION + C.T_STITCH;
+    return finish(cfg, ctx, tok, time, { gaps: [], dups: [], vague: 0, idle: 0, split: false });
+  }
+  const touch = {}, full = {};
+  ALL.forEach((r) => { touch[r] = 0; full[r] = 0; });
+  let summaries = 0, maxT = 0, vague = 0, idle = 0;
+  const split = cfg.route === "split";
+  for (let i = 0; i < cfg.n; i++) {
+    const t = TASKS[cfg.tasks[i]];
+    let tok = C.SUB_BASE, time = 0;
+    if (!t) idle++;
+    else if (t.vague) {
+      vague++;
+      ALL.forEach((r) => touch[r]++);
+      tok += 2 * C.REGION + 2 * C.SUM; summaries += 2 * C.SUM; time = 2 * C.T_REGION;
+    } else {
+      const f = t.full, p = t.part || [];
+      f.forEach((r) => { touch[r]++; full[r]++; });
+      p.forEach((r) => touch[r]++);
+      const sum = (f.length + p.length) * C.SUM;
+      tok += f.length * C.REGION + p.length * C.PART + sum; summaries += sum;
+      time = f.length * C.T_REGION + p.length * C.T_PART;
+    }
+    if (split) tok += C.SPLIT_TOK;
+    maxT = Math.max(maxT, time);
+    ctx.push({ name: `🧝 Subagent ${i + 1}`, tok });
+  }
+  const lead = C.LEAD_BASE + cfg.n * C.BRIEF + summaries + C.STITCH;
+  ctx.unshift({ name: "🎩 Lead", tok: lead });
+  const total = ctx.reduce((s, c) => s + c.tok, 0);
+  const time = C.T_PLAN + cfg.n * C.T_BRIEF + maxT + (split ? cfg.n * C.T_SPLIT : C.T_STITCH);
+  const gaps = ALL.filter((r) => full[r] === 0), dups = ALL.filter((r) => touch[r] > 1);
+  return finish(cfg, ctx, total, time, { gaps, dups, vague, idle, split });
+}
+function finish(cfg, ctx, total, time, q) {
+  ctx.forEach((c) => { c.over = c.tok > C.LIMIT; });
+  const overflow = ctx.some((c) => c.over);
+  const ok = !overflow && !q.gaps.length && !q.dups.length && !q.vague && !q.idle && !q.split && total <= C.BUDGET && time <= C.DEADLINE;
+  return Object.assign({ ctx, total, time, overflow, ok }, q);
+}
+// the typed total must match the meter exactly (commas and spaces ignored)
+const sameTok = (typed, total) => { const d = String(typed).replace(/[^0-9]/g, ""); return d !== "" && Number(d) === total; };
+const verdict = (r, typed) => r.ok && sameTok(typed, r.total);
+// ---- logic end
+
+const state = { n: 0, tasks: [], route: "lead" };
+const fmt = (n) => n.toLocaleString("en-US");
+const optHtml = (sel) => `<option value="">(choose a task description)</option>` + Object.entries(TASKS).map(([id, t]) => `<option value="${id}"${sel === id ? " selected" : ""}>${esc(t.text)}</option>`).join("");
+
+function buildTeam() {
+  let html = "";
+  for (let i = 0; i < state.n; i++) html += `<li><label for="task${i}">🧝 Subagent ${i + 1}'s task description</label><select id="task${i}" data-i="${i}">${optHtml(state.tasks[i] || "")}</select></li>`;
+  $("team").innerHTML = html;
+  $("routeBox").hidden = state.n === 0;
+}
+
+function render() {
+  const r = simulate(state);
+  const problems = [];
+  r.ctx.filter((c) => c.over).forEach((c) => problems.push(`${c.name}'s context overflowed: past 100,000 tokens the oldest findings fall out and quality drops.`));
+  if (r.idle) problems.push(`${r.idle} subagent(s) have no task description yet.`);
+  if (r.vague) problems.push(`${r.vague} subagent(s) got a vague job and wandered all over the world instead of covering one area.`);
+  if (r.dups.length) problems.push(`Duplicated work: more than one subagent dug into ${r.dups.map((x) => REGIONS[x]).join(", ")}.`);
+  if (state.n > 0 && r.gaps.length) problems.push(`Gaps: nobody properly covered ${r.gaps.map((x) => REGIONS[x]).join(", ")}.`);
+  if (r.split) problems.push("Route split up: each piece was planned without knowing where the last leg ended, so the legs don't join, and the fix-ups pass back and forth one at a time.");
+  $("meter").innerHTML = `<p class="total">🪙 Total tokens: ${fmt(r.total)} <small>(budget ${fmt(C.BUDGET)})</small><br>⏱️ Time: ${r.time} minutes <small>(deadline ${C.DEADLINE})</small></p>
+    <ul>${r.ctx.map((c) => `<li>${c.name}: ${fmt(c.tok)} of 100,000 tokens${c.over ? " <b style=\"color:#b00000\">OVERFLOW</b>" : ""}<div class="bar${c.over ? " over" : ""}" aria-hidden="true"><span style="width:${Math.min(100, c.tok / 1000)}%"></span></div></li>`).join("")}</ul>
+    ${problems.length ? `<p><b>Report problems:</b></p><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "<p>📋 No overflow, no duplicates, no gaps, one unbroken route.</p>"}`;
+}
+
+$("nSub").addEventListener("change", (e) => { state.n = Number(e.target.value); buildTeam(); render(); });
+$("team").addEventListener("change", (e) => { if (e.target.dataset.i) { state.tasks[Number(e.target.dataset.i)] = e.target.value; render(); } });
+$("route").addEventListener("change", (e) => { state.route = e.target.value; render(); });
+
+$("runBtn").onclick = () => {
+  const r = simulate(state);
+  $("chOut").innerHTML = verdict(r, $("tokIn").value)
+    ? `<p><b style="color:green">✅ The report is in, on time and on budget!</b> Three helpers each carried two regions in a fresh backpack, came back with short summaries, and the lead followed the route as one chain from start to finish.</p><div class="flag-found">${reveal("ITkhJis4OxcWGQsBBzMRAQI3BAMXAjgGHBg6HQ8NLB4KHBMNDg==")}</div>`
+    : `<p><b style="color:#b00000">❌ Not yet.</b> Use the fewest helpers that fit, give each a clear job that doesn't overlap, keep chained work with one agent, and type the total exactly as the meter shows it.</p>`;
+};
+
+buildTeam();
+render();
+</script>
+</body>
+</html>

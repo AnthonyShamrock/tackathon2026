@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission R6: You're Still the Pilot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   .crit { background: #fffde0; border: 3px double #b00000; padding: 8px 14px; margin: 10px 0; }
@@ -39,7 +40,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a>
+  <a href="01-bias.html">#R1</a><a href="02-privacy.html">#R2</a><a href="03-verify.html">#R3</a><a href="04-credit.html">#R4</a><a href="05-energy.html">#R5</a><a href="06-judgment.html">#R6</a><a href="07-watermarks.html">#R7</a><a href="08-sycophancy.html">#R8</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -103,6 +104,8 @@
     <fieldset class="pick" id="pick">
       <legend>Your call, pilot:</legend>
     </fieldset>
+    <p><label for="myTotal" class="demo-label">Your own total load, worked out from the manifest (kg):</label>
+      <input type="number" id="myTotal" min="0" step="1" inputmode="numeric" style="max-width:140px"></p>
     <p><button type="button" id="checkPilot">✈️ Submit my call</button></p>
     <div id="pilotOut" aria-live="polite"></div>
   </section>
@@ -143,8 +146,8 @@
     <h2>🚩 Flag Challenge: Pilot's License</h2>
     <p>To earn your pilot's license:</p>
     <ul>
-      <li>🧭 sort <b>every</b> task in Demo 1 correctly using the workshop rules, and</li>
-      <li>🔍 in Demo 2, catch SleighGPT's mistake: pick the line where the error starts.</li>
+      <li>🧭 sort <b>every</b> task in Demo 1 correctly using the workshop rules (the checker only says whether the whole sort is right), and</li>
+      <li>🔍 in Demo 2, catch SleighGPT's mistake: pick the line where the error starts, and write down the real total load.</li>
     </ul>
     <div id="chOut" aria-live="polite"><p class="status">🧭 Sorting: not checked yet • 🔍 Pre-flight: not checked yet</p></div>
     <form id="capture" class="row">
@@ -164,7 +167,7 @@
         <li><b>R6 Judgment:</b> you're still the pilot; let AI draft, keep the big decisions and your skills.</li>
       </ul>
     </div>
-    <p><a href="../boss/final-boss.html">Next: the Final Boss ➡️</a></p>
+    <p><a href="07-watermarks.html">Next mission ➡️</a></p>
   </section>
 </main>
 
@@ -183,9 +186,9 @@ window.REINDEER_FACTS = [
   ["Comet", "\"Children of the Magenta\" comes from a 1997 talk by an American Airlines captain about pilots too dependent on the magenta guidance lines on their cockpit screens."],
 ];
 window.HINTS = [
-  "Demo 1: for each task, ask how bad a mistake would be, whether someone checks before it counts, and whether a person must own it. Demo 2: don't trust the summary line, redo each step yourself.",
-  "Demo 1 has three tasks in each group. Anything about a specific elf's job or a grieving child is human only; anything published or safety-related gets a human reviewer. Demo 2: add up the manifest yourself.",
-  "Demo 2: 450 + 360 + 15 is not what SleighGPT says it is, and that changes the final answer. Demo 1: the apprentice's exam essay is about learning.",
+  "Demo 1: for each task, ask how bad a mistake would be, whether someone checks before it counts, and whether a person must own it. Demo 2: don't trust the summary line, redo each step yourself from the manifest.",
+  "Demo 1 has three tasks in each group. Anything about a specific elf's job or a grieving child is human only; anything published or safety-related gets a human reviewer. Demo 2: add up the manifest yourself and type your total.",
+  "Demo 2: 450 + 360 + 15 is not what SleighGPT says it is. Type the real sum and flag the first line where the wrong sum appears. Demo 1: the apprentice's exam essay is about learning.",
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -204,7 +207,7 @@ const TASKS = [
   { id: "grief", title: "💌 Reply to a child whose letter says their grandpa died", text: "They ask if Santa is sad too.", ans: "human", why: "This needs real empathy from a real person. Human only." },
   { id: "exam", title: "📝 The apprentice's exam essay on sleigh physics", text: "The essay exists so the apprentice learns and shows they understand.", ans: "human", why: "The whole point is learning the skill yourself. Human only (AI can quiz you afterwards!)." },
 ];
-// the bot's lines; line index 3 has the arithmetic slip (450 + 360 + 15 = 825, not 795)
+// the bot's lines; one line has an arithmetic slip that the conclusion then repeats
 const BOT_LINES = [
   "Empty sleigh: 450 kg.",
   "Toy sacks: 3 x 120 kg = 360 kg.",
@@ -214,17 +217,16 @@ const BOT_LINES = [
   "795 kg is below 810 kg, so the load is safe. ✅ Cleared for takeoff! (Confidence: 99%)",
 ];
 const WRONG_LINE = 3;
+const REAL_TOTAL = 450 + 3 * 120 + 15; // from the manifest, not from the bot
 function gradeSort(picks) {
   const res = TASKS.map((t) => ({ id: t.id, ok: picks[t.id] === t.ans, answered: !!picks[t.id] }));
   return { res, right: res.filter((r) => r.ok).length, perfect: res.every((r) => r.ok) };
 }
-// pick: "approve" or a line index as a string
-function gradePilot(pick) {
+// pick: "approve" or a line index as a string; total: the pilot's own sum. All or nothing, generic on failure.
+function gradePilot(pick, total) {
   if (pick === undefined) return { ok: false, msg: "Make a call first, pilot." };
-  if (pick === "approve") return { ok: false, msg: "💥 You approved it. The real total is 450 + 360 + 15 = 825 kg, over the 810 kg limit. The sleigh is overloaded. SleighGPT sounded 99% sure and was wrong: that's automation bias in action." };
-  if (+pick === WRONG_LINE) return { ok: true, msg: "✅ Caught it! 450 + 360 + 15 = 825 kg, not 795 kg. That's over the 810 kg limit, so the load isn't safe: take a sack off or make two trips. Every other line was right, which is exactly why the slip was easy to miss." };
-  if (+pick === BOT_LINES.length - 1) return { ok: false, msg: "🤔 Close: that conclusion is wrong, but it only repeats a mistake made earlier. Find the line where the error starts." };
-  return { ok: false, msg: "🤔 That line checks out against the manifest. Redo each step yourself." };
+  if (pick !== "approve" && +pick === WRONG_LINE && total === REAL_TOTAL) return { ok: true, msg: "✅ Caught it! 450 + 360 + 15 = 825 kg, not 795 kg. That's over the 810 kg limit, so the load isn't safe: take a sack off or make two trips. Every other line was right, which is exactly why the slip was easy to miss. SleighGPT sounded 99% sure and was wrong: that's automation bias." };
+  return { ok: false, msg: "❌ Not yet, pilot. Confidence is not correctness: redo every step yourself from the manifest, write down your own total, and flag the first line that doesn't match your working (or approve only if every line checks out)." };
 }
 // ---- logic end
 
@@ -242,19 +244,26 @@ function updateChallenge() {
 $("checkSort").onclick = () => {
   const picks = Object.fromEntries(TASKS.map((t) => [t.id, (tasksBox.querySelector(`input[name="t-${t.id}"]:checked`) || {}).value]));
   const g = gradeSort(picks);
+  const blank = g.res.filter((r) => !r.answered).length;
+  // all or nothing: per-task marks and reasons appear only once the whole sort is right
   g.res.forEach((r, i) => {
     const fs = $("task-" + r.id), why = fs.querySelector(".why");
-    fs.classList.toggle("right", r.ok);
-    fs.classList.toggle("wrong", !r.ok);
-    why.hidden = false;
-    why.textContent = r.ok ? "✅ " + TASKS[i].why : (r.answered ? "❌ Not quite. Check stakes, reversibility and who must own it." : "❓ No choice yet.");
+    fs.classList.toggle("right", g.perfect);
+    fs.classList.remove("wrong");
+    why.hidden = !g.perfect;
+    why.textContent = g.perfect ? "✅ " + TASKS[i].why : "";
   });
   sortOk = g.perfect;
-  $("sortOut").innerHTML = `<p><b>${g.right}/${TASKS.length} sorted correctly.</b>${g.perfect ? " 🎉" : " Fix the red ones and check again."}</p>`;
+  $("sortOut").innerHTML = g.perfect
+    ? `<p><b>${TASKS.length}/${TASKS.length} sorted correctly.</b> 🎉</p>`
+    : blank
+      ? `<p><b>❓ ${blank} task${blank > 1 ? "s" : ""} still without a choice.</b> Sort every task, then check again.</p>`
+      : `<p><b>❌ Not all sorted right yet.</b> For each task ask: how bad and how fixable is a mistake, does it go public or affect safety (then a person reviews the draft), and is it about a specific person, real empathy or your own learning (then it's human only)?</p>`;
   updateChallenge();
 };
 $("checkPilot").onclick = () => {
-  const r = gradePilot(($("pick").querySelector('input[name="pilot"]:checked') || {}).value);
+  const raw = $("myTotal").value.trim();
+  const r = gradePilot(($("pick").querySelector('input[name="pilot"]:checked') || {}).value, raw === "" ? NaN : Number(raw));
   pilotOk = r.ok;
   $("pilotOut").innerHTML = `<p style="color:${r.ok ? "green" : "#b00000"}"><b>${esc(r.msg)}</b></p>`;
   updateChallenge();

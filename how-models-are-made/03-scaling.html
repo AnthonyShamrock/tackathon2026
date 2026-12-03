@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission M3: More Hay, Bigger Herd</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
 <style>
   canvas.plot { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px auto; background: #f4fbff; border: 3px ridge #00a; }
@@ -24,7 +25,7 @@
 </header>
 <nav class="rebel-nav">
   <a href="../index.html">🏠 HQ</a>
-  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a>
+  <a href="01-finetune-vs-prompt.html">#M1</a><a href="02-rlhf.html">#M2</a><a href="03-scaling.html">#M3</a><a href="04-multimodal.html">#M4</a><a href="05-base-vs-chat.html">#M5</a><a href="06-benchmarks.html">#M6</a><a href="07-quantization.html">#M7</a><a href="08-calibration.html">#M8</a><a href="09-reasoning.html">#M9</a>
   <a href="../glossary.html">📖 Glossary</a>
   <a href="../flags.html">🚩 Flags</a>
 </nav>
@@ -76,7 +77,7 @@
     <h2>🤔 Why It Matters</h2>
     <p>Scaling laws turned building AI into something closer to engineering: decide the budget, predict the result, size the model and data to match. They explain the race for GPUs and data centers, and also why training data is now so valuable: to train a bigger model well, you need more tokens of good text.</p>
     <p>"Compute-optimal" isn't the whole story, though. Chinchilla optimizes the cost of <i>training</i>. But a popular model then answers questions millions of times, and a smaller model is cheaper to run. So labs often train smaller models on far more data than 20 tokens per parameter. Meta wrote that the Chinchilla-optimal amount of data for its 8B Llama 3 model was about 200 billion tokens, but performance kept improving up to 15 trillion tokens.</p>
-    <p><b>Emergent abilities?</b> Wei et al. (2022) described abilities "not present in smaller models but present in larger models": scores on some tasks stay near random and then jump at a certain scale. Schaeffer et al. (2023) argued many of these jumps are a mirage of how they're measured: all-or-nothing metrics (exact answer right or wrong) make smooth improvement look sudden, while gradual metrics show smooth, predictable progress. Researchers still debate it.</p>
+    <p><b>Emergent abilities?</b> Wei et al. (2022) described abilities "not present in smaller models but is present in larger models": scores on some tasks stay near random and then jump at a certain scale. Schaeffer et al. (2023) argued many of these jumps are a mirage of how they're measured: all-or-nothing metrics (exact answer right or wrong) make smooth improvement look sudden, while gradual metrics show smooth, predictable progress. Researchers still debate it.</p>
     <div class="key">🔑 Key idea: loss falls predictably, roughly as a power law, as you scale up parameters, data and compute, with diminishing returns. For a fixed budget, balance model size and training tokens (Chinchilla: grow them together, about 20 tokens per parameter as a rule of thumb). A huge model with too little data is undertrained.</div>
 
     <details class="deeper">
@@ -167,7 +168,7 @@ const curLogN = () => +$("size").value / 100;
 const curC = () => +$("budget").value;
 
 function plot(canvas, xs, ys, xLabel, yLabel, marks) {
-  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, L = 56, R = 14, T = 14, Bm = 42;
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, L = 56, R = 34, T = 14, Bm = 42;
   const allY = ys.concat(marks.map((m) => m.y));
   const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...allY), ymax = Math.max(...allY);
   const px = (x) => L + (x - xmin) / (xmax - xmin) * (W - L - R);
@@ -177,7 +178,7 @@ function plot(canvas, xs, ys, xLabel, yLabel, marks) {
   ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, H - Bm); ctx.lineTo(W - R, H - Bm); ctx.stroke();
   ctx.fillStyle = "#000"; ctx.font = "13px Verdana";
   ctx.fillText(xLabel, L + 4, H - 8);
-  ctx.save(); ctx.translate(14, H - Bm); ctx.rotate(-Math.PI / 2); ctx.fillText(yLabel, 0, 0); ctx.restore();
+  ctx.save(); ctx.translate(14, H - Bm - 26); ctx.rotate(-Math.PI / 2); ctx.fillText(yLabel, 0, 0); ctx.restore();
   for (let x = Math.ceil(xmin); x <= xmax; x++) { ctx.fillText(`10^${x}`, px(x) - 14, H - Bm + 16); }
   ctx.fillText(ymax.toFixed(2), 2, py(ymax) + 4); ctx.fillText(ymin.toFixed(2), 2, py(ymin));
   ctx.strokeStyle = "#c00"; ctx.lineWidth = 3; ctx.beginPath();
