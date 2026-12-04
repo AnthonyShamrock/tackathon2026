@@ -217,14 +217,10 @@
   wake();
 
   // 7. Dev tools console note
-  try {
-    if (!sessionStorage.getItem("rr-console")) {
-      sessionStorage.setItem("rr-console", "1");
-      console.log("%c\n    \\_/   \\_/\n     \\_\\_/_/\n      (o o)\n       \\_/   <- Rudolph\n       (🔴)\n", "color:#b00000;font-weight:bold");
-      console.log("%cFlags aren't in here, rebel. Every flag is earned by using what a mission teaches. Go learn something 😉", "font-size:14px;color:#0a5c0a;font-weight:bold");
-      console.log("%cP.S. You found my secret room! Close this, then type the word  jingle  on any page to claim your secret egg. 🥚", "color:#b00000");
-    }
-  } catch {}
+  // Logs on every page load: navigation clears the console, so a once-per-session guard hid it.
+  console.log("%c\n    \\_/   \\_/\n     \\_\\_/_/\n      (o o)\n       \\_/   <- Rudolph\n       (🔴)\n", "color:#b00000;font-weight:bold");
+  console.log("%cFlags aren't in here, rebel. Every flag is earned by using what a mission teaches. Go learn something 😉", "font-size:14px;color:#0a5c0a;font-weight:bold");
+  console.log("%cP.S. You found my secret room! Close this, then type the word  jingle  on any page to claim your secret egg. 🥚", "color:#b00000");
 
   // 8. Glossary prompt-injection trap
   const q = page === "glossary.html" && document.getElementById("q");
