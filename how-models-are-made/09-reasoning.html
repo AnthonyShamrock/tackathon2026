@@ -139,11 +139,7 @@ window.REINDEER_FACTS = [
   ["Vixen", "Claude's effort setting runs from low to max. Anthropic calls it a behavioral signal, not a strict token budget."],
   ["Blitzen", "Anthropic researchers found in 2025 that reasoning models often don't mention a hint they used, so the thinking text isn't always the real reason."],
 ];
-window.HINTS = [
-  "Each job's kind is in the table, and the demo has one job of each kind. Switch the demo's effort dial and note, for each kind, the lowest effort that got it right. Give each job that level.",
-  "Lookups are right at low. Multi-step sums need medium. Planning puzzles need high. And the trick question, the one that looks easy but has a catch, was still wrong at medium in the demo. Max is never needed here: it only burns tokens.",
-  "Jobs 1 and 3 are lookups (low), jobs 2 and 6 are multi-step sums (medium), job 4 is planning (high), and job 5 (the elves and toys) is the trick (high). Add up those six numbers from the table.",
-];
+window.HINT_BLOBS = ["Ng0GAUcCHA5CGkcDGgIBSQ4bUwULSRMAFkwRCAUEFkBFCAkMUxgNDEcMFgEKSQ8JAEwKBwJIGQMHSQgOUwkECg9IGAULDUlIIBsMHQQAUxgNDEcMFgEKThRIFgoDBhUcUwgMCAtIEgIBSQkHBwlJSQEHAUwACAQAUwcMBwNEUxgNDEcEHBsAGhNIFgoDBhUcUxgNCBNIFAMRSQ4cUx4MDg8cXUwiABENUwkECg9IGQMHSRMAEhhFBQIeFgBL","PwMKAhIYAEwEGwJIAQUCARNIEhhFBQgfXUwoHAscGkEWHQIYUx8QBBRIHQkADUcFFggMHApGUzwJCAkGGgICSRcdCRYJDBRIHQkADUcAGgsNR0cpHQhFHQ8NUxgXAAQDUx0QDBQcGgMLRUccGwlFBgkNUxgNCBNIHwMKAhRIFg0WEEcKBhhFAQYbUw1FCgYcEARJSRAJAEwWHQ4EH0wSGwgGFEwEHUcFFggMHApIGgJFHQ8NUwgABAhGUyEEEUcBAEwLDBENAUwLDAIMFghFAQIaFlZFABNIHAIJEEcKBh4LGkccHAcABxRG","OQMHGkdZUw0LDUdbUw0XDEcEHAMOHBcbU0QJBhBBX0wPBgUbU15FCAkMU1pFCBUNUwEQBRMBXh8RDBdIABkIGkdAHgkBABIFWkBFAwgKU1hFABRIAwAEBwkBHQtFQQ8BFARMRUcJHQhFAwgKU1lFQRMAFkwABRENAEwEBwNIBwMcGk5IGh9FHQ8NUxgXAAQDU0QNAAAAWkJFKAMMUxkVSRMAHB8ASRQBC0wLHAoKFh4WSQEaHAFFHQ8NUxgECwsNXQ=="];
 
 const $ = (id) => document.getElementById(id);
 const LEVELS = ["low", "medium", "high", "max"];

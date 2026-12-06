@@ -136,7 +136,7 @@
       <li><b>reindeer</b> is impossible: exactly <b>0%</b> (reindeer are <i>not</i> a snack!),</li>
       <li><b>cookies</b> is still at least <b>30%</b>, so Santa doesn't get suspicious.</li>
     </ul>
-    <p>Hint: one dial alone won't do it. Think about which dial can make something <i>exactly</i> zero, and which way temperature moves coal and cookies. The window is narrow, so nudge the slider with the arrow keys.</p>
+    <p>The window is narrow, so click a slider and nudge it one step at a time with the arrow keys.</p>
     <ul class="check" id="checklist" aria-live="polite"></ul>
     <div id="challengeOut" aria-live="polite"></div>
     <form id="capture" class="row">
@@ -157,7 +157,7 @@
 <script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Temperature only stretches or squashes the odds, so it can never make anything exactly 0%. Only top-k can cut a token off completely.","Use top-k to cut just reindeer, the lowest-scoring token, and keep everything else. Then raise the temperature: hotter makes coal more likely and cookies less likely, so look for the small window where both rules hold.","Set top-k to 7, then nudge the temperature up with the arrow keys to about 2.0 (roughly 1.9 to 2.1 works). Coal sits just above 3% and cookies just above 30%."];
+window.HINT_BLOBS = ["JwkIGQIaEhgQGwJIHAIJEEcbBx4AHQQAFh9FBhVIAB0QCBQAFh9FHQ8NUwMBDRREUx8KSQ4cUw8EB0cGFhoAG0cFEgcASQYGChgNAAkPUwkdCAQcHxVFWUJGUyMLBR5IBwMVRAxIEA0LSQQdB0wESRMHGAkLSQgOFUwGBgoYHwkRDAsRXQ==","Jh8ASRMHA0EOSRMHUw8QHUcCBh8RSRUNGgIBDAIaX0wRAQJIHwMSDBQcXh8GBhUBHQtFHQgDFgJJSQYGF0wODAIYUwkTDBURBwQMBwBIFgAWDElIJwQAB0caEgUWDEccGwlFHQIFAwkXCBMdAQlfSQ8HBxgAG0cFEgcAGkcLHA0JSQoHAQlFBQ4DFgAcSQYGF0wGBggDGgkWSQsNAB9FBQ4DFgAcRUcbHEwJBggDUwoKG0ccGwlFGgoJHwBFHg4GFwMSSRAAFh4ASQUHBwRFGxIEFh9FAQgEF0I=","IAkRSRMHA0EOSRMHU1tJSRMAFgJFBxIMFAlFHQ8NUxgABBcNAQ0RHBUNUxkVSRABBwRFHQ8NUw0XGwgfUwcAEBRIBwNFCAUHBhhFW0lYU0QXBhIPGwAcSVZGSkwRBkdaXV1FHggaGB9MR0crHA0JSRQBBx9FAxIbB0wECwgeFkxWTEcJHQhFCggHGAUAGkcCBh8RSQYKHBoASVRYVkI="];
 // --- math ---
 // fixed logits for "Santa's favourite snack is ...", sorted high to low
 const LOGITS = [["cookies", 4.0], ["carrots", 3.2], ["milk", 2.8], ["gingerbread", 2.2], ["mince pies", 1.5], ["candy canes", 1.0], ["coal", -0.5], ["reindeer", -2.0]];

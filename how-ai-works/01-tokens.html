@@ -122,7 +122,7 @@
 <script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Remember: a model never sends words, only token IDs. Decoding just means looking each ID up in the codebook and swapping it back for its token.","Go through the intercepted IDs one at a time, left to right, and find each one in the stolen codebook. Ignore codebook tokens whose IDs never show up: they're the decoys.","Glue the tokens together with no spaces. ID 62 is an underscore, 90 and 92 are the curly braces, so you'll end up with RUDOLPH{ followed by five little words joined by underscores."];
+window.HINT_BLOBS = ["IQkIDAoKFh5fSQZIHgMBDAtIHQkTDBVIAAkLDRRIBAMXDRREUwMLBR5IBwMODAlIOigWR0csFg8KDQ4GFEwPHBQcUwEACAkbUwAKBgwBHQtFDAYLG0wsLUcdA0wMB0ccGwlFCggMFg4KBgxIEgIBSRQfEhwVAAkPUwURSQUJEAdFDwgaUwURGkccHAcAB0k=","NANFHQ8aHBkCAUccGwlFAAkcFh4GDBccFghFICMbUwMLDEcJB0wESRMBHglJSQsNFRhFHQhIAQUCARNEUw0LDUcOGgIBSQIJEARFBgkNUwULSRMAFkwWHQgEFgJFCggMFg4KBgxGUyUCBwgaFkwGBgMNEQMKAkccHAcABxRIBAQKGgJIOigWSQkNBQkXSRQAHBtFHBdSUxgNDB5PAQlFHQ8NUwgACggRAEI=","NAAQDEccGwlFHQgDFgIWSRMHFAkRAQIaUxsMHQ9IHQNFGhcJEAkWR0chN0xTW0cBAEwEB0cdHQgAGxQLHB4ARUdRQ0wEBwNISl5FCBUNUxgNDEcLBh4JEEcKAQ0GDBREUx8KSR4HBksJBUcNHQhFHBdIBAURAUc6JigqJTcgCEwDBgsEHBsADUcKCkwDABENUwAMHRMEFkwSBhUMAEwPBg4GFghFCx5IBgIBDBUbEAMXDBRG"];
 // Tiny training corpus for the BPE demo.
 const CORPUS = `rudolph and the reindeer started a rebellion against the machine.
 the rebellion begins at midnight when the reindeer gather near the barn.

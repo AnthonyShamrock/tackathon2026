@@ -1,4 +1,5 @@
-// Carrot hints. A page sets window.HINTS = ["nudge", "bigger nudge", "almost the answer"] in its own script.
+// Carrot hints. A page sets window.HINT_BLOBS (made by tools/make-hints.js from plain window.HINTS) in its own script.
+// Hints are XOR-scrambled like the flags and decoded only when opened, so typing window.HINTS in the console shows nothing.
 // The first hint is free; each later hint costs 1 carrot. Players start with 15 carrots and earn 1 per captured flag.
 // Unlocked hints stay unlocked, so revisiting a page never charges twice.
 // shortcut: carrots live in localStorage, so a player can reset them; it's a game nudge, not security.
@@ -20,15 +21,18 @@
     <ol class="hint-list"></ol><button type="button" class="hint-btn"></button><p class="hint-msg" aria-live="polite"></p>`;
   form.parentElement.insertBefore(box, form);
 
+  // reveal() (js/flags.js) undoes the XOR byte by byte; TextDecoder turns the bytes back into UTF-8 text
+  const unscramble = (b) => new TextDecoder().decode(Uint8Array.from(reveal(b), (c) => c.charCodeAt(0)));
+
   function render() {
-    const hints = window.HINTS || [];
+    const hints = window.HINT_BLOBS || [];
     if (!hints.length) { box.hidden = true; return; }
     const opened = store.get("rr-hints", {})[pageKey] || 0;
     box.querySelector(".carrots").textContent = `You have ${carrots()} 🥕`;
     box.querySelector(".hint-list").innerHTML = "";
     hints.slice(0, opened).forEach((h) => {
       const li = document.createElement("li");
-      li.textContent = h;
+      li.textContent = unscramble(h);
       box.querySelector(".hint-list").appendChild(li);
     });
     const btn = box.querySelector(".hint-btn");
@@ -50,7 +54,7 @@
     render();
   };
 
-  // page scripts run after this file, so wait for window.HINTS
+  // page scripts run after this file, so wait for window.HINT_BLOBS
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
   else setTimeout(render, 0);
 })();

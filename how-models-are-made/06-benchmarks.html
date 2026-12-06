@@ -164,11 +164,7 @@ window.REINDEER_FACTS = [
   ["Vixen", "On Hugging Face, a model's card is the README.md file in its repository."],
   ["Cupid", "Anthropic's eval guide says to design evals that mirror your real-world task distribution, edge cases included."],
 ];
-window.HINTS = [
-  "A 98% score is only impressive if the model hasn't seen the test. Read the model cards, then compare the pool with the published SleighBench list.",
-  "Leave out every pool question that matches a published SleighBench question word for word. Rewordings and brand-new questions are fine. Make sure math, storm and chimney each appear at least once.",
-  "Pick, for example, 2 math, 2 storm and 2 chimney questions that are reworded or brand new (none copied). Run the eval, see which model is clearly on top, and deploy that one.",
-];
+window.HINT_BLOBS = ["MkxcUUJIAA8KGwJIGh9FBgkECkwMBBcaFh8WABENUwUDSRMAFkwIBgMNH0wNCBQGVBhFGgINHUwRAQJIBwkWHUlIIQkEDUccGwlFBAgMFgBFCgYaFx9JSRMAFgJFCggFAw0XDEccGwlFGQgHH0wSABMAUxgNDEcYBg4JABQAFghFOgsNGgsNKwIGEARFBQ4bB0I=","PwkEHwJIHBkRSQIeFh4cSRcHHABFGBINABgMBglIBwQEHUcFEhgGAQIbUw1FGRIKHwUWAQIMUz8JDA4PGy4ABwQAUx0QDBQcGgMLSRAHAQhFDwgaUxsKGwNGUz4AHggaFwULDhRIEgIBSQUaEgIBRAkNBEwUHAIbBwUKBxRIEh4ASQEBHQlLSSoJGAlFGhIaFkwICBMAX0wWHQgaHkwEBwNIEAQMBAkNCkwACAQAUw0VGQIJAUwEHUcEFg0WHUcHHQ8ARw==","IwUGAktIFQMXSQIQEgEVBQJEU15FBAYcG0BFW0cbBwMXBEcJHQhFW0cLGwUIBwIRUx0QDBQcGgMLGkccGw0RSQYaFkwXDBAHAQgADUcHAUwHGwYGF0wLDBBIWwIKBwJIEAMVAAIMWkJFOxIGUxgNDEcNBQ0JRUcbFglFHg8BEARFBAgMFgBFABRIEAAACBUECkwKB0ccHBxJSQYGF0wBDBcEHBVFHQ8JB0wKBwJG"];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

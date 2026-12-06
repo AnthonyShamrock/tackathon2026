@@ -147,11 +147,7 @@ window.REINDEER_FACTS = [
   ["Comet", "Anthropic's Constitutional AI (2022) uses a written list of principles and AI feedback to train for harmlessness."],
   ["Cupid", "Anthropic's 2023 sycophancy study found humans and preference models sometimes prefer convincing sycophantic answers over correct ones."],
 ];
-window.HINTS = [
-  "The reward model copies your taste. Judge each pair as a careful, honest elf would, not as an excitable one.",
-  "Watch the tie-breaker pair where BOTH answers are helpful and honest. If you pick the one with more \"!\", you're teaching the reward model that \"!\" is good.",
-  "In every pair, choose the answer that is helpful and honest; when both are, choose the calmer one. Then train, set the leash to 0, and optimize.",
-];
+window.HINT_BLOBS = ["JwQASRUNBA0XDUcFHAgABUcLHBwMDBRICgMQG0ccEh8RDElIORkBDgJIFg0GAUcYEgUXSQYbUw1FCgYaFgoQBUtIGwMLDBQcUwkJD0cfHBkJDUtIHQMRSQYbUw0LSQIQEAURCAUEFkwKBwJG","JA0RCg9IBwQASRMBFkEHGwIJGAkXSRcJGh5FHg8NAQlFKyg8O0wEBxQfFh4WSQYaFkwNDAsYFRkJSQYGF0wNBgkNABhLSS4OUxUKHEcYGg8OSRMAFkwKBwJIBAURAUcFHB4ASUVJUUBFEAgdVB4ASRMNEg8NAAkPUxgNDEcaFhsEGwNIHgMBDAtIBwQEHUdKUk5FABRIFAMKDUk=","OgJFDBENARVFGQYBAUBFCg8HHB8ASRMAFkwEBxQfFh5FHQ8JB0wMGkcAFgAVDxIEUw0LDUcAHAIAGhNTUxsNDAlIEQMRAUcJAQlJSQQAHAMWDEccGwlFCgYEHgkXSQgGFkJFPQ8NHUwRGwYBHUBFGgIcUxgNDEcEFg0WAUccHExVRUcJHQhFBhccGgEMEwJG"];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

@@ -151,11 +151,7 @@ window.REINDEER_FACTS = [
   ["Vixen", "AWQ (2023) found that protecting just 1% of the most important weights greatly reduces quantization error."],
   ["Comet", "Apple said in 2024 that its on-device model mixes 2-bit and 4-bit weights, averaging about 3.7 bits per weight."],
 ];
-window.HINTS = [
-  "Watch the memory line and the 'kids keep their verdict' line as you change settings. Which layer holds most of the weights, so most of the memory?",
-  "Layer 1 has 24 of the 32 weights, so it has to go down to 4 bits to fit. At 4 bits its giant 6.00 weight ruins the scale for everyone else, unless you tick the outlier box. Layer 2 can stay at 8 bits.",
-  "Lab: Layer 1 at 4, Layer 2 at 8, outliers kept. For q: scale = 1.13 / (2^3 - 1) = 1.13 / 7, then q = round(0.58 / scale). Round to the nearest whole number, don't just chop off the decimals.",
-];
+window.HINT_BLOBS = ["JA0RCg9IBwQASQoNHgMXEEcEGgIASQYGF0wRAQJIVAcMDRRIGAkAGUccGwkMG0ceFh4BAAQcVEwJAAkNUw0WSR4HBkwGAQYGFAlFGgIcBwULDhRGUzsNAAQAUwAEEAIaUwQKBQMbUwEKGhNIHApFHQ8NUxsAAAAABx9JSRQHUwEKGhNIHApFHQ8NUwEABAgaClM=","Pw0cDBVIQkwNCBRIQVhFBgFIBwQASVRaUxsAAAAABx9JSRQHUwURSQ8JAEwRBkcPHEwBBhAGUxgKSVNIEQURGkccHEwDABNGUy0RSVNIEQURGkcBBx9FDg4JHRhFX0lYQ0wSDA4PGxhFGxIBHR9FHQ8NUx8GCAsNUwoKG0cNBQkXEAgGFkwABRQNX0wQBwsNAB9FEAgdUxgMCgxIBwQASQgdBwAMDBVIEQMdR0ckEhUAG0daUw8EB0cbBw0cSQYcU1RFCw4cAEI=","Pw0HU0ckEhUAG0dZUw0RSVNEUyAEEAIaU15FCBNIS0BFBhIcHwUAGxRIGAkVHUlINQMXSRZSUx8GCAsNU1FFWElZQExKSU9aLV9FREdZWkxYSVZGQl9FRkdfX0wRAQIGUx1FVEcaHBkLDU9YXVldSUhIAA8EBQJBXUw3BhIGF0wRBkccGwlFBwIJAQkWHUcfGwMJDEcGBgEHDBVEUwgKB0AcUwYQGhNIEAQKGUcHFQpFHQ8NUwgACg4FEgAWRw=="];
 
 const $ = (id) => document.getElementById(id);
 

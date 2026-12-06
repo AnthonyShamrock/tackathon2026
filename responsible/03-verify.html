@@ -143,11 +143,7 @@ window.REINDEER_FACTS = [
   ["Cupid", "Mike Caulfield published SIFT in 2019: Stop, Investigate the source, Find better coverage, Trace claims to the original context."],
   ["Donner", "A Stanford study watched 10 fact-checkers, 10 historians and 25 students check websites. The fact-checkers read laterally and did best."],
 ];
-window.HINTS = [
-  "Open every source and read its 'About this source' note. One of them isn't trustworthy, so it can't support anything.",
-  "Compare numbers carefully, and look up every citation in the library. One cited article can't exist, and one real book says something else. Claim 6 has no citation, but that doesn't mean no source covers it.",
-  "Three claims are supported, two are contradicted (watch a number and a recipe), and two are unsupported (the candy cane and the cookie).",
-];
+window.HINT_BLOBS = ["PBwAB0cNBQkXEEcbHBkXCgJIEgIBSRUNEghFABMbU0skCwgdB0wRAQ4bUx8KHBULFktFBwgcFkJFJgkNUwMDSRMAFgFFABQGVBhFHRUdABgSBhUcGxVJSRQHUwURSQQJHUsRSRQdAxwKGxNIEgIcHQ8BHQtL","MAMIGQYaFkwLHAoKFh4WSQQJAQkDHAsECkBFCAkMUwAKBgxIBhxFDBENARVFCg4cEhgMBglIGgJFHQ8NUwAMCxUJARVLSSgGFkwGABMNF0wEGxMBEAAASQQJHUsRSQIQGh8RRUcJHQhFBgkNUx4ACAtIEQMKAkcbEhUWSRQHHgkRAQ4GFEwABRQNXUwmBQYBHkxTSQ8JAEwLBkcLGhgEHQ4HHUBFCxIcUxgNCBNIFwMAGglPB0wIDAYGUwIKSRQHBh4GDEcLHBoAGxRIGhhL","JwQXDAJIEAAEAAobUw0XDEcbBhwVBhUcFghJSRMfHEwEGwJIEAMLHRUJFwUGHQIMU0QSCBMLG0wESQkdHg4AG0cJHQhFCEcaFg8MGQJBX0wEBwNIBxsKSQYaFkwQBxQdAxwKGxMNF0xNHQ8NUw8EBwMRUw8EBwJIEgIBSRMAFkwGBggDGglMRw=="];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

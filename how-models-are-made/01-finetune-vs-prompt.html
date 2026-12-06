@@ -148,11 +148,7 @@ window.REINDEER_FACTS = [
   ["Cupid", "The name \"Retrieval-Augmented Generation\" comes from a 2020 paper by Lewis et al."],
   ["Donner", "A 2024 study found models learn brand-new facts slowly in fine-tuning, and hallucinate more once they do."],
 ];
-window.HINTS = [
-  "Ask of each request: does it need knowledge (facts, documents, things that change), or a behavior (a format or style), and how often will it run?",
-  "Changing or private facts: hand them over at answer time. One-off or easy jobs: just ask clearly. Fine-tuning needs lots of examples, huge volume, and proof that prompting falls short.",
-  "Two requests are best solved by just prompting, two by RAG and two by fine-tuning. The tempting trap: wanting to fine-tune facts that change every hour.",
-];
+window.HINT_BLOBS = ["Mh8OSQgOUwkECg9IAQkUHAIbB1ZFDQgNAEwMHUcGFgkBSQwGHBsJDAMPFkxNDwYLBx9JSQMHEBkIDAkcAEBFHQ8BHQsWSRMAEhhFCg8JHQsAQEtIHB5FCEcKFgQEHw4HAUxNCEcOHB4ICBNIHB5FGhMRHwlMRUcJHQhFAQgfUwMDHQIGUxsMBQtIGhhFGxIGTA==","MAQEBwABHQtFBhVIAx4MHwYcFkwDCAQcAFZFAQYGF0wRAQIFUwMTDBVIEhhFCAkbBAkXSRMBHglLSSgGFkEKDwFIHB5FDAYbCkwPBgUbSUwPHBQcUw0WAkcLHwkEGwsRXUwjAAkNXhgQBw4GFEwLDAIMAEwJBhMbUwMDSQIQEgEVBQIbX0wNHAANUxoKBRIFFkBFCAkMUxwXBggOUxgNCBNIAx4KBBccGgICSQEJHwAWSRQAHB4RRw==","JxsKSRUNAhkAGhMbUw0XDEcKFh8RSRQHHxoADUcKCkwPHBQcUxwXBgoYBwULDktIBxsKSQURUz4kLkcJHQhFHRAHUw4cSQEBHQlIHRIGGgICR0c8GwlFHQIFAxgMBwBIBx4EGV1IBA0LHQ4GFEwRBkcOGgIARBMdHQlFDwYLBx9FHQ8JB0wGAQYGFAlFDBENARVFAQgdAUI="];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

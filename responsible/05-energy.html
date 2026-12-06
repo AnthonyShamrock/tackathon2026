@@ -160,11 +160,7 @@ window.REINDEER_FACTS = [
   ["Vixen", "A 2024 study found big all-purpose generative models can use orders of magnitude more energy than small task-specific models for the same task."],
   ["Comet", "Epoch AI estimated a typical GPT-4o text question at about 0.3 Wh, but a 100,000-token input at around 40 Wh."],
 ];
-window.HINTS = [
-  "Try each model size on its own first: one can't reach the quality bar, and one blows the budget however you run it.",
-  "Regenerating everything 'to be sure' costs a whole extra run for a tiny quality gain. Look at the savings knobs instead: some letters are duplicates, and every request has a fixed overhead. For the job sheet, note your energy, then flip to 1 letter per request with the cache off and note it again.",
-  "Use the medium model with no regenerations, turn on the answer cache, and group letters into batches, but not too big a batch: watch what happens to accuracy. Saved = plain-way energy minus your energy. Set the knobs back before you submit.",
-];
+window.HINT_BLOBS = ["Jx4cSQIJEARFBAgMFgBFGg4SFkwKB0cBBx9FBhAGUwoMGxQcSUwKBwJIEA0LThNIAQkECg9IBwQASRYdEgAMHR5IEQ0XRUcJHQhFBgkNUw4JBhAbUxgNDEcKBggCDBNIGwMSDBENAUwcBhJIARkLSQ4cXQ==","IQkCDAkNAQ0RAAkPUwkTDBURBwQMBwBIVBgKSQUNUx8QGwJPUw8KGhMbUw1FHg8HHwlFDB8cAQ1FGxIGUwoKG0cJUxgMBx5IAhkEBQ4cCkwCCA4GXUwpBggDUw0RSRMAFkwWCBEBHQsWSQwGHA4WSQ4GABgACANSUx8KBAJIHwkRHQIaAEwEGwJIFxkVBQ4LEhgAGktIEgIBSQIeFh4cSRUNAhkAGhNIGw0WSQZIFQUdDANIHBoAGw8NEghLSSEHAUwRAQJIGQMHSRQAFgkRRUcGHBgASR4HBh5FDAkNAQscRUccGwkLSQEEGhxFHQhIQkwJDBMcFh5FGQIaUx4AGBINABhFHg4cG0wRAQJIEA0GAQJIHAoDSQYGF0wLBhMNUwURSQYPEgULRw==","Jh8ASRMAFkwIDAMBBgFFBAgMFgBFHg4cG0wLBkcaFgsABwIaEhgMBgkbX0wRHBUGUwMLSRMAFkwEBxQfFh5FCgYLGwlJSQYGF0wCGwgdA0wJDBMcFh4WSQ4GBwNFCwYcEAQAGktIERkRSQkHB0wRBghIEQUCSQZIEQ0RCg9SUxsEHQQAUxsNCBNIGw0VGQIGAEwRBkcJEA8QGwYLCkJFOgYeFghFVEcYHw0MB0ofEhVFDAkNAQscSQoBHRkWSR4HBh5FDAkNAQscR0c7FhhFHQ8NUwcLBgUbUw4ECgxIEQkDBhUNUxUKHEcbBg4IABNG"];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

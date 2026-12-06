@@ -36,6 +36,7 @@ Open http://localhost:8766. Serve it over http rather than opening files directl
 | `js/reindeer.js` | Pop-up reindeer fun facts. Track 1 facts live in this file; other pages set `window.REINDEER_FACTS` |
 | `js/hints.js` | Carrot hints above `#capture`: first free, then 1 carrot each; start 15, +1 per captured flag |
 | `tools/make-flag.js` | Makes a new flag's hash line and `reveal()` blob |
+| `tools/make-hints.js` | Scrambles a page's plain `window.HINTS` into `window.HINT_BLOBS` in place |
 
 48 flags in total: W1-W9, M1-M9, P1-P6, A1-A7, G1-G8, R1-R8, BOSS.
 
@@ -48,7 +49,7 @@ Copy a recent page as the template (for example `agents/06-human-in-loop.html` o
 3. Track 3 only: the `.disclaimer` box right after the nav, plus an `.atlas-map` box with MITRE ATLAS technique links.
 4. `<main>`: `.scroll` lesson with a `.analogy` box, one or more `.demo` sections, a "why it matters" `.scroll` with a `.key` box and `<details class="deeper">` (Go Deeper), the `.tapes` section "📼 Rebel Training Tapes & 📚 Rebel Library" (Videos, Read & Play, and on Track 3 "🎯 Legal Practice Arenas"), then the Flag Challenge `.scroll` ending in the shared `#capture` form and a "Next mission" link.
 5. Footer with hit counter.
-6. Scripts in this order: `../js/flags.js`, `../js/chaos.js`, `../js/reindeer.js`, `../js/hints.js`, then the page script. The page script sets `window.REINDEER_FACTS` (4-5 `[name, fact]` pairs) and `window.HINTS` (exactly 3: nudge, method, almost the answer).
+6. Scripts in this order: `../js/flags.js`, `../js/chaos.js`, `../js/reindeer.js`, `../js/hints.js`, then the page script. The page script sets `window.REINDEER_FACTS` (4-5 `[name, fact]` pairs) and the hints (exactly 3: nudge, method, almost the answer). Write them as plain `window.HINTS = [...]`, then run `node tools/make-hints.js <page>` to scramble them into `window.HINT_BLOBS`; `hints.js` reads only `HINT_BLOBS`. To edit a hint, decode it with `reveal()` and the bytes as UTF-8, or rewrite the plain line and rerun.
 
 Demo "SleighGPT" bots are deterministic JS simulations, and each page says so once. There is no real LLM.
 
@@ -59,6 +60,7 @@ Demo "SleighGPT" bots are deterministic JS simulations, and each page says so on
 - **Verify every external link.** For YouTube, check the title with `https://www.youtube.com/oembed?url=<video url>&format=json`. atlas.mitre.org deep links return 404 to curl but render in a browser (it's a single-page app).
 - **Flags are earned by using the lesson's idea** in the demo, never by dev-tools tricks (no HTML comments, console logs or disabled buttons).
 - **Flag checks don't leak progress:** no "n of 6 right", no per-item ✅/❌, no live check on every slider move. A failed check says "not yet" and restates the lesson's principle; per-item explanations appear only after the solve. Prefer a typed value the player derives from the demo.
+- **Hints go through the carrot system.** No free hint boxes or "Hint:" lines on the page. But anything a player needs to know just to complete the challenge (input format, how to work a control, a narrow slider window) is shown on the page, not hidden in a hint.
 - **Track 3 is awareness only:** fictional toy targets, no real brands, people or packages as targets, no working jailbreaks or exploit code, and a "How to Defend" section on every page.
 - **Prompting content must follow Anthropic's current docs.** Prefill is retired (not supported from Claude 4.6). Use adaptive thinking and effort, not `budget_tokens`.
 - **Accessibility:** labelled controls, keyboard usable, no drag-only interactions, no horizontal scroll at 360px, and `prefers-reduced-motion` respected.

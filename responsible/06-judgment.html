@@ -55,7 +55,7 @@
     <div class="analogy">🔑 <b>Think of a sat-nav.</b> It's brilliant for finding your way in a new town. But every now and then a driver follows it straight into a lake, because "the screen said turn left". The sat-nav can suggest. <b>You</b> still look out of the windscreen, and you're the one who'd have to explain the wet car.</div>
     <p><b>So when is AI a good fit?</b> Ask three questions:</p>
     <ul>
-      <li><b>🎚️ Stakes:</b> how bad is it if this is wrong? A typo in a menu, or someone's health, job or safety?</li>
+      <li><b>🎚️ Stakes:</b> how bad is it if this is wrong? A typo in a shopping list, or someone's health, job or safety?</li>
       <li><b>↩️ Reversibility and checkability:</b> can a mistake be spotted and fixed easily before it hurts anyone?</li>
       <li><b>🧑‍⚖️ Accountability and empathy:</b> does a person need to own this decision, look someone in the eye, or show they really care? Is the whole point that <i>you</i> learn or do it?</li>
     </ul>
@@ -186,11 +186,7 @@ window.REINDEER_FACTS = [
   ["Vixen", "A CHI 2025 survey of 319 knowledge workers found more confidence in AI went with less self-reported critical thinking."],
   ["Comet", "\"Children of the Magenta\" comes from a 1997 talk by an American Airlines captain about pilots too dependent on the magenta guidance lines on their cockpit screens."],
 ];
-window.HINTS = [
-  "Demo 1: for each task, ask how bad a mistake would be, whether someone checks before it counts, and whether a person must own it. Demo 2: don't trust the summary line, redo each step yourself from the manifest.",
-  "Demo 1 has three tasks in each group. Anything about a specific elf's job or a grieving child is human only; anything published or safety-related gets a human reviewer. Demo 2: add up the manifest yourself and type your total.",
-  "Demo 2: 450 + 360 + 15 is not what SleighGPT says it is. Type the real sum and flag the first line where the wrong sum appears. Demo 1: the apprentice's exam essay is about learning.",
-];
+window.HINT_BLOBS = ["NwkIBkdZSUwDBhVIFg0GAUccEh8ORUcJAAdFAQgfUw4EDUcJUwEMGhMJGAlFHggdHwhFCwJEUxsNDBMAFh5FGggFFgMLDEcLGwkGAhRIEQkDBhUNUwURSQQHBgIRGktIEgIBSRAAFhgNDBVIEkwVDBUbHAJFBBIbB0wKHglIGhhLSSMNHgNFW11IFwMLThNIBx4QGhNIBwQASRQdHgEEGx5IHwULDEtIAQkBBkcNEg8NSRQcFhxFEAgdAR8ABQFIFR4KBEccGwlFBAYGGgoAGhNG","NwkIBkdZUwQEGkccGx4ADEccEh8OGkcBHUwACAQAUwsXBhIYXUwkBx4cGwULDkcJEQMQHUcJUx8VDAQBFQUGSQIEFUsWSQ0HEUwKG0cJUwsXAAIeGgICSQQAGgABSQ4bUwQQBAYGUwMLBR5TUw0LEBMAGgICSRcdEQAMGg8NF0wKG0cbEgoAHR5FAQkJCBMNF0wCDBMbUw1FARIFEgJFGwIeGgkSDBVGUygABAhIQVZFCAMMUxkVSRMAFkwICAkBFQkWHUcRHBkXGgIEFUwEBwNIBxUVDEcRHBkXSRMHBw0JRw==","NwkIBkdaSUxRXFdIWExWX1dIWExUXEcBAEwLBhNIBAQEHUc7HwkMDg8vIzhFGgYRAEwMHUcBAEJFPR4YFkwRAQJIAQkEBUcbBgFFCAkMUwoJCABIBwQASQEBAR8RSQsBHQlFHg8NAQlFHQ8NUxsXBgkPUx8QBEcJAxwACBUbXUwhDAoHU11fSRMAFkwEGRcaFgIRAAQNVB9FDB8JHkwAGhQJCkwMGkcJEQMQHUcEFg0XBw4GFEI="];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -199,7 +195,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const ROLES = [["ai", "🤖 Let AI do it"], ["draft", "🤝 AI drafts, human decides"], ["human", "🧑 Human only"]];
 const TASKS = [
   { id: "piles", title: "📬 Sort incoming letters into piles", text: "Toy requests, thank-you notes, other. Elves glance at each pile anyway and can move a misplaced letter in a second.", ans: "ai", why: "Low stakes, mistakes are easy to spot and fix. Perfect AI job." },
-  { id: "typos", title: "🍽️ Fix typos on the cafeteria menu", text: "The menu is posted on the canteen wall for the week.", ans: "ai", why: "Cheap mistakes, easy to check. Let AI do it." },
+  { id: "typos", title: "🍽️ Fix typos in your canteen shopping list", text: "Only you will read it, and a typo costs nothing.", ans: "ai", why: "Cheap mistakes, easy to check. Let AI do it." },
   { id: "tags", title: "🏷️ Tag 5,000 workshop photos by toy type", text: "So elves can search the photo archive. A wrong tag just means a photo turns up in the wrong search.", ans: "ai", why: "Low stakes and reversible, and a huge boring pile. A great fit for AI." },
   { id: "announce", title: "📢 Announcement of the new sleigh route", text: "Goes out to every elf and to the public.", ans: "draft", why: "It goes public, so a person reviews the AI draft and signs off." },
   { id: "safety", title: "🦺 Translate the sleigh harness safety instructions into Elvish", text: "Elves will rely on them when harnessing reindeer.", ans: "draft", why: "Safety-related: AI can draft the translation, but a fluent human must check it before anyone relies on it." },

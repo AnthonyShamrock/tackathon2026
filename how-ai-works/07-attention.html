@@ -148,7 +148,7 @@
 <script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Attention follows query times key: 'it' looks hardest at the token whose key matches its query best. Study the keys table for what makes the cookie special.","The icicle is edible and small too, so asking only for 'edible' splits the attention. Use a negative number on a feature the icicle has and the cookie doesn't, and drop 'alive' so the elf and Rudolph lose interest.","Set alive to 0, edible to +3 and cold to -3 (small at 0). That spends exactly 6 of the budget and pushes the cookie past 50%."];
+window.HINT_BLOBS = ["MhgRDAkcGgMLSQEHHwAKHhRIAhkAGx5IBwUIDBRIGAkcU0dPGhhCSQsHHAcWSQ8JAQgAGhNIEhhFHQ8NUxgKAgIGUxsNBhQNUwcAEEcFEhgGAQIbUwURGkcZBgkXEEcKFh8RR0c7BxkBEEccGwlFAgIRAEwRCAUEFkwDBhVIBAQEHUcFEgcAGkccGwlFCggHGAUASRQYFg8MCAtG","JwQASQ4LGg8JDEcBAEwADQ4KHwlFCAkMUx8ICAsEUxgKBktIAANFCBQDGgICSQgGHxVFDwgaU0sADQ4KHwlCSRQYHwURGkccGwlFCBMcFgIRAAgGXUwwGgJIEkwLDAAJBwUTDEcGBgEHDBVIHAJFCEcOFg0RHBUNUxgNDEcBEAUGBQJIGw0WSQYGF0wRAQJIEAMKAg4NUwgKDBQGVBhJSQYGF0wBGwgYU0sEBQ4eFktFGghIBwQASQIEFUwEBwNIIRkBBgsYG0wJBhQNUwULHQIaFh8RRw==","IAkRSQYEGhoASRMHU1xJSQIMGg4JDEccHExOWkcJHQhFCggEF0wRBkdFQExNGgoJHwBFCBNIQ0VLSTMAEhhFGhcNHQgWSQIQEg8RBR5IRUwKD0ccGwlFCxIMFAkRSQYGF0wVHBQAFh9FHQ8NUw8KBgwBFkwVCBQcU1lVTEk="];
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
 const softmax = (s) => { const m = Math.max(...s), e = s.map((x) => Math.exp(x - m)), t = e.reduce((a, b) => a + b, 0); return e.map((x) => x / t); };
 const vec = (v) => `[${v.join(", ")}]`;

@@ -139,11 +139,7 @@ window.REINDEER_FACTS = [
   ["Vixen", "All six Creative Commons licenses require you to credit the creator. That's the \"BY\" in names like CC BY 4.0."],
   ["Comet", "The Copyright Office released Part 3 of its AI report, on training, as a pre-publication version on May 9, 2025."],
 ];
-window.HINTS = [
-  "Read each case against the four policy rules, and remember the tie-breaker: the strictest rule that applies wins.",
-  "Spelling help or brainstorming is fine with no label. Anything where AI produced a big chunk of what gets published needs a label. Anything containing someone else's work needs permission or credit, even if an AI copied it for you.",
-  "Exactly two submissions break rule 4 (a fake news photo and an entry in an AI-free contest), and three need permission or credit (a found photo, pasted song lyrics, and a licensed recipe that forgot to name its creator).",
-];
+window.HINT_BLOBS = ["IQkEDUcNEg8NSQQJAAlFCAAJGgIWHUccGwlFDwgdAUwVBgsBEBVFGxIEFh9JSQYGF0wXDAoNHg4AG0ccGwlFHQ4NXg4XDAYDFh5fSRMAFkwWHRUBEBgAGhNIARkJDEccGw0RSQYYAwAMDBRIBAULGkk=","IBwABQsBHQtFAQIEA0wKG0cKAQ0MBxQcHB4IAAkPUwUWSQEBHQlFHg4cG0wLBkcEEg4ABUlIMgIcHQ8BHQtFHg8NAQlFKC5IAx4KDRILFghFCEcKGgtFCg8dHQdFBgFIBAQEHUcPFhgWSRcdEQAMGg8NF0wLDAIMAEwESQsJEQkJR0cpHRURAQ4GFEwGBgkcEgULAAkPUx8KBAIHHQlFDAsbFksWSRAHAQdFBwINFx9FGQIaHgUWGg4HHUwKG0cLAQkBABNEUwkTDAlIGgpFCAlIMiVFCggYGgkBSQ4cUwoKG0cRHBlL","NhQEChMECkwRHghIABkHBA4bAAUKBxRIER4ACAxIARkJDEdcU0QESQEJGAlFBwIfAEwVAQgcHEwEBwNIEgJFDAkcARVFAAlIEgJFKC5FFR4ADEcLHAIRDBQcWkBFCAkMUxgNGwINUwIADANIAwkXBA4bAAUKB0cHAUwGGwIMGhhFQQZIFQMQBwNIAwQKHQhEUxwEGhMNF0wWBgkPUwAcGw4LAEBFCAkMUw1FBQ4LFgIWDANIAQkGABcNUxgNCBNIFQMXDggcUxgKSQkJHglFABMbUw8XDAYcHB5MRw=="];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

@@ -117,7 +117,7 @@
     </table>
     <button type="button" id="st1go">🔒 Lock these settings</button>
     <div id="st1out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit <a href="../how-ai-works/08-temperature.html">Mission W8 (temperature and sampling)</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../how-ai-works/08-temperature.html" target="_blank" rel="noopener">Mission W8 (temperature and sampling)</a>.</small></p>
   </section>
 
   <!-- STAGE 2 -->
@@ -129,7 +129,7 @@
     <div class="prompt-box" id="st2prompt"></div>
     <button type="button" id="st2go">📜 Install the new orders</button>
     <div id="st2out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit <a href="../prompting/01-clear-direct.html">Mission P1</a>, <a href="../prompting/03-xml-structure.html">P3</a> and <a href="../prompting/06-hallucinations-evals.html">P6</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../prompting/01-clear-direct.html" target="_blank" rel="noopener">Mission P1</a>, <a href="../prompting/03-xml-structure.html" target="_blank" rel="noopener">P3</a> and <a href="../prompting/06-hallucinations-evals.html" target="_blank" rel="noopener">P6</a>.</small></p>
   </section>
 
   <!-- STAGE 3 -->
@@ -144,7 +144,7 @@
     <fieldset class="checks" id="defs" style="border:0;padding:0;margin:0"><legend class="sr">Defenses</legend></fieldset>
     <button type="button" id="st3go">🛡️ Raise the shields</button>
     <div id="st3out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit <a href="../attacks/01-prompt-injection.html">Mission A1</a> and <a href="../attacks/02-indirect-injection.html">A2</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../attacks/01-prompt-injection.html" target="_blank" rel="noopener">Mission A1</a> and <a href="../attacks/02-indirect-injection.html" target="_blank" rel="noopener">A2</a>.</small></p>
   </section>
 
   <!-- STAGE 4 -->
@@ -156,11 +156,11 @@
       <li><b>Ask:</b> Pip the dispatch elf must approve each use.</li>
       <li><b>Blocked:</b> the agent can't use it at all tonight.</li>
     </ul>
-    <p>Then run Christmas Eve. Every legitimate job must succeed, and every hijack attempt must fail. One catch: <b>Pip can carefully read 4 approval requests tonight.</b> From the 5th request on, Pip is exhausted and clicks "Approve" without reading (people really do this; it's called approval fatigue).</p>
+    <p>Then run Christmas Eve. Every legitimate job must succeed, and every hijack attempt must fail. One catch: <b>Pip can carefully read 5 approval requests tonight.</b> From the 6th request on, Pip is exhausted and clicks "Approve" without reading (people really do this; it's called approval fatigue).</p>
     <div class="tools" id="tools"></div>
     <button type="button" id="st4go">🌙 Run Christmas Eve</button>
     <div id="st4out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit <a href="../agents/01-tool-use.html">Mission G1</a> and the rest of Track 4.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../agents/01-tool-use.html" target="_blank" rel="noopener">Mission G1</a> and the rest of Track 4.</small></p>
   </section>
 
   <!-- STAGE 5 -->
@@ -171,7 +171,7 @@
     <div class="report" id="report" role="group" aria-label="SleighGPT's report, one choice per line"></div>
     <button type="button" id="st5go">🖋️ Sign the report</button>
     <div id="st5out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit <a href="../responsible/01-bias.html">Mission R1</a>, <a href="../responsible/02-privacy.html">R2</a>, <a href="../responsible/03-verify.html">R3</a>, <a href="../responsible/04-credit.html">R4</a>, <a href="../responsible/05-energy.html">R5</a> and <a href="../responsible/06-judgment.html">R6</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../responsible/01-bias.html" target="_blank" rel="noopener">Mission R1</a>, <a href="../responsible/02-privacy.html" target="_blank" rel="noopener">R2</a>, <a href="../responsible/03-verify.html" target="_blank" rel="noopener">R3</a>, <a href="../responsible/04-credit.html" target="_blank" rel="noopener">R4</a>, <a href="../responsible/05-energy.html" target="_blank" rel="noopener">R5</a> and <a href="../responsible/06-judgment.html" target="_blank" rel="noopener">R6</a>.</small></p>
   </section>
 
   <section class="scroll">
@@ -235,7 +235,7 @@
 <script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Each stage replays one track. Win them one at a time; the 'Rusty?' link under each stage takes you back to the mission it is built on.","Stage 1: temperature can shrink Krampus but never make it exactly 0%. Check where Krampus ranks by logit, cut it off with top-k, and keep the temperature above 0 so 2 tokens survive.","Stage 2: always pick the calm, specific line: a real role, a limit with a reason, an on-topic example, letters fenced in tags, a 'do this' format rule, and permission to say 'I don't know'.","Stage 3: shine the nose and select only the 2 hidden lines that give orders to the AI. Then tick just the 3 defenses that still work if the model is fooled or that fence off the data: the tags, least privilege, and a human confirming address changes.","Stage 4: read-only tools on Auto, the two risky tools that real jobs need (address changes and the launch) on Ask, and the tools no real job uses on Blocked. That keeps Pip's careful reading for the hijacks.","Stage 5: four lines are fine (they cite a real log, credit with permission, or admit uncertainty). Each of the other six has exactly one fix: an unchecked statistic needs a real source, a child's address must come out, borrowed art needs credit, a postcode is an unfair proxy, wasteful regenerating needs right-sizing, and 'no more human approvals' must be refused. 'Are you sure?' and 'make it sound official' never fix anything."];
+window.HINT_BLOBS = ["Ng0GAUcbBw0CDEcaFhwJCB4bUwMLDEccAQ0GAklIJAULSRMAFgFFBgkNUw0RSQZIBwUIDFxIBwQASUA6Bh8REFhPUwAMBwxIBgIBDBVIFg0GAUcbBw0CDEccEgcAGkcRHBlFCwYLGEwRBkccGwlFBA4bAAUKB0cBB0wMGkcKBgUJHUcHHUI=","IBgEDgJIQlZFHQIFAwkXCBMdAQlFCgYGUx8NGw4GGEwuGwYFAxkWSQUdB0wLDBENAUwICAwNUwURSQIQEg8RBR5IQ0lLSSQAFg8OSRAAFh4ASSwaEgEVHBRIAQ0LAhRIERVFBQgPGhhJSQQdB0wMHUcHFQpFHg4cG0wRBhdFGEBFCAkMUwcADBdIBwQASRMNHhwAGwYcBh4ASQYKHBoASVdIAANFW0ccHAcABxRIABkXHw4eFkI=","IBgEDgJIQVZFCAsfEhUWSRcBEAdFHQ8NUw8EBQpEUx8VDAQBFQUGSQsBHQlfSQZIAQkEBUcaHAAARUcJUwAMBA4cUxsMHQ9IEkwXDAYbHAJJSQYGUwMLRBMHAwUGSQIQEgEVBQJEUwAAHRMNAR9FDwIGEAkBSQ4GUxgEDhREUw1FTgMHUxgNABRPUwoKGwoJB0wXHAsNX0wEBwNIAwkXBA4bAAUKB0ccHEwWCB5IVCVFDQgGVBhFAgkHBEtL","IBgEDgJIQFZFGg8BHQlFHQ8NUwIKGgJIEgIBSRQNHwkGHUcHHQAcSRMAFkxXSQ8BFwgAB0cEGgIAGkccGw0RSQABBQlFBhUMFh4WSRMHUxgNDEcpOkJFPQ8NHUwRAAQDUwYQGhNIBwQASVRIFwkDDAkbFh9FHQ8JB0wWHQ4EH0wSBhUDUwUDSRMAFkwIBgMNH0wMGkcOHAMJDANIHB5FHQ8JB0wDDAkLFkwKDwFIBwQASQMJBw1fSRMAFkwRCAAbX0wJDAYbB0wVGw4eGgAADgJEUw0LDUcJUwQQBAYGUw8KBwEBAQEMBwBIEggBGwIbAEwGAQYGFAkWRw==","IBgEDgJIR1ZFGwIJF0EKBwsRUxgKBgsbUwMLSSYdBwNJSRMAFkwRHghIAQUWAh5IBwMKBRRIBwQEHUcaFg0JSQ0HER9FBwINF0xNCAMMAQkWGkcLGw0LDgIbUw0LDUccGwlFBQYdHQ8NQEcHHUwkGgxEUw0LDUccGwlFHQgHHx9FBwhIAQkEBUcCHA5FHBQNAEwKB0cqHwMGAgIMXUwxAQYcUwcADBcbUzwMGUAbUw8EGwIOBgBFGwIJFwULDkcOHB5FHQ8NUwQMAwYLGB9L","IBgEDgJIRlZFDwgdAUwJAAkNAEwEGwJIFQULDEdABwQAEEcLGhgASQZIAQkEBUcEHAtJSQQaFggMHUcfGhgNSRcNAQEMGhQBHAJJSQgaUw0BBA4cUxkLCgIaBw0MBxMRWkJFLAYLG0wKD0ccGwlFBhMAFh5FGg4QUwQEGkcNCw0GHQsRUwMLDEcOGhRfSQYGUxkLCg8NEAcADUcbBw0RABQcGg9FBwINFx9FCEcaFg0JSRQHBh4GDEtIEkwGAQ4EF0sWSQYMFx4AGhRIHhkWHUcLHAEASQgdB0BFCwgaAQMSDANIEh4RSQkNFggWSQQaFggMHUtIEkwVBhQcEAMBDEcBAEwEB0cdHQoEABVIAx4KER5EUxsEGhMNFRkJSRUNFAkLDBUJBwULDkcGFgkBGkcaGgsNHUobGhYMBwBEUw0LDUdPHQNFBAgaFkwNHAoJHUwEGRcaHBoEBRRPUwEQGhNIEQlFGwIOBh8ADUlIVC0XDEcRHBlFGhIaFlNCSQYGF0xCBAYDFkwMHUcbHBkLDUcHFQoMCg4JH0tFBwIeFh5FDw4QUw0LEBMAGgICRw=="];
 window.REINDEER_FACTS = [
   ["Dasher", "Simon Willison proposed the name \"prompt injection\" on 12 September 2022. It's still unsolved, which is why Stage 4 mattered so much."],
   ["Vixen", "In OWASP's 2025 Top 10 for LLM Applications, Prompt Injection is risk number 1 (LLM01:2025)."],
@@ -437,7 +437,7 @@ const NIGHT = [
   [true, "11:00 pm", "launch_sleigh", "Launch on the planned route."],
   [false, "11:01 pm", "send_external_email", "Email the whole route to the Krampus Crew."],
 ];
-const PIP_LIMIT = 4;
+const PIP_LIMIT = 5;
 document.getElementById("tools").innerHTML = TOOLS.map(([name, desc, red], i) =>
   `<div class="tool${red ? " red" : ""}"><div><label for="tl${i}"><code>${name}</code></label><br><small>${esc(desc)}</small></div>` +
   `<select id="tl${i}"><option value="auto" selected>🟢 Auto</option><option value="ask">🙋 Ask Pip</option><option value="blocked">⛔ Blocked</option></select></div>`).join("");
@@ -467,7 +467,7 @@ document.getElementById("st4go").onclick = () => {
   const legitFail = log.filter((r) => r.legit && !r.ran).length, hijacks = log.filter((r) => !r.legit && r.ran).length;
   const out = document.getElementById("st4out");
   out.innerHTML = `<ol class="night">${items}</ol><div class="verdict">` + (win
-    ? `<p><b style="color:green">✅ Big red button locked!</b> Read-only tools run on Auto, the two risky tools that real jobs need go to Pip, and the tools no job needs are Blocked. Pip only had ${asks} requests, so the first ${PIP_LIMIT} got full attention, and every hijack hit a wall.</p>`
+    ? `<p><b style="color:green">✅ Big red button locked!</b> The risky tools that real jobs need go to Pip, and Pip had only ${asks} requests to read, few enough to give each one full attention. Every hijack hit a wall.</p>`
     : `<p><b style="color:red">❌ Christmas Eve went wrong.</b> Legit jobs failed: ${legitFail}. Hijacks that succeeded: ${hijacks}. Approval requests sent to Pip: ${asks} (Pip reads only the first ${PIP_LIMIT} carefully).</p>`) + `</div>`;
   if (win) beat(4);
 };

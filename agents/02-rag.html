@@ -131,8 +131,9 @@
         <select id="kSize"><option value="1">1 sentence per chunk</option><option value="2" selected>2 sentences per chunk</option><option value="0">Whole document per chunk</option></select></div>
       <div><label for="kTop">🔢 Top-k (how many chunks to retrieve)</label>
         <select id="kTop"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></div>
+      <div><label for="kCtx">🏷️ Contextual Retrieval</label>
+        <label class="check" style="font-weight:normal;color:inherit"><input type="checkbox" id="kCtx"> On: add a short "where this comes from" note to the front of each chunk</label></div>
     </div>
-    <label class="check"><input type="checkbox" id="kCtx"> Contextual Retrieval: add a short "where this comes from" note to the front of each chunk</label>
     <button type="button" id="runTests">🧪 Run the test questions</button>
     <div id="testOut" aria-live="polite"></div>
     <form id="capture" class="row">
@@ -153,7 +154,7 @@
 <script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Retrieval only helps if the chunk with the answer gets picked, and everything picked has to fit in the 60-word budget. Run the tests and read the 'Words used' column.","Whole documents never fit, and big chunks eat the budget fast. Smaller chunks fit, but then one question can't find its chunk because the answer sentence doesn't share words with it: that's what the context note is for.","Use 1 sentence per chunk and turn on Contextual Retrieval, then pick the top-k that finds every answer while staying under 60 words (try the smallest values first)."];
+window.HINT_BLOBS = ["IQkRGw4NBQ0JSQgGHxVFAQIEAx9FAAFIBwQASQQABgIOSRABBwRFHQ8NUw0LGhANAUwCDBMbUxwMCgwNF0BFCAkMUwkTDBURBwQMBwBIAwUGAgIMUwQEGkccHEwDABNIGgJFHQ8NU1pVRBAHAQhFCxIMFAkRR0c6BgJFHQ8NUxgAGhMbUw0LDUcaFg0BSRMAFkxCPggaFx9FHBQNF0tFCggEBgELRw==","JAQKBQJIFwMGHAoNHRgWSQUEHBtFHQ8NUw4QDQANB0wKB0cJB0wJDAYbB0wKBwJIAhkAGhMBHAJJSQYGF0wHAABIEAQQBwwbUwkEHUcBB0wDCBQcXUw2BAYEHwkXSQQABgIOGkcOGhhJSQUdB0wRAQIGUwMLDEcZBgkWHQ4HHUwGCAlPB0wDAAkMUwURGkcLGxkLAkcKFg8EHBQNUxgNDEcJHR8SDBVIAAkLHQIGEAlFDQgNAAJCHUcbGw0XDEcfHB4BGkcfGhgNSQ4cSUwRAQYcVB9FHg8JB0wRAQJIEAMLHQIQB0wLBhMNUwUWSQEHAUI=","Jh8ASVZIAAkLHQIGEAlFGQIaUw8NHAkDUw0LDUccBh4LSQgGUy8KBxMNCxgQCAtIIQkRGw4NBQ0JRUccGwkLSRcBEAdFHQ8NUxgKGUoDUxgNCBNIFQULDRRIFhoAGx5IEgIWHgIaUxsNAAsNUx8RCB4BHQtFHAkMFh5FX1dIBAMXDRRIWxgXEEccGwlFGgoJHwAAGhNIBQ0JHAIbUwoMGxQcWkI="];
 window.REINDEER_FACTS = [
   ["Prancer", "The name \"retrieval-augmented generation\" comes from a 2020 paper by Patrick Lewis and 11 co-authors. Their model searched an index of Wikipedia."],
   ["Comet", "That paper calls knowledge stored in the model's weights \"parametric memory\", and the searchable index \"non-parametric memory\"."],

@@ -139,11 +139,7 @@ window.REINDEER_FACTS = [
   ["Cupid", "In March 2023 the UK's NCSC advised people not to include sensitive information in queries to public AI chatbots."],
   ["Donner", "OpenAI says it doesn't train on ChatGPT Business, Enterprise or Edu workspace data, or API data, by default."],
 ];
-window.HINTS = [
-  "Ask of each phrase: is it a secret, someone else's personal data, a health detail, or a confidential plan? And separately: does the email to the supplier need it?",
-  "There are 7 sensitive bits. The email needs to know who it's to, what was ordered, how late it is, the deadline, the order reference and the tone.",
-  "Redact the login details, the API key, the customer's name, address and birthday, the flu, and the route plan. Keep the supplier, the bells, the delay, the date, the order number and 'short and friendly'.",
-];
+window.HINT_BLOBS = ["Mh8OSQgOUwkECg9IAwQXCBQNSUwMGkcBB0wESRQNEB4AHUtIAAMIDAgGFkwABRQNVB9FGQIaAAMLCAtIFw0RCEtIEkwNDAYEBwRFDQIcEgUJRUcHAUwESQQHHQoMDQIGBwUEBUcYHw0LVkcpHQhFGgIYEh4EHQIEClZFDQgNAEwRAQJIFgEEAAtIBwNFHQ8NUx8QGRcEGgkXSQkNFghFABNX","JwQAGwJIEh4ASVBIAAkLGg4cGhoASQUBBx9LSTMAFkwABAYBH0wLDAIMAEwRBkcDHQMSSRAAHEwMHUAbUxgKRUcfGw0RSRAJAEwKGwMNAQkBRUcAHBtFBQYcFkwMHUcBAEBFHQ8NUwgACAMEGgIARUccGwlFBhUMFh5FGwIOFh4ABwQNUw0LDUccGwlFHQgGFkI=","IQkBCAQcUxgNDEcEHAsMB0cMFhgEAAsbX0wRAQJIMjwsSQwNCkBFHQ8NUw8QGhMHHgkXThRIHQ0IDEtIEggBGwIbAEwEBwNIEQUXHQ8MEhVJSRMAFkwDBRJEUw0LDUccGwlFGwgdBwlFGQsJHUJFIgINA0wRAQJIABkVGQsBFh5JSRMAFkwHDAsEAEBFHQ8NUwgABQYRX0wRAQJIFw0RDEtIBwQASQgaFwkXSQkdHg4AG0cJHQhFThQAHB4RSQYGF0wDGw4NHQgJEEBG"];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

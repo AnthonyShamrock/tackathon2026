@@ -143,11 +143,7 @@ window.REINDEER_FACTS = [
   ["Cupid", "The C2PA, the group behind Content Credentials, was founded in February 2021 by Adobe, Arm, the BBC, Intel, Microsoft and Truepic."],
   ["Donner", "Google says SynthID text watermarks are weaker on factual answers, because there are fewer good word choices to nudge."],
 ];
-window.HINTS = [
-  "You're the generator and you know the key, so aim for green words. The z-score needs lots of green: far more than the 1 in 4 that luck gives you.",
-  "Work left to right. At each step, try the options and keep one that turns green. Changing a word can recolour the word after it, so fix earlier words first.",
-  "You need at least 9 green words out of 12: z = (9 - 3) / 1.5 = 4. If no option is green at some step, go back one step and pick a different green word there.",
-];
+window.HINT_BLOBS = ["KgMQThUNUxgNDEcPFgIAGwYcHB5FCAkMUxUKHEcDHQMSSRMAFkwODB5EUx8KSQYBHkwDBhVIFB4ADAlIBAMXDRRGUzgNDEcSXh8GBhUNUwIADAMbUwAKHRRIHApFDhUNFgJfSQEJAUwIBhUNUxgNCAlIBwQASVZIGgJFXUccGw0RSQsdEAdFDg4eFh9FEAgdXQ==","JAMXAkcEFgoRSRMHUx4MDg8cXUwkHUcNEg8NSRQcFhxJSRMaCkwRAQJIHBwRAAgGAEwEBwNIGAkAGUcHHQlFHQ8JB0wRHBUGAEwCGwINHUJFKg8JHQsMBwBIEkwSBhUMUw8EB0caFg8KBQgdAUwRAQJIBAMXDUcJFRgAG0cBB0BFGghIFQUdSQIJAQAMDBVIBAMXDRRIFQUXGhNG","KgMQSQkNFghFCBNIHwkEGhNISkwCGwINHUwSBhUMAEwKHBNIHApFWFVSUxZFVEdASkxISVRBU0NFWEldU1FFXUlIOgpFBwhIHBwRAAgGUwUWSQAaFgkLSQYcUx8KBAJIABgAGUtIFANFCwYLGEwKBwJIABgAGUcJHQhFGQ4LGEwESQMBFQoAGwIGB0wCGwINHUwSBhUMUxgNDBUNXQ=="];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

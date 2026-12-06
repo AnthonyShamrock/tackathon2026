@@ -64,7 +64,6 @@
     <p>SleighGPT's help desk will answer six questions from an elf today. Every turn, the app sends the blocks below, top to bottom, plus the chat so far. Arrange them, choose where the cache breakpoint goes, and watch the bill for all six turns change.</p>
     <p class="note">🤖 This SleighGPT is a pretend bot made of simple rules, so it runs in your browser and costs nothing. Prices are in made-up <b>carrot coins</b>, but the ratios match Anthropic's price list as of late 2026: per 1,000 tokens, normal input 1 coin, output 5 coins, cache write 1.25 coins, cache read 0.1 coin. This demo's minimum cacheable size is 1,024 tokens.</p>
     <ol class="stack" id="stack" aria-label="Prompt blocks, sent top to bottom"></ol>
-    <p><label><input type="checkbox" id="summ"> ✂️ Summarize old turns: before turn 4, a helper squeezes turns 1 to 3 into a 150-token summary. (The helper's own call is billed too: it reads those turns and writes the summary.)</label></p>
     <div class="meter" id="meter" aria-live="polite"></div>
   </section>
 
@@ -133,7 +132,7 @@
 <script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Every turn resends everything. Find the biggest thing that never changes and stop paying full price for it, without throwing it away: the bot needs it to answer.","A cache only hits if everything above the breakpoint is identical every turn, and too-small chunks can't be cached. Anything that changes each turn must sit below the line. And the old chat keeps growing too.","Put the rules and the handbook at the top, the breakpoint right after them, and today's date below the line. Keep all three switched on, turn on Summarize old turns, then type the meter's total."];
+window.HINT_BLOBS = ["NhoAGx5IBxkXB0caFh8ABwMbUwkTDBURBwQMBwBGUyoMBwNIBwQASQUBFAsAGhNIBwQMBwBIBwQEHUcGFhoAG0cLGw0LDgIbUw0LDUcbBwMVSRcJCgULDkcOBgAJSRcaGg8ASQEHAUwMHUtIBAURAQgdB0wRARUHBAULDkcBB0wEHgYRSUwRAQJIEQMRSQkNFggWSQ4cUxgKSQYGABsAG0k=","MkwGCAQAFkwKBwsRUwQMHRRIGgpFDBENARURAQ4GFEwECwgeFkwRAQJIER4ACAwYHAULHUcBAEwMDQIGBwUGCAtIFhoAGx5IBxkXB0tIEgIBSRMHHEEWBAYEH0wGARIGGB9FCgYGVBhFCwJIEA0GAQIMXUwkBx4cGwULDkccGw0RSQQAEgICDBRIFg0GAUccBh4LSQodABhFGg4cUw4ABQgfUxgNDEcEGgIAR0cpHQhFHQ8NUwMJDUcLGw0RSQwNFhwWSQAaHBsMBwBIBwMKRw==","IxkRSRMAFkwXHAsNAEwEBwNIBwQASQ8JHQgHBggDUw0RSRMAFkwRBhdEUxgNDEcKAQkEAhcHGgIRSRUBFAQRSQYOBwkXSRMAFgFJSQYGF0wRBgMJCksWSQMJBwlFCwIEHBtFHQ8NUwAMBwJGUycADBdIEgAJSRMAAQkASRQfGhgGAQIMUwMLRUccBh4LSQgGUz8QBAoJAQUfDEcHHwhFHRIaHR9JSRMAFgJFHR4YFkwRAQJIHgkRDBVPAEwRBhMJH0I="];
 window.REINDEER_FACTS = [
   ["Dasher", "On Anthropic's current models, an output token costs about 5 times as much as an input token (as of late 2026)."],
   ["Vixen", "Reading from Anthropic's prompt cache costs about a tenth of the normal input price on most models, and the newest ones charge even less."],
@@ -150,9 +149,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const RATE = { in: 1000, out: 5000, write: 1250, read: 100 };
 const MIN_CACHE = 1024, BUDGET = 90, TURNS = 6, Q_TOK = 50, A_TOK = 800, SUM_TOK = 150;
 const BLOCKS = {
-  rules: { label: "📜 Help-desk rules", tok: 2000, note: "same every turn: answer only from the handbook; if it isn't there, say so" },
-  book: { label: "📚 The 40-page Reindeer Handbook", tok: 30000, note: "same every turn" },
-  date: { label: "📅 Today's date and time", tok: 20, note: "changes every turn (the clock ticks)", changes: true },
+  rules: { label: "📜 Help-desk rules", tok: 2000, note: "same every turn: answer only from the handbook; if it isn't there, say so", wrong: "Without the rules, SleighGPT stops saying \"I don't know\" and invents an answer: \"Santa's favourite cookie is gingerbread!\"" },
+  book: { label: "📚 The 40-page Reindeer Handbook", tok: 30000, note: "same every turn", wrong: "Without the handbook, SleighGPT guesses the handbook answers: \"Each reindeer gets about 5 carrots a day.\" (The handbook says 12.)" },
+  date: { label: "📅 Today's date and time", tok: 20, note: "changes every turn (the clock ticks)", changes: true, wrong: "Without today's date, SleighGPT can't count the days to launch: \"About 30 days, I think?\"" },
 };
 const QA = [
   ["How many carrots does each reindeer get per day?", "12 carrots a day (Handbook section 3)."],
@@ -228,7 +227,8 @@ function render(focusSel) {
       </span></div></li>`;
     if (state.bp === id) html += `<li class="cutline" aria-hidden="true">✂️ cache breakpoint: everything above this line is cached</li>`;
   });
-  html += `<li class="blk"><b>4. 💬 The chat so far + the new question</b> <small>always last; grows every turn (about ${fmt(Q_TOK)} tokens per question, ${fmt(A_TOK)} per answer)</small></li>`;
+  html += `<li class="blk"><b>4. 💬 The chat so far + the new question</b> <small>always last; grows every turn (about ${fmt(Q_TOK)} tokens per question, ${fmt(A_TOK)} per answer)</small>
+    <label><input type="checkbox" id="summ"${state.summ ? " checked" : ""}> ✂️ Summarize old turns: before turn 4, a helper squeezes turns 1 to 3 into a 150-token summary. (The helper's own call is billed too: it reads those turns and writes the summary.)</label></li>`;
   html += `<li><label><input type="radio" name="bp" value="none"${state.bp === "none" ? " checked" : ""}> 🚫 No cache breakpoint</label></li>`;
   $("stack").innerHTML = html;
 
@@ -240,6 +240,7 @@ function render(focusSel) {
   const outTok = sum("out") + sum("extraOut"), plainTok = sum("plain") + sum("extraIn");
   $("meter").innerHTML = `<p class="total">🪙 Total for 6 turns: ${coins(r.total)} carrot coins <small>(budget ${BUDGET})</small></p>
     <p>${cacheNote}</p>
+    ${state.order.filter((id) => !state.on[id]).map((id) => `<p><b style="color:#b00000">⚠️ Wrong answers:</b> ${esc(BLOCKS[id].wrong)}</p>`).join("")}
     <ul>${r.turns.map((x) => `<li>Turn ${x.t}: ${fmt(x.plain + x.write + x.read)} tokens sent${x.write ? `, ${fmt(x.write)} written to cache` : ""}${x.read ? `, ${fmt(x.read)} read from cache` : ""}; ${fmt(x.out)} written back${x.extraOut ? `; plus the summary helper (${fmt(x.extraIn)} in, ${fmt(x.extraOut)} out)` : ""} = <b>${coins(x.cost)}</b></li>`).join("")}</ul>
     <p>Where the coins went: normal input ${fmt(plainTok)} tokens = ${coins(mc(plainTok, "in"))} • cache writes ${fmt(sum("write"))} = ${coins(mc(sum("write"), "write"))} • cache reads ${fmt(sum("read"))} = ${coins(mc(sum("read"), "read"))} • output ${fmt(outTok)} = ${coins(mc(outTok, "out"))}</p>`;
   if (focusSel) { const el = $("stack").querySelector(focusSel); if (el && !el.disabled) el.focus(); }
@@ -254,10 +255,10 @@ $("stack").addEventListener("click", (e) => {
   render(`button[data-mv="${id}"][data-d="${d}"]`);
 });
 $("stack").addEventListener("change", (e) => {
-  if (e.target.dataset.on) { state.on[e.target.dataset.on] = e.target.checked; render(`input[data-on="${e.target.dataset.on}"]`); }
+  if (e.target.id === "summ") { state.summ = e.target.checked; render("#summ"); }
+  else if (e.target.dataset.on) { state.on[e.target.dataset.on] = e.target.checked; render(`input[data-on="${e.target.dataset.on}"]`); }
   else if (e.target.name === "bp") { state.bp = e.target.value; render(`input[name="bp"][value="${state.bp}"]`); }
 });
-$("summ").addEventListener("change", (e) => { state.summ = e.target.checked; render(); });
 
 $("runBtn").onclick = () => {
   const r = simulate(state);

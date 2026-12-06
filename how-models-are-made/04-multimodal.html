@@ -150,11 +150,7 @@ window.REINDEER_FACTS = [
   ["Cupid", "Anthropic's docs: Claude sees images as 28x28-pixel patches, so a 1000x1000 image costs 1,296 visual tokens."],
   ["Rudolph", "That 32x32 Rudolph in the demo is exactly 1,024 pixels. With 1-pixel patches, that's 1,024 tokens for one tiny reindeer."],
 ];
-window.HINTS = [
-  "With padding, the number of tokens is ⌈32 / patch size⌉ squared. Which patch sizes give exactly 16? Then watch the pink outline around the nose.",
-  "Patch sizes 8, 9 and 10 all round up to a 4 by 4 grid; only one keeps the 2 by 2 nose in a single patch. For the photo, use the same formula: ⌈224 / patch size⌉ patches per side, squared.",
-  "The nose covers rows 9 and 10 and columns 23 and 24; only patch size 9 puts no border through it. 224 / 9 is about 24.9, which rounds up to 25 patches per side, so square 25, keep the slider on 9 and press the button.",
-];
+window.HINT_BLOBS = ["JAURAUcYEggBAAkPX0wRAQJIHRkICwIaUwMDSRMHGAkLGkcBAEyH5e9bQUxKSRcJBw8NSRQBCQmH5e5IAB0QCBUNF0JFPg8BEARFGQYcEARFGg4SFh9FDg4eFkwAEQYLBwAcSVZeTEwxAQIGUxsEHQQAUxgNDEcYGgIOSQgdBwAMBwJIEh4KHAkMUxgNDEcGHB8ARw==","Iw0RCg9IAAUfDBRIS0BFUEcJHQhFWFdIEgAJSRUHBgIBSRIYUxgKSQZIR0wHEEdcUwsXAANTUwMLBR5IHAIASQwNFhwWSRMAFkxXSQURU15FBwgbFkwMB0cJUx8MBwAEFkwVCBMLG0JFLwgaUxgNDEcYGwMRBktIBh8ASRMAFkwWCAoNUwoKGwodHw1fSYXk+15XXUdHUxwEHQQAUx8MEwKK/+VFGQYcEAQAGkcYFh5FGg4MFkBFGhYdEh4ADUk=","JwQASQkHAAlFCggeFh4WSRUHBB9FUEcJHQhFWFdIEgIBSQQHHxkIBxRIQV9FCAkMU15RUkcHHQAcSRcJBw8NSRQBCQlFUEcYBhgWSQkHUw4KGwMNAUwRARUHBgsNSQ4cXUxXW1NIXExcSQ4bUw0HBhIcU15RR15EUxsNAAQAUx4KHAkMAEwQGUccHExXXEcYEhgGAQIbUxwAG0cbGggARUcbHEwWGBIJAQlFW1JEUwcADBdIBwQASRQEGggAG0cHHUxcSQYGF0wVGwIbAEwRAQJIERkRHQgGXQ=="];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

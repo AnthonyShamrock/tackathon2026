@@ -21,6 +21,16 @@
   .an .op { font-weight: bold; font-size: 1.3rem; }
   table.nn { border-collapse: collapse; margin: 6px 0; }
   table.nn td, table.nn th { border: 1px solid #999; padding: 3px 8px; text-align: left; }
+  .pair { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 10px 0; }
+  .pair .card { border: 4px ridge #c0c0c0; background: #fff; padding: 8px; text-align: center; }
+  .pair select { font-size: 1rem; min-height: 44px; margin-bottom: 6px; }
+  .pair canvas { display: block; width: 288px; max-width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #000; }
+  .bigcount { font-size: 1.6rem; font-weight: bold; color: #b00000; text-align: center; animation: bigblink 1s steps(2) infinite; }
+  @keyframes bigblink { 50% { opacity: .2; } }
+  @media (prefers-reduced-motion: reduce) { .bigcount { animation: none; } }
+  .sim { font-size: 1.2rem; font-weight: bold; text-align: center; background: #fffde0; border: 3px double #b00000; padding: 8px; }
+  .legend { text-align: center; font-size: .9rem; }
+  .sw { display: inline-block; width: 14px; height: 14px; border: 1px solid #000; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -74,6 +84,20 @@
     <p style="font-size:.9rem">Blue arrow: B → A. Pink arrow: the same step, starting from C. ⭐ = where you land.</p>
   </section>
 
+  <section class="demo" aria-labelledby="big-h">
+    <h3 id="big-h">🤯 Demo 3: ONE WORD as a Giant Model Sees It</h3>
+    <p>Our map gives each word <b>2 numbers</b>. The biggest GPT-3 model (2020) gave every token <b>12,288</b>. Newer models are probably bigger still: Meta's Llama 3 405B (2024) uses 16,384, and most companies no longer publish the number for their top models. Below, every tiny square is one number: 96 rows of 128 squares makes 12,288.</p>
+    <p class="bigcount">12,288 NUMBERS PER WORD!!!</p>
+    <p class="legend"><span class="sw" style="background:#d00"></span> big positive &nbsp; <span class="sw" style="background:#fff"></span> near zero &nbsp; <span class="sw" style="background:#00d"></span> big negative</p>
+    <div class="pair">
+      <div class="card"><label for="wA" class="demo-label">Word A:</label><br><select id="wA"></select><canvas id="cA" width="128" height="96" role="img"></canvas></div>
+      <div class="card"><label for="wB" class="demo-label">Word B:</label><br><select id="wB"></select><canvas id="cB" width="128" height="96" role="img"></canvas></div>
+    </div>
+    <p class="sim" id="sim" aria-live="polite"></p>
+    <p>Try <b>reindeer</b> vs <b>elf</b>, then <b>reindeer</b> vs <b>spreadsheet</b>. Nobody can read meaning from any single square. But similar words make similar patterns, and the model compares whole patterns at once.</p>
+    <p class="note">🤖 These patterns are made up for this demo (random numbers mixed so related words share a pattern), not taken from a real model.</p>
+  </section>
+
   <section class="scroll">
     <h2>🤔 Why This Matters</h2>
     <p>The whole rest of the model never sees words. It only sees these vectors. Every later step (attention in Mission W7, the neural network layers from Mission W4) is just multiplying and adding these lists of numbers.</p>
@@ -116,10 +140,6 @@ a · b = a1×b1 + a2×b2 + ... (the "dot product")</pre>
     <p>The rebels intercepted a riddle that guards SleighGPT's map room:</p>
     <div class="analogy">🛷 <i>"A sled grows up into a sleigh.<br>A snowflake grows up, and then grows up <b>again</b>.<br>Where on my map does it land? Answer with my two numbers, not a word."</i></div>
     <p>Careful: SleighGPT doesn't answer with words or common sense. It answers with its map, and the map is made of numbers. Demo 2 can walk the arrow once; the second step is up to you.</p>
-    <details>
-      <summary>💡 Hint</summary>
-      <p>"grows up" is the arrow from <b>sled</b> to <b>sleigh</b>: sleigh - sled. Growing up twice means adding that same arrow two times to the snowflake's vector. Don't snap to the nearest word in the middle: words are just labels near points.</p>
-    </details>
     <form id="riddleForm" class="row">
       <label for="riddleIn" class="demo-label">It lands at (x, y):</label>
       <input type="text" id="riddleIn" autocomplete="off" placeholder="e.g. 1.2, -3.4" style="max-width:220px">
@@ -144,7 +164,7 @@ a · b = a1×b1 + a2×b2 + ... (the "dot product")</pre>
 <script src="../js/eggs.js"></script>
 <script src="../js/hints.js"></script>
 <script>
-window.HINTS = ["Meaning on the map is a direction. 'Grows up' is the arrow you walk from sled to sleigh, and 'grows up again' means walking that same arrow a second time.","Click sled and sleigh in Demo 1 to read their vectors and work out the arrow (sleigh minus sled). Demo 2 with A = sleigh, B = sled, C = snowflake shows the first step as '= [x, y]'. Add the arrow to those numbers, not to the nearest word.","The arrow is about [3.1, 1.1]. Take the first landing point Demo 2 prints and add 3.1 to x and 1.1 to y. Type the two numbers, like 1.2, -3.4."];
+window.HINT_BLOBS = ["PgkEBw4GFEwKB0ccGwlFBAYYUwUWSQZIFwUXDAQcGgMLR0dPNB4KHhRIBhxCSQ4bUxgNDEcJAR4KHkcRHBlFHgYEGEwDGwgFUx8JDANIBwNFGgsNGgsNRUcJHQhFTgAaHBsWSRIYUw0CCA4GVEwIDAYGAEwSCAsDGgICSRMAEhhFGgYFFkwEGxUHBEwESRQNEAMLDUccGgEARw==","MAAMCgxIAAAADUcJHQhFGgsNGgsNSQ4GUygABAhIQkwRBkcaFg0BSRMAFgUXSRENEBgKGxRIEgIBSRAHAQdFBhIcUxgNDEcJAR4KHkdAAAAAAAAAUwEMBxIbUx8JDANBXUwhDAoHU15FHg4cG0wkSVpIAAAAAAAAX0wnSVpIAAAADUtIMExYSRQGHBsDBQYDFkwWAQgfAEwRAQJIFQUXGhNIABgAGUcJAExCVEczC0BFEDpPXUwkDQNIBwQASQYaAQMSSRMHUxgNBhQNUwIQBAUNAR9JSQkHB0wRBkccGwlFBwIJAQkWHUcfHB4BRw==","JwQASQYaAQMSSQ4bUw0HBhIcUzdWR1ZEU11LWDpGUzgEAgJIBwQASQEBAR8RSQsJHQgMBwBIAwMMBxNINwkIBkdaUxwXAAkcAEwEBwNIEggBSVRGQkwRBkcQUw0LDUdZXV1FHQhICkJFPR4YFkwRAQJIBxsKSQkdHg4AGxREUwAMAgJIQkJXRUdFQEJRRw=="];
 // Hand-made 2D embeddings. The small -> big step is about (+3.1, +1.0) in every group.
 const W = {
   calf: [-8.2, 5.1], reindeer: [-5.1, 6.0], rudolph: [-4.2, 7.6], dasher: [-6.0, 8.4], antlers: [-8.4, 7.4],
@@ -256,6 +276,63 @@ document.getElementById("riddleForm").onsubmit = (e) => {
     box.innerHTML = `<p><b style="color:red">❌ Not quite.</b> Type two numbers, like <code>1.2, -3.4</code>. Find the "grows up" arrow (sleigh minus sled), add it to the snowflake's vector, then add it again. Keep the exact numbers the whole way: don't swap in the nearest word halfway.</p>`;
   }
 };
+</script>
+<script>
+// Demo 3: a fake 12,288-number embedding per word, drawn as a 128 x 96 heatmap
+(() => {
+  const W = 128, H = 96, DIMS = W * H;
+  // mulberry32: deterministic pseudo-random numbers from a seed
+  const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
+  // roughly bell-shaped noise, smoothed along each row so patterns look like blobs, not static
+  function base(name) {
+    const r = rng(hash(name)), v = new Float32Array(DIMS);
+    for (let i = 0; i < DIMS; i++) v[i] = r() + r() + r() - 1.5;
+    for (let i = 1; i < DIMS; i++) if (i % W) v[i] = 0.6 * v[i - 1] + 0.4 * v[i];
+    return v;
+  }
+  // each word = a mix of shared theme patterns plus its own noise
+  const THEMES = { christmas: base("christmas"), animal: base("animal"), food: base("food"), office: base("office"), villain: base("villain") };
+  const WORDS = {
+    reindeer: { christmas: .7, animal: .6 },
+    sleigh: { christmas: .8 },
+    elf: { christmas: .7, animal: .2 },
+    cookie: { christmas: .4, food: .7 },
+    carrot: { food: .7, animal: .3 },
+    Krampus: { christmas: .4, villain: .8 },
+    spreadsheet: { office: .9 },
+  };
+  const vec = {};
+  for (const [w, mix] of Object.entries(WORDS)) {
+    const own = base(w), v = new Float32Array(DIMS);
+    for (let i = 0; i < DIMS; i++) { v[i] = 0.45 * own[i]; for (const [t, k] of Object.entries(mix)) v[i] += k * THEMES[t][i]; }
+    vec[w] = v;
+  }
+  const cos = (a, b) => { let d = 0, x = 0, y = 0; for (let i = 0; i < DIMS; i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; } return d / Math.sqrt(x * y); };
+  function paint(id, word) {
+    const cv = document.getElementById(id), ctx = cv.getContext("2d"), img = ctx.createImageData(W, H), v = vec[word];
+    for (let i = 0; i < DIMS; i++) {
+      const s = Math.max(-1, Math.min(1, v[i] / 0.8)), p = i * 4;
+      img.data[p] = s > 0 ? 255 : (255 * (1 + s) * 0.85) | 0;
+      img.data[p + 1] = Math.round(255 * (1 - Math.abs(s)));
+      img.data[p + 2] = s < 0 ? 255 : (255 * (1 - s) * 0.85) | 0;
+      img.data[p + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    cv.setAttribute("aria-label", `Heatmap of 12,288 made-up numbers for ${word}`);
+  }
+  const A = document.getElementById("wA"), B = document.getElementById("wB");
+  A.innerHTML = B.innerHTML = Object.keys(WORDS).map((w) => `<option>${w}</option>`).join("");
+  A.value = "reindeer"; B.value = "elf";
+  function draw() {
+    paint("cA", A.value); paint("cB", B.value);
+    const c = cos(vec[A.value], vec[B.value]);
+    const label = c > 0.8 ? "Same word, or nearly!" : c > 0.5 ? "Close cousins 🦌" : c > 0.2 ? "Distant relatives" : "Strangers 🤷";
+    document.getElementById("sim").textContent = `🧭 Pattern match (cosine similarity): ${Math.round(c * 100)}%. ${label}`;
+  }
+  A.onchange = B.onchange = draw;
+  draw();
+})();
 </script>
 </body>
 </html>
