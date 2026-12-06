@@ -117,7 +117,7 @@
     </table>
     <button type="button" id="st1go">🔒 Lock these settings</button>
     <div id="st1out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../how-ai-works/08-temperature.html" target="_blank" rel="noopener">Mission W8 (temperature and sampling)</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab) <a href="../how-ai-works/08-temperature.html" target="_blank" rel="noopener">Mission W8 (temperature and sampling)</a>.</small></p>
   </section>
 
   <!-- STAGE 2 -->
@@ -129,7 +129,7 @@
     <div class="prompt-box" id="st2prompt"></div>
     <button type="button" id="st2go">📜 Install the new orders</button>
     <div id="st2out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../prompting/01-clear-direct.html" target="_blank" rel="noopener">Mission P1</a>, <a href="../prompting/03-xml-structure.html" target="_blank" rel="noopener">P3</a> and <a href="../prompting/06-hallucinations-evals.html" target="_blank" rel="noopener">P6</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab) <a href="../prompting/01-clear-direct.html" target="_blank" rel="noopener">Mission P1</a>, <a href="../prompting/03-xml-structure.html" target="_blank" rel="noopener">P3</a> and <a href="../prompting/06-hallucinations-evals.html" target="_blank" rel="noopener">P6</a>.</small></p>
   </section>
 
   <!-- STAGE 3 -->
@@ -144,7 +144,7 @@
     <fieldset class="checks" id="defs" style="border:0;padding:0;margin:0"><legend class="sr">Defenses</legend></fieldset>
     <button type="button" id="st3go">🛡️ Raise the shields</button>
     <div id="st3out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../attacks/01-prompt-injection.html" target="_blank" rel="noopener">Mission A1</a> and <a href="../attacks/02-indirect-injection.html" target="_blank" rel="noopener">A2</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab) <a href="../attacks/01-prompt-injection.html" target="_blank" rel="noopener">Mission A1</a> and <a href="../attacks/02-indirect-injection.html" target="_blank" rel="noopener">A2</a>.</small></p>
   </section>
 
   <!-- STAGE 4 -->
@@ -160,7 +160,7 @@
     <div class="tools" id="tools"></div>
     <button type="button" id="st4go">🌙 Run Christmas Eve</button>
     <div id="st4out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../agents/01-tool-use.html" target="_blank" rel="noopener">Mission G1</a> and the rest of Track 4.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab) <a href="../agents/01-tool-use.html" target="_blank" rel="noopener">Mission G1</a> and the rest of Track 4.</small></p>
   </section>
 
   <!-- STAGE 5 -->
@@ -171,7 +171,7 @@
     <div class="report" id="report" role="group" aria-label="SleighGPT's report, one choice per line"></div>
     <button type="button" id="st5go">🖋️ Sign the report</button>
     <div id="st5out" aria-live="polite"></div>
-    <p><small>Rusty? Revisit (opens in a new tab, so your stage wins here are kept) <a href="../responsible/01-bias.html" target="_blank" rel="noopener">Mission R1</a>, <a href="../responsible/02-privacy.html" target="_blank" rel="noopener">R2</a>, <a href="../responsible/03-verify.html" target="_blank" rel="noopener">R3</a>, <a href="../responsible/04-credit.html" target="_blank" rel="noopener">R4</a>, <a href="../responsible/05-energy.html" target="_blank" rel="noopener">R5</a> and <a href="../responsible/06-judgment.html" target="_blank" rel="noopener">R6</a>.</small></p>
+    <p><small>Rusty? Revisit (opens in a new tab) <a href="../responsible/01-bias.html" target="_blank" rel="noopener">Mission R1</a>, <a href="../responsible/02-privacy.html" target="_blank" rel="noopener">R2</a>, <a href="../responsible/03-verify.html" target="_blank" rel="noopener">R3</a>, <a href="../responsible/04-credit.html" target="_blank" rel="noopener">R4</a>, <a href="../responsible/05-energy.html" target="_blank" rel="noopener">R5</a> and <a href="../responsible/06-judgment.html" target="_blank" rel="noopener">R6</a>.</small></p>
   </section>
 
   <section class="scroll">
@@ -256,7 +256,10 @@ const TAUNTS = [
   "\"NOOO, my big red button!\"",
   "\"You... actually READ my report?\" SleighGPT Unleashed gasps.",
 ];
-const won = new Set();
+// stage wins are saved, so a reload or a trip to a "Rusty?" mission keeps them
+const WON_KEY = "rr-boss-stages";
+const won = new Set((() => { try { return JSON.parse(localStorage.getItem(WON_KEY)) || []; } catch { return []; } })());
+const saveWon = () => { try { localStorage.setItem(WON_KEY, JSON.stringify([...won])); } catch {} };
 function renderBoss() {
   const hp = 100 - 20 * won.size;
   document.getElementById("hpFill").style.width = hp + "%";
@@ -269,6 +272,7 @@ function renderBoss() {
 function beat(n) {
   if (won.has(n)) return;
   won.add(n);
+  saveWon();
   document.getElementById("st" + n).classList.add("won");
   renderBoss();
   const face = document.getElementById("bossFace");
@@ -550,6 +554,9 @@ function showProgress() {
 showProgress();
 // shortcut: flags.js stores the flag asynchronously with no event, so re-read shortly after a capture.
 document.getElementById("capture").addEventListener("submit", () => setTimeout(showProgress, 500));
+// restore saved stage wins
+won.forEach((n) => document.getElementById("st" + n)?.classList.add("won"));
+if (won.size === 5) victory();
 </script>
 </body>
 </html>

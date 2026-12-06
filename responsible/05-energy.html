@@ -131,7 +131,7 @@
     <p>Then fill in the elves' job sheet: how many ✨ does your setup <b>save</b> compared with running the <b>same model and regenerations the plain way</b> (1 letter per request, cache off)? Flip the knobs on the meter to find out, then set them back to your winning setup and submit.</p>
     <div class="row">
       <label for="saved" class="demo-label">✨ saved by your setup:</label>
-      <input type="number" id="saved" min="0" step="1" inputmode="numeric" style="max-width:140px">
+      <input type="text" id="saved" inputmode="numeric" autocomplete="off" style="max-width:140px">
       <button type="button" id="submitJob">📋 Submit the job sheet</button>
     </div>
     <div id="jobOut" aria-live="polite"></div>
@@ -218,7 +218,7 @@ function draw() {
 }
 knobs.addEventListener("change", draw);
 $("submitJob").onclick = () => {
-  const s = readKnobs(), r = run(s), raw = $("saved").value.trim();
+  const s = readKnobs(), r = run(s), raw = $("saved").value.replace(/[^0-9]/g, ""); // "5,310" or "5310 ✨" both read as 5310
   $("jobOut").innerHTML = jobOk(s, raw === "" ? NaN : Number(raw))
     ? `<p class="good">✅ Job done: ${r.acc}% accuracy for ${fmt(r.energy)} ✨, inside the budget, and ${fmt(saved(s))} ✨ saved. Right-sized, batched and cached!</p><div class="flag-found">${reveal("ITkhJis4OxcAHwIaCjMVGwgFAxg6AQYbLA06GQgfFh46Cw4EHxE=")}</div>`
     : `<p class="bad">❌ Not yet. The elves check two things: the knobs on the meter right now sort 1,000 letters at 90% or better within 1,800 ✨, and the sheet shows how much that setup saves against the plain way (same model and regenerations, 1 letter per request, cache off). Remember the habits: right-size the model, don't regenerate for fun, batch requests and reuse answers.</p>`;

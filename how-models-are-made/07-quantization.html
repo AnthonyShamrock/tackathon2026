@@ -194,7 +194,7 @@ function simulate(b1, b2, keep) {
 function solved(b1, b2, keep, qText) {
   const r = simulate(b1, b2, keep);
   const t = String(qText).trim();
-  return r.mem <= BUDGET && r.kept >= BAR && /^[+-]?\d+$/.test(t) && +t === qOf(ASK.w, ASK.rest, ASK.bits);
+  return r.mem <= BUDGET && r.kept >= BAR && t !== "" && +t === qOf(ASK.w, ASK.rest, ASK.bits);
 }
 // ---- logic end
 

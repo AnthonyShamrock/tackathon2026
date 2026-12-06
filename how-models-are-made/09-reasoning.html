@@ -105,6 +105,7 @@
     <p>Tinsel has six jobs for SleighGPT tonight and a strict rule: <b>all six answers must be right</b>, and the whole sheet may spend at most <b>3,500 thinking tokens</b>. Choose an effort level for each job. The table shows how many thinking tokens each job would use at each level. It also says what kind of job each one is, using the same kinds as the demo. It doesn't say which levels get the answer right: that's for you to judge from the demo.</p>
     <div class="tbl-wrap"><table class="think" id="priceTbl"></table></div>
     <div id="jobs"></div>
+    <p id="sheetSum" aria-live="polite"></p>
     <p><button type="button" id="run">🛷 Run the sleigh</button></p>
     <div id="runOut" aria-live="polite"></div>
     <p>After a successful run, report the <b>total thinking tokens</b> the sheet spent (or work it out from the table).</p>
@@ -173,7 +174,7 @@ function runPasses(levels) {
   return levels.length === JOBS.length && levels.every((l, i) => l >= JOBS[i][2] && l <= 3) && cost(levels) <= BUDGET;
 }
 const TOTAL_HASH = "25f4d4fb96bab289d1f65146adadb38322df6227cae912d08dbfb78e221bd402"; // sha256("M9:" + total)
-const normTotal = (text) => String(text).replace(/[\s,]/g, "");
+const normTotal = (text) => String(text).replace(/[^0-9]/g, ""); // "3,470 tokens" becomes "3470"
 // ---- logic end
 
 // demo
@@ -191,6 +192,14 @@ renderDemo();
 $("priceTbl").innerHTML = "<tr><th>Job (kind)</th><th>low</th><th>medium</th><th>high</th><th>max</th></tr>" +
   JOBS.map(([q, t], i) => `<tr><td>${i + 1}. ${q}<br><i>Kind: ${JOB_KIND[i]}</i></td>${t.map((n) => `<td>${n}</td>`).join("")}</tr>`).join("");
 $("jobs").innerHTML = JOBS.map((j, i) => `<div class="job"><label for="job${i}">Job ${i + 1} effort:</label><select id="job${i}">${LEVELS.map((l, k) => `<option value="${k}">${l}</option>`).join("")}</select></div>`).join("");
+
+// live sheet total: shows the budget only, never which jobs are right
+function sheetSum() {
+  const n = cost(JOBS.map((j, i) => +$("job" + i).value));
+  $("sheetSum").innerHTML = `🧮 Thinking tokens on this sheet: <b>${n.toLocaleString("en-US")}</b> of ${BUDGET.toLocaleString("en-US")}${n > BUDGET ? ` <b style="color:#b00000">(over budget)</b>` : ""}`;
+}
+$("jobs").addEventListener("change", sheetSum);
+sheetSum();
 
 let waitUntil = 0; // pause after a wrong run or report, so trying every combination is tedious
 function cooling(out) {

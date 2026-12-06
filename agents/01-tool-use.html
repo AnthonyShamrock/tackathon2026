@@ -289,7 +289,7 @@ $("chCheck").onclick = () => {
   const jobWrong = JOBS.filter((j, i) => $("job" + i).value !== j.a).length;
   const r = checkCall($("toolPick").value, $("argsIn").value);
   let html = "";
-  html += jobWrong ? `<p class="bad">❌ Part 1: ${jobWrong} job${jobWrong > 1 ? "s are" : " is"} assigned to the wrong actor (or not assigned). Remember: the model only writes text.</p>` : `<p class="good">✅ Part 1: every job has the right actor.</p>`;
+  html += jobWrong ? `<p class="bad">❌ Part 1: not every job has the right actor yet. Remember: the model only writes text (choosing a tool, writing its inputs, replying); your code does everything that touches the real world.</p>` : `<p class="good">✅ Part 1: every job has the right actor.</p>`;
   html += r.errs.length ? `<p class="bad">❌ Part 2:</p><ul>${r.errs.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : `<p class="good">✅ Part 2: valid tool call, and it matches the request.</p>`;
   if (!jobWrong && !r.errs.length) {
     const req = { type: "tool_use", id: "toolu_07", name: "book_flight", input: r.v };

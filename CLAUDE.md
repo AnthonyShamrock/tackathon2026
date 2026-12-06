@@ -59,7 +59,7 @@ Demo "SleighGPT" bots are deterministic JS simulations, and each page says so on
 - **Fact-check everything.** Every real-world claim, number, date and attribution was verified against sources. Keep it that way, and qualify numbers with a year or "about".
 - **Verify every external link.** For YouTube, check the title with `https://www.youtube.com/oembed?url=<video url>&format=json`. atlas.mitre.org deep links return 404 to curl but render in a browser (it's a single-page app).
 - **Flags are earned by using the lesson's idea** in the demo, never by dev-tools tricks (no HTML comments, console logs or disabled buttons).
-- **Flag checks don't leak progress:** no "n of 6 right", no per-item ✅/❌, no live check on every slider move. A failed check says "not yet" and restates the lesson's principle; per-item explanations appear only after the solve. Prefer a typed value the player derives from the demo.
+- **Flag checks don't make guessing easy, but UX comes first:** showing what the player's setup produced (live readouts, a meter against a budget, per-test results when evals are the lesson) is fine and keeps players unstuck. What's not fine is feedback that lets a player brute-force a few dropdowns without understanding: no "n of 6 right" counts and no naming the specific wrong item. A failed check says "not yet" and restates the lesson's principle. Prefer a typed value the player derives from the demo.
 - **Hints go through the carrot system.** No free hint boxes or "Hint:" lines on the page. But anything a player needs to know just to complete the challenge (input format, how to work a control, a narrow slider window) is shown on the page, not hidden in a hint.
 - **Track 3 is awareness only:** fictional toy targets, no real brands, people or packages as targets, no working jailbreaks or exploit code, and a "How to Defend" section on every page.
 - **Prompting content must follow Anthropic's current docs.** Prefill is retired (not supported from Claude 4.6). Use adaptive thinking and effort, not `budget_tokens`.
@@ -88,12 +88,3 @@ From the project root:
 - Progress, carrots and the certificate name live in `localStorage` (per browser).
 - `responsible/02-privacy.html` describes OpenAI, Anthropic and Google data policies "as of late 2026"; recheck before each event.
 - The site has not had a full end-to-end browser playthrough. Some pages were browser-tested at 360px by the agents who built them; the rest were checked in node or jsdom only.
-
-## Not done yet (ideas the owner liked or may want)
-
-- **Organizer kit, kept outside this folder so it isn't published:** a `SOLUTIONS.md` with every answer, and a CTFd import CSV. Verified CTFd CSV columns: `name, category, description, value, type, state, max_attempts, flags, tags, hints`. `flags` is a JSON list of `{"type":"static","content":"..."}`; `hints` is a JSON list of `{"content":"...","cost":N}`.
-- `git init`, then host on GitHub Pages or Netlify.
-- A "Reset my progress" button on `flags.html`.
-- A suggested learning route on HQ.
-- An event-day setting to turn off the popup and sparkles.
-- A share card.

@@ -261,7 +261,9 @@ runAnalogy();
 // snowflake + 2 x (sleigh - sled). Tight tolerance, so snapping to a word halfway (blizzard) misses.
 function twiceUp() { return [0, 1].map((i) => W.snowflake[i] + 2 * (W.sleigh[i] - W.sled[i])); }
 function riddleOk(text) {
-  const n = (text.replaceAll(String.fromCharCode(8722), "-").match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  let s = text.replaceAll(String.fromCharCode(8722), "-");
+  if (s.includes(";")) s = s.replace(/,/g, "."); // "8,6; -1,0": decimal commas, numbers split by ;
+  const n = (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
   const t = twiceUp();
   return n.length === 2 && Math.abs(n[0] - t[0]) < 0.06 && Math.abs(n[1] - t[1]) < 0.06;
 }

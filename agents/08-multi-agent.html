@@ -233,8 +233,11 @@ function finish(cfg, ctx, total, time, q) {
   const ok = !overflow && !q.gaps.length && !q.dups.length && !q.vague && !q.idle && !q.split && total <= C.BUDGET && time <= C.DEADLINE;
   return Object.assign({ ctx, total, time, overflow, ok }, q);
 }
-// the typed total must match the meter exactly (commas and spaces ignored)
-const sameTok = (typed, total) => { const d = String(typed).replace(/[^0-9]/g, ""); return d !== "" && Number(d) === total; };
+// the typed total must match the meter exactly (commas, spaces, "tokens" ignored; "243.5k" allowed)
+const sameTok = (typed, total) => {
+  const s = String(typed).toLowerCase().replace(/[\s,]|tokens?/g, ""), m = /^(\d+(?:\.\d+)?)(k?)$/.exec(s);
+  return !!m && Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1)) === total;
+};
 const verdict = (r, typed) => r.ok && sameTok(typed, r.total);
 // ---- logic end
 

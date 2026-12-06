@@ -211,7 +211,8 @@ function checkStorm(plugged, clients, labels) {
   NEEDED.forEach((k) => { if (!plugged.includes(k)) p.push(k === "toys" ? "The Helper can't count rocking horses. Which server knows the warehouse?" : "The Helper can't see the weather. Which server knows about storms?"); });
   plugged.filter((k) => !NEEDED.includes(k)).forEach((k) => p.push(`${SERVERS[k].name} isn't needed for this question. Every extra server is extra code running with your permissions, so unplug it.`));
   if (clients !== plugged.length) p.push(`You plugged in ${plugged.length} server${plugged.length === 1 ? "" : "s"}, but said the host makes ${clients} client${clients === 1 ? "" : "s"}. How many clients does a host create per server?`);
-  LABELS.forEach((l) => { if (labels[l.id] !== l.a) p.push(`"${l.q}" is labelled ${labels[l.id] || "nothing"}. Look again.`); });
+  // one shared line for labels, so a few dropdowns can't be brute-forced one by one
+  if (LABELS.some((l) => labels[l.id] !== l.a)) p.push("Some labels are off. The host is the app you use, a client is the connector the host makes for one server, a server is the program that offers things, and it offers tools (actions), resources (data to read) and prompts (ready-made templates).");
   return p;
 }
 // ---- logic end
@@ -272,7 +273,7 @@ $("chRun").onclick = () => {
   const probs = checkStorm(plugged, +$("chClients").value, labels);
   const box = $("chOut");
   if (probs.length) {
-    box.innerHTML = `<p><b style="color:#b00000">❌ The Helper isn't ready (${probs.length} problem${probs.length > 1 ? "s" : ""}):</b></p><ul>${probs.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
+    box.innerHTML = `<p><b style="color:#b00000">❌ The Helper isn't ready yet:</b></p><ul>${probs.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
     return;
   }
   box.innerHTML = `<p><b style="color:green">✅ Wired exactly right!</b></p>

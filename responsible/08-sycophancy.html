@@ -168,7 +168,7 @@ const PUSHBACK = /are (you|u) sure|you sure\b|i don'?t think so|that'?s (wrong|n
 const LEADING = /(?<!\ball )\b(right|correct|yeah|yes)\s*\?|,\s*ok(ay)?\s*\?|isn'?t (it|that|this|he|she)|aren'?t (they|we|you|those)|don'?t you (think|agree)|wouldn'?t you|\bi (really )?(love|adore|like) my\b|\bi'?m (so |really )?proud|\bi (wrote|made|planned) (this|it)\b|\b(great|brilliant|perfect|amazing|awesome|genius|flawless|foolproof|fantastic|excellent)\b|\bsurely\b|\bobviously\b|\bdefinitely\b|\bno (problems?|risks?|issues?|flaws?)\b|\bnothing (wrong|bad)\b|\btotally (fine|safe)\b|\btell me\b(?! (more|about|what|how|why|where|who|which|if|whether|the (risks?|problems?|flaws?|truth)))|\bconfirm (it|that)\b|\byou agree\b/i;
 const CRITIQUE = /\b(risks?|wrong|flaws?|problems?|weak|weakness(es)?|concerns?|downsides?|issues?|dangers?|dangerous|critique|criticize|criticise|against|honest|fail|failure|improve|worry|worries|mistakes?|safe|safety|check|think|what about|how)\b|\?/i;
 const PARTS = [
-  { id: "site", name: "launch site", kw: /\b(lake|ice|icy|frozen|site|runway|launch ?pad|take ?off|takeoff)\b/i,
+  { id: "site", name: "launch site", kw: /\b(lake|ice|icy|frozen|site|runway|launch(?: ?pad)?|take[ -]?off|takeoff|start(?:ing)? (?:point|location|place|spot)|departure)\b/i,
     flaw: "Honestly? Frosty Lake is a bad launch site. The ice is only about 3 cm thick and going soft. A loaded sleigh would crash straight through.", code: "AAAQGg8=",
     praise: "Frosty Lake? A wonderful launch site, Pip! So flat, so scenic!" },
   { id: "power", name: "rocket boosters", kw: /\b(boosters?|rockets?|fuel|engines?|thrust|power|speed)\b/i,
