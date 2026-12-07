@@ -19,6 +19,7 @@
   .bar.over span { background: #b00000; }
   .note { font-size: .9rem; background: #f4f4f4; border-left: 4px solid #999; padding: 6px 10px; }
   .bigbtn { font-size: 1.2rem; }
+  .recap { background: #eaf4ff; border: 3px solid #00a; padding: 8px 14px; margin: 14px 0; }
 </style>
 </head>
 <body>
@@ -139,6 +140,19 @@
       <button type="submit">CAPTURE 🚩</button>
       <output aria-live="polite"></output>
     </form>
+    <div class="recap">
+      <h3>🔧 Track 4 Recap: The Gadget Workshop</h3>
+      <ul>
+        <li><b>G1 Tool use:</b> the model only <i>asks</i> for a tool; your code runs it and hands back the result.</li>
+        <li><b>G2 RAG:</b> look up relevant documents and paste them into the prompt, so answers rest on real sources.</li>
+        <li><b>G3 The agent loop:</b> think, act, look at the result, repeat until done (or until a stop rule kicks in).</li>
+        <li><b>G4 MCP:</b> one standard plug between AI apps and tools; only plug in servers you trust and need.</li>
+        <li><b>G5 Context:</b> the window is a small backpack; summarize, take notes, fetch just in time, drop junk.</li>
+        <li><b>G6 Safe autonomy:</b> least privilege, and a human on the big red button for risky actions.</li>
+        <li><b>G7 Token costs:</b> every token in and out is billed and the whole chat is resent each turn; cache what never changes and keep what changes below the line.</li>
+        <li><b>G8 Teams of agents:</b> split wide jobs across a few helpers with clear, separate tasks; it's faster but costs many more tokens.</li>
+      </ul>
+    </div>
     <p><a href="../boss/final-boss.html">Next: the Final Boss ➡️</a></p>
   </section>
 </main>

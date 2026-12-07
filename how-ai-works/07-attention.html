@@ -225,7 +225,7 @@ function check() {
   if (used <= BUDGET && w[ci] >= GOAL)
     out.innerHTML = `<p><b style="color:green">✅ "it" now pays ${pct(w[ci])} attention to cookie!</b> You built a query that matches what only the cookie has. That's exactly what training does to real heads, many tiny nudges at a time.</p>
       <div class="flag-found">${reveal("ITkhJis4OxcAHwIaCjMRBgwNHTMJBggDADMEHTgNBQkXEDgcHAcABxo=")}</div>`;
-  else out.innerHTML = `<p>Attention on cookie: <b>${pct(w[ci])}</b> (goal: ${pct(GOAL)}${used > BUDGET ? ", within budget" : ""}).</p>`;
+  else out.innerHTML = `<p>Attention on cookie: <b>${pct(w[ci])}</b> (goal: ${pct(GOAL)}${used > BUDGET ? ", and get back within budget" : ""}).</p>`;
 }
 sliders.oninput = check;
 check();

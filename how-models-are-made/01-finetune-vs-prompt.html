@@ -49,7 +49,7 @@
     <p>The rebels stormed the server room. Behind it they found a second door, marked <b>MODEL FACTORY: HARD HATS AND HOOVES ONLY</b>. This is where SleighGPT was <i>built</i>. A grumpy foreman elf named Tinsel offers them the tour.</p>
     <p>First stop: the <b>Customization Bench</b>. Every week some department wants SleighGPT to behave differently. The toy workshop wants labels in an exact format. The elf helpdesk wants answers from the staff handbook. Santa wants everything in his jolly voice. Tinsel has three tools, and picking the wrong one wastes a lot of carrots.</p>
     <div class="three">
-      <div><h3>🗣️ 1. Tell it (prompting)</h3>Write instructions and a few examples into the prompt, every time. Nothing about the model changes. Fast, cheap, and you can change it in seconds. That's all of <a href="../prompting/">Track 2</a>.</div>
+      <div><h3>🗣️ 1. Tell it (prompting)</h3>Write instructions and a few examples into the prompt, every time. Nothing about the model changes. Fast, cheap, and you can change it in seconds. That's all of <a href="../index.html#track2">Track 2</a>.</div>
       <div><h3>📚 2. Hand it notes (RAG)</h3>At answer time, look up the relevant documents and paste them into the prompt. The model reads them and answers from them. Great for facts that change or that it never saw. See <a href="../agents/02-rag.html">Mission G2</a>.</div>
       <div><h3>🎓 3. Teach it (fine-tuning)</h3>Keep training the model (Mission W5's gradient descent) on your own examples, so a behavior gets baked into the weights. Now it does it without being told. Needs good data, compute, and careful testing.</div>
     </div>
@@ -109,7 +109,7 @@
     </ul>
     <h4>Read &amp; Play</h4>
     <ul>
-      <li>OpenAI docs: <a href="https://developers.openai.com/api/docs/guides/supervised-fine-tuning" target="_blank" rel="noopener">Supervised fine-tuning</a>: a real fine-tuning workflow, data format, evals first, and how many examples to start with.</li>
+      <li>OpenAI docs: <a href="https://developers.openai.com/api/docs/guides/supervised-fine-tuning" target="_blank" rel="noopener">Supervised fine-tuning</a>: a real fine-tuning workflow, data format, evals first, and how many examples to start with. (As of late 2026 OpenAI is winding this platform down and no longer takes new users, but the advice still applies.)</li>
       <li>Ovadia et al.: <a href="https://arxiv.org/abs/2312.05934" target="_blank" rel="noopener">Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs</a> (2023): RAG beat fine-tuning at adding knowledge.</li>
       <li>Gekhman et al.: <a href="https://arxiv.org/abs/2405.05904" target="_blank" rel="noopener">Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?</a> (2024): new facts are learned slowly and raise hallucinations.</li>
       <li>Hu et al.: <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA: Low-Rank Adaptation of Large Language Models</a> (2021): the popular cheap way to fine-tune.</li>

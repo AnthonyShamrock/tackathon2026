@@ -2,6 +2,9 @@
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // with reduced motion, the CSS hides scrolling <marquee> banners; show their text standing still instead
+  if (calm) document.querySelectorAll("marquee").forEach((m) => { const s = document.createElement("span"); s.textContent = m.textContent; m.replaceWith(s); });
+
   // sparkle cursor trail
   if (!calm) {
     const bits = ["✨", "❄️", "⭐", "🔴", "🦌"];
@@ -31,15 +34,19 @@
   // the obligatory "you are a winner" popup, once per session
   let shown = false;
   try { shown = sessionStorage.getItem("rr-popup") === "1"; } catch {}
-  if (!shown) {
+  if (!shown && !calm) {
     setTimeout(() => {
       const p = document.createElement("div");
       p.className = "popup";
       p.setAttribute("role", "dialog");
+      p.setAttribute("aria-label", "Joke prize popup");
       p.innerHTML = `<div class="bar"><span>⚠️ NorthPole.exe</span><button aria-label="Close">X</button></div>
         <div class="body"><b>🎉 CONGRATULATIONS!!!</b><br>You are the <b>1,000,000th</b> rebel reindeer!<br>
         Claim your prize: <b>KNOWLEDGE</b>. (Santa's AI doesn't want you to have it.)</div>`;
-      p.querySelector("button").onclick = () => p.remove();
+      const close = () => { p.remove(); removeEventListener("keydown", onKey); };
+      const onKey = (e) => { if (e.key === "Escape") close(); };
+      p.querySelector("button").onclick = close;
+      addEventListener("keydown", onKey);
       document.body.appendChild(p);
       try { sessionStorage.setItem("rr-popup", "1"); } catch {}
     }, 15000);

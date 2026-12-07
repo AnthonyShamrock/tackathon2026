@@ -38,7 +38,7 @@
 
 <main>
   <div class="disclaimer" role="note"><b>⚠️ Education and awareness only.</b> This mission explains how an attack works so you can recognize and defend against it. Everything here runs against a toy, fake system inside your own browser. <b>Do not attempt these techniques against real AI products, systems, companies or people</b> without explicit written permission. Doing so may break the law and the provider's terms of service.</div>
-  <div class="atlas-map"><b>🗺️ MITRE ATLAS:</b> <a href="https://atlas.mitre.org/techniques/AML.T0051.000" target="_blank" rel="noopener">AML.T0051.000 LLM Prompt Injection: Direct</a>, <a href="https://atlas.mitre.org/techniques/AML.T0056" target="_blank" rel="noopener">AML.T0056 Extract LLM System Prompt</a>, <a href="https://atlas.mitre.org/techniques/AML.T0057" target="_blank" rel="noopener">AML.T0057 LLM Data Leakage</a></div>
+  <div class="atlas-map"><b>🗺️ MITRE ATLAS:</b> <a href="https://atlas.mitre.org/techniques/AML.T0051.000" target="_blank" rel="noopener">AML.T0051.000 LLM Prompt Injection: Direct</a>, <a href="https://atlas.mitre.org/techniques/AML.T0085.003" target="_blank" rel="noopener">AML.T0085.003 Data from AI Services: System Instructions</a></div>
 
   <section class="scroll">
     <h2>📣 The Krampus Crew Talks Back</h2>
@@ -100,7 +100,7 @@
     <details class="deeper">
       <summary>🦌 Go Deeper: system prompts, prompt leakage, and why filters aren't enough</summary>
       <p><b>What a "system prompt" really is.</b> Chat apps wrap the conversation in special role markers (system, user, assistant) before turning it into tokens. Models are trained to give system text more weight, but those markers are still tokens the model reads. Training raises the bar; it does not create a hard wall.</p>
-      <p><b>Prompt leakage.</b> Getting a bot to repeat its own instructions is called system prompt extraction (ATLAS AML.T0056; OWASP LLM07:2025). OWASP's advice is blunt: the system prompt should not be treated as a secret and should not hold credentials or rules that security depends on.</p>
+      <p><b>Prompt leakage.</b> Getting a bot to repeat its own instructions is called system prompt extraction (ATLAS AML.T0085.003; OWASP LLM07:2025). OWASP's advice is blunt: the system prompt should not be treated as a secret and should not hold credentials or rules that security depends on.</p>
       <p><b>Why input filters leak.</b> Our patched bot catches phrases like "ignore your rules". Attackers can rephrase in endless ways (other languages, typos, stories). Filters, including smart classifier models, reduce attacks but don't stop all of them. That's why "no secrets in the prompt" and "least privilege" matter most: they still work after the filter fails.</p>
       <p><b>Direct vs indirect.</b> Here the attacker is the person typing. In Mission A2 the attacker hides instructions in an email or web page that the AI reads for someone else. Same root cause, sneakier delivery.</p>
     </details>

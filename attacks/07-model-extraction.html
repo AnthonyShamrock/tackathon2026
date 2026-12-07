@@ -22,6 +22,7 @@
   .acct dd { margin: 0; }
   .acct code { white-space: pre-wrap; }
   .case { border-left: 6px solid #4b0082; background: #f3eaff; padding: 10px 14px; margin: 14px 0; }
+  .recap li { margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -164,6 +165,21 @@
       <output aria-live="polite"></output>
     </form>
     <p><a href="../flags.html">➡️ Next mission: 🚩 see all your flags</a></p>
+  </section>
+
+  <section class="scroll recap">
+    <h2>🏁 Track 3 Recap: The Krampus Crew's Playbook</h2>
+    <ol>
+      <li><a href="01-prompt-injection.html">A1: Direct prompt injection</a>: typing instructions that try to override an AI's rules.</li>
+      <li><a href="02-indirect-injection.html">A2: Indirect prompt injection</a>: hiding instructions in content an AI reads, like web pages or emails.</li>
+      <li><a href="03-jailbreaks.html">A3: Jailbreaks and guardrails</a>: tricking a model past its safety training, and the layers that stop it.</li>
+      <li><a href="04-supply-chain.html">A4: Rotten presents</a>: poisoned training data, hidden backdoors and hallucinated packages.</li>
+      <li><a href="05-adversarial.html">A5: Tiny nudges</a>: small input changes that fool a model, and models that leak their training data.</li>
+      <li><a href="06-deepfake-scams.html">A6: Fake Santa on the phone</a>: AI used to fool people, and why verification beats detection.</li>
+      <li><a href="07-model-extraction.html">A7: The copycat elf</a>: copying a model by flooding its API with questions, and how providers spot and stop it.</li>
+    </ol>
+    <p>The pattern across all seven: <b>AI trusts its inputs too much, and people trust AI too much.</b> The defenses are the same old good habits: check where things come from, keep a human in the loop for risky actions, and verify through channels the attacker can't control.</p>
+    <div class="key">⚠️ One last reminder: everything in this track ran against toys in your own browser. Use what you learned to <b>defend</b>. Never try these techniques on real AI products, systems, companies or people without explicit written permission.</div>
   </section>
 </main>
 

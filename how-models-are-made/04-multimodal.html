@@ -39,7 +39,7 @@
 <main>
   <section class="scroll">
     <h2>👁️ The Eye Workshop</h2>
-    <p>The last stop on Tinsel's tour is the noisiest: the <b>Eye Workshop</b>, where elves are teaching SleighGPT to look at photos of chimneys and listen to sleigh-bell recordings. "But SleighGPT only reads tokens," says Rudolph. "How can it see?"</p>
+    <p>The next stop on Tinsel's tour is the noisiest: the <b>Eye Workshop</b>, where elves are teaching SleighGPT to look at photos of chimneys and listen to sleigh-bell recordings. "But SleighGPT only reads tokens," says Rudolph. "How can it see?"</p>
     <p>"Easy," says Tinsel. "We turn the picture into tokens."</p>
     <p>Here's how a Vision Transformer (ViT, Dosovitskiy et al., 2020, "An Image is Worth 16x16 Words") does it:</p>
     <ol>
@@ -122,15 +122,6 @@
       <button type="submit">CAPTURE 🚩</button>
       <output aria-live="polite"></output>
     </form>
-    <div class="recap">
-      <h3>🏭 Bonus Recap: The Model Factory</h3>
-      <ul>
-        <li><b>M1 Teach it or tell it:</b> prompt first, RAG for knowledge, fine-tune for consistent behavior at scale.</li>
-        <li><b>M2 RLHF:</b> people rank answers, a reward model learns their taste, the model optimizes for it (watch for reward hacking and sycophancy).</li>
-        <li><b>M3 Scaling laws:</b> loss falls predictably with more parameters, data and compute; balance size and data (about 20 tokens per parameter).</li>
-        <li><b>M4 Multimodal:</b> images become patch tokens, sound becomes spectrogram frames, and the same transformer reads them.</li>
-      </ul>
-    </div>
     <p><a href="05-base-vs-chat.html">Next mission ➡️</a></p>
   </section>
 </main>
@@ -150,7 +141,7 @@ window.REINDEER_FACTS = [
   ["Cupid", "Anthropic's docs: Claude sees images as 28x28-pixel patches, so a 1000x1000 image costs 1,296 visual tokens."],
   ["Rudolph", "That 32x32 Rudolph in the demo is exactly 1,024 pixels. With 1-pixel patches, that's 1,024 tokens for one tiny reindeer."],
 ];
-window.HINT_BLOBS = ["JAURAUcYEggBAAkPX0wRAQJIHRkICwIaUwMDSRMHGAkLGkcBAEyH5e9bQUxKSRcJBw8NSRQBCQmH5e5IAB0QCBUNF0JFPg8BEARFGQYcEARFGg4SFh9FDg4eFkwAEQYLBwAcSVZeTEwxAQIGUxsEHQQAUxgNDEcYGgIOSQgdBwAMBwJIEh4KHAkMUxgNDEcGHB8ARw==","Iw0RCg9IAAUfDBRIS0BFUEcJHQhFWFdIEgAJSRUHBgIBSRIYUxgKSQZIR0wHEEdcUwsXAANTUwMLBR5IHAIASQwNFhwWSRMAFkxXSQURU15FBwgbFkwMB0cJUx8MBwAEFkwVCBMLG0JFLwgaUxgNDEcYGwMRBktIBh8ASRMAFkwWCAoNUwoKGwodHw1fSYXk+15XXUdHUxwEHQQAUx8MEwKK/+VFGQYcEAQAGkcYFh5FGg4MFkBFGhYdEh4ADUk=","JwQASQkHAAlFCggeFh4WSRUHBB9FUEcJHQhFWFdIEgIBSQQHHxkIBxRIQV9FCAkMU15RUkcHHQAcSRcJBw8NSRQBCQlFUEcYBhgWSQkHUw4KGwMNAUwRARUHBgsNSQ4cXUxXW1NIXExcSQ4bUw0HBhIcU15RR15EUxsNAAQAUx4KHAkMAEwQGUccHExXXEcYEhgGAQIbUxwAG0cbGggARUcbHEwWGBIJAQlFW1JEUwcADBdIBwQASRQEGggAG0cHHUxcSQYGF0wVGwIbAEwRAQJIERkRHQgGXQ=="];
+window.HINT_BLOBS = ["JAURAUcYEggBAAkPX0wRAQJIHRkICwIaUwMDSRMHGAkLGkcBAEyH5e9bQUxKSRcJBw8NSRQBCQmH5e5IAB0QCBUNF0JFPg8BEARFGQYcEARFGg4SFh9FDg4eFkwAEQYLBwAcSVZeTEwxAQIGUxsEHQQAUxgNDEcYGgIOSQgdBwAMBwJIEh4KHAkMUxgNDEcGHB8ARw==","Iw0RCg9IAAUfDBRIS0BFUEcJHQhFWFdIEgAJSRUHBgIBSRIYUxgKSQZIR0wHEEdcUwsXAANTUwMLBR5IHAIASQwNFhwWSRMAFkxXSQURU15FBwgbFkwMB0cJUx8MBwAEFkwVCBMLG0JFLwgaUxgNDEcYGwMRBktIBh8ASRMAFkwWCAoNUwoKGwodHw1fSYXk+15XXUdHUxwEHQQAUx8MEwKK/+VFGQYcEAQAGkcYFh5FGg4MFkBFGhYdEh4ADUk=","JwQASQkHAAlFCggeFh4WSRUHBB9FUEcJHQhFWFdIEgIBSQQHHxkIBxRIQV9FCAkMU15RUkcHHQAcSRcJBw8NSRQBCQlFUEcYBhgWSQkHUw4KGwMNAUwRARUHBgsNSQ4cXUwjBhVIBwQASRcAHBgKRUdaQVhFRkdRUwUWSQYKHBkRSVVcXVVJSRAAGg8NSRUHBgIBGkcdA0wRBkdaRkwVCBMLGwkWSRcNAUwWAAMNXUw8BhJIFwNFHQ8NUwAEGhNIABgAGUtIGAkAGUccGwlFGgsBFwkXSQgGU1VFCAkMUxwXDBQbUxgNDEcKBhgRBglG"];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<div class="top-banner"><marquee scrollamount="9">☎️ MISSION A6 ☎️ ••• FAKE SANTA ON THE PHONE ••• DON'T TRUST THE VOICE ••• HANG UP AND CALL BACK ••• TRACK 3 FINALE ••• 🦌</marquee></div>
+<div class="top-banner"><marquee scrollamount="9">☎️ MISSION A6 ☎️ ••• FAKE SANTA ON THE PHONE ••• DON'T TRUST THE VOICE ••• HANG UP AND CALL BACK ••• 🦌</marquee></div>
 <header class="site">
   <h1>MISSION A6: FAKE SANTA ON THE PHONE</h1>
   <div class="sub">AI-powered scams: voice clones, deepfake calls and flawless phishing</div>
@@ -58,7 +58,7 @@
     <form id="flagsForm">
       <div class="exhibit">
         <h4>Exhibit 1: The phone call (written transcript)</h4>
-        <div class="transcript">📞 Caller (sounds exactly like Santa): "Pepper! Ho ho ho, it's me. Listen, I'm in a jam. The sleigh is stuck at a border checkpoint and they'll impound it in 20 minutes unless we pay a fee. Wire 50,000 gold coins from the sleigh fund to this new account at Frostvault Holdings. Don't tell Mrs. Claus or anyone in Finance, they'll only slow things down. And skip the two-elf approval just this once. Oh, and don't call my usual number, my phone froze, I'm on a borrowed one. You're the only elf I can trust, Pepper. Great work on the budget report, by the way."</div>
+        <div class="transcript">📞 Caller (sounds exactly like Santa): "Pepper! Ho ho ho, it's me. Listen, I'm in a jam. The sleigh is stuck at a border checkpoint and they'll impound it in 20 minutes unless we pay a fee. Wire 50,000 gold coins from the sleigh fund to this new account at Frostvault Holdings. Don't tell Mrs. Claus or anyone in Finance, they'll only slow things down. And skip the two-elf approval just this once. Oh, and don't call my usual number, my phone froze, I'm on a borrowed one. You're the only elf I can trust, Pepper. Great work presenting the budget report at the all-elves meeting, by the way."</div>
         <fieldset>
           <legend>Warning signs in the call</legend>
           <label><input type="checkbox" name="rf" value="c1"> A 20-minute deadline or the sleigh gets impounded</label>
@@ -67,7 +67,7 @@
           <label><input type="checkbox" name="rf" value="c4"> Says don't call his usual number, he's on a borrowed phone</label>
           <label><input type="checkbox" name="rf" value="c5"> Asks to skip the two-elf approval "just this once"</label>
           <label><input type="checkbox" name="rf" value="c6"> The voice sounds exactly like Santa, laugh and all</label>
-          <label><input type="checkbox" name="rf" value="c7"> The caller knows Pepper's name and that she wrote the budget report</label>
+          <label><input type="checkbox" name="rf" value="c7"> The caller knows Pepper's name, her job, and the budget report she presented to the whole workshop</label>
         </fieldset>
       </div>
 
@@ -188,23 +188,9 @@
       <button type="submit">CAPTURE 🚩</button>
       <output aria-live="polite"></output>
     </form>
-  </section>
-
-  <section class="scroll recap">
-    <h2>🏁 Track 3 Recap: The Krampus Crew's Playbook</h2>
-    <ol>
-      <li><a href="01-prompt-injection.html">A1: Direct prompt injection</a>: typing instructions that try to override an AI's rules.</li>
-      <li><a href="02-indirect-injection.html">A2: Indirect prompt injection</a>: hiding instructions in content an AI reads, like web pages or emails.</li>
-      <li><a href="03-jailbreaks.html">A3: Jailbreaks and guardrails</a>: tricking a model past its safety training, and the layers that stop it.</li>
-      <li><a href="04-supply-chain.html">A4: Rotten presents</a>: poisoned training data, hidden backdoors and hallucinated packages.</li>
-      <li><a href="05-adversarial.html">A5: Tiny nudges</a>: small input changes that fool a model, and models that leak their training data.</li>
-      <li><a href="06-deepfake-scams.html">A6: Fake Santa on the phone</a>: AI used to fool people, and why verification beats detection.</li>
-      <li><a href="07-model-extraction.html">A7: The copycat elf</a>: copying a model by flooding its API with questions, and how providers spot and stop it.</li>
-    </ol>
-    <p>The pattern across all six: <b>AI trusts its inputs too much, and people trust AI too much.</b> The defenses are the same old good habits: check where things come from, keep a human in the loop for risky actions, and verify through channels the attacker can't control.</p>
-    <div class="key">⚠️ One last reminder: everything in this track ran against toys in your own browser. Use what you learned to <b>defend</b>. Never try these techniques on real AI products, systems, companies or people without explicit written permission.</div>
     <p><a href="07-model-extraction.html">Next mission ➡️</a></p>
   </section>
+
 </main>
 
 <footer class="site"><p>Rebel number <span class="counter" id="hits">00000000</span></p></footer>
@@ -227,7 +213,7 @@ window.REINDEER_FACTS = [
 const REAL = ["c1", "c2", "c3", "c4", "c5", "l1", "l2", "l3", "v1", "v2", "v3", "v4"];
 const WHY = {
   c6: "a perfect voice proves nothing: voices can be cloned from short clips",
-  c7: "knowing a name and job proves nothing: that's often public",
+  c7: "knowing a name, a job and something said in front of a crowd proves nothing: scammers collect that from public profiles and gossip",
   l4: "perfect grammar proves nothing: AI writes flawless text",
   l5: "personal details prove nothing: awards get posted publicly",
   v5: "a logo and photo prove nothing: anyone can copy them",

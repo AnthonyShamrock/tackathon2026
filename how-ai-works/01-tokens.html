@@ -6,6 +6,9 @@
 <title>Mission W1: Tokens</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8C%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/tacky.css">
+<style>
+  [data-mode][aria-pressed="true"] { background: linear-gradient(#f6f, #a0a); border-style: inset; }
+</style>
 </head>
 <body>
 <div class="top-banner"><marquee scrollamount="9">✂️ MISSION W1 ✂️ ••• SLEIGHGPT CANNOT READ ••• IT ONLY SEES NUMBERS ••• FIND OUT HOW ••• 🦌</marquee></div>
@@ -196,6 +199,7 @@ function render() {
   const n = Number(document.getElementById("merges").value);
   document.getElementById("mergeVal").textContent = n;
   document.getElementById("mergeRow").style.display = mode === "bpe" ? "flex" : "none";
+  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   const toks = tokenize(text, mode, n);
   document.getElementById("count").textContent = `${toks.length} tokens from ${text.length} characters`;
   const out = document.getElementById("out");

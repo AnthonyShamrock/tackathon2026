@@ -47,7 +47,7 @@
     <p><b>Detecting it is just counting.</b> The detector re-runs the same key over the text and counts green words. In this mission's toy, a quarter of all words are green after any given word, so a human writer hits green about 1 time in 4 by luck. Watermarked text hits green far more often. The detector turns that into a <b>z-score</b>: how many "standard steps" above luck the count is.</p>
     <p class="formula">z = (green - expected) / spread<br>expected = T &times; 1/4, spread = &radic;(T &times; 1/4 &times; 3/4), T = number of words</p>
     <p>The paper uses <b>z &gt; 4</b> as its "watermark detected" line, which a human would cross by chance only about 3 times in 100,000. And here's the catch: z grows with the <i>length</i> of the text. A short message can't build up enough evidence, even if every word is green.</p>
-    <p><b>Is this real?</b> Yes. Google DeepMind's <b>SynthID-Text</b> uses a related method, published in the journal <i>Nature</i> in October 2024. The paper reports a live test on nearly 20 million Gemini responses, and in October 2024 Google released the SynthID text watermarking code as open source (<a href="https://ai.google.dev/responsible/docs/safeguards/synthid" target="_blank" rel="noopener">SynthID docs</a>). Google also says its limits plainly: it works best on longer text, it's less effective on factual answers (there are fewer good word choices to nudge), and its confidence can drop a lot when text is thoroughly rewritten or translated.</p>
+    <p><b>Is this real?</b> Yes. Google DeepMind's <b>SynthID-Text</b> uses a related method, published in the journal <i>Nature</i> in October 2024. The paper reports a live test on nearly 20 million Gemini responses, and in October 2024 Google released the SynthID text watermarking code as open source (<a href="https://github.com/google-deepmind/synthid-text" target="_blank" rel="noopener">SynthID Text code</a>). Google also says its limits plainly: it works best on longer text, it's less effective on factual answers (there are fewer good word choices to nudge), and its confidence can drop a lot when text is thoroughly rewritten or translated.</p>
   </section>
 
   <section class="demo det" aria-labelledby="d1-h">
@@ -103,7 +103,7 @@
       <li>Google DeepMind: <a href="https://deepmind.google/discover/blog/watermarking-ai-generated-text-and-video-with-synthid/" target="_blank" rel="noopener">Watermarking AI-generated text and video with SynthID</a>: a plain-English blog post, including the limits.</li>
       <li><i>Nature</i>: <a href="https://www.nature.com/articles/s41586-024-08025-4" target="_blank" rel="noopener">Scalable watermarking for identifying large language model outputs</a> (October 2024): the SynthID-Text paper.</li>
       <li>OpenAI: <a href="https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/" target="_blank" rel="noopener">New AI classifier for indicating AI-written text</a>: the announcement, with the July 2023 note that it was withdrawn.</li>
-      <li><a href="https://c2pa.org/" target="_blank" rel="noopener">C2PA</a> and <a href="https://contentcredentials.org/" target="_blank" rel="noopener">Content Credentials</a>: the provenance standard for images, audio and video.</li>
+      <li><a href="https://c2pa.org/" target="_blank" rel="noopener">C2PA and Content Credentials</a>: the provenance standard for images, audio and video.</li>
     </ul>
   </section>
 

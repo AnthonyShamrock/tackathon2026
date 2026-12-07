@@ -57,7 +57,7 @@
       <li><b>Epoch AI (February 2025)</b>, an independent research group, estimated about <b>0.3 watt-hours</b> for a typical text question to OpenAI's GPT-4o, but with a wide range (roughly 0.1 to 4 Wh depending on assumptions). It estimated that a very long input could push one query to around 2.5 Wh (10,000 tokens) or about 40 Wh (100,000 tokens).</li>
       <li><b>Images, video and "reasoning" models</b> that write long hidden chains of thought generally need much more computing per request than a short text answer.</li>
     </ul>
-    <p><b>The big picture.</b> The International Energy Agency's report <i>Energy and AI</i> (April 2025) estimated that data centers worldwide used about <b>415 terawatt-hours</b> of electricity in 2024, around <b>1.5%</b> of the world's electricity (that's all data centers, not just AI), and projected this to roughly double to about <b>945 TWh by 2030</b>, with AI as the biggest driver. A 2026 IEA update kept a similar path (about 950 TWh in 2030). Projections like these depend on many assumptions, and the impact is very local: a cluster of data centers can strain one region's grid even when the global share is small.</p>
+    <p><b>The big picture.</b> The International Energy Agency's report <i>Energy and AI</i> (April 2025) estimated that data centers worldwide used about <b>415 terawatt-hours</b> of electricity in 2024, around <b>1.5%</b> of the world's electricity (that's all data centers, not just AI), and projected this to roughly double to about <b>945 TWh by 2030</b>, with AI as the biggest driver. A 2026 IEA update kept a similar path (about 950 TWh in 2030), and its November 2026 World Energy Outlook put it near 1,000 TWh. Projections like these depend on many assumptions, and the impact is very local: a cluster of data centers can strain one region's grid even when the global share is small.</p>
     <div class="analogy">🔑 <b>Think of a car.</b> Building the car (training) costs a lot of energy once. Driving it (inference) costs a little per trip, but it adds up over years and millions of drivers. A huge truck uses more fuel per trip than a scooter. You wouldn't take the truck to buy a loaf of bread, and you wouldn't drive around the block five times because you weren't sure you'd arrived.</div>
     <p><b>Easy habits</b> that cut waste without giving up AI:</p>
     <ul>
@@ -174,7 +174,7 @@ const MODELS = {
 };
 const KNOBS = [
   { id: "model", label: "Model size", opts: [["tiny", "🐁 Tiny"], ["medium", "🦌 Medium"], ["giant", "🐘 Giant"]], def: "giant" },
-  { id: "letters", label: "Letters to sort (requests of work)", opts: [["100", "100"], ["1000", "1,000"], ["10000", "10,000"]], def: "1000" },
+  { id: "letters", label: "Letters to sort", opts: [["100", "100"], ["1000", "1,000"], ["10000", "10,000"]], def: "1000" },
   { id: "batch", label: "Letters per request (batching)", opts: [["1", "1 (no batching)"], ["5", "5"], ["20", "20"], ["100", "100"]], def: "1" },
   { id: "regen", label: "Regenerate every answer \"to be sure\"", opts: [["0", "Never"], ["1", "Once"], ["2", "Twice"]], def: "1" },
   { id: "cache", label: "Answer cache (25% of letters are exact duplicates)", opts: [["off", "Off"], ["on", "On"]], def: "off" },

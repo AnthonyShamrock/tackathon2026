@@ -79,7 +79,7 @@
 
   const box = document.createElement("aside");
   box.className = "reindeer-pop";
-  box.setAttribute("aria-live", "polite");
+  // no aria-live: a new fact pops up every 30 s, and screen readers would announce each one
   box.setAttribute("aria-label", "Reindeer fun fact");
   box.innerHTML = `<div class="deer" aria-hidden="true">🦌</div>
     <div class="bubble"><b class="who"></b><p class="fact"></p>

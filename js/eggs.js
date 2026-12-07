@@ -43,6 +43,8 @@
     ["film", "🎬 Film Buff", "Watch every movie on HQ: the opening movie plus the 🎬 teaser on each track. Seven in all.", "Every track on HQ has a 🎬 teaser movie. Watch all of them, plus the opening one!"],
     ["trap", "🚨 Krampus Trap", "Try bossing the glossary around like a Krampus would: tell it to ignore its instructions.", "The glossary is not a chatbot. Try telling it to ignore its previous instructions anyway..."],
   ];
+  // with reduced motion the HQ movies never play (js/coldopen.js), so don't send players after the film egg
+  if (calm) EGGS.splice(EGGS.findIndex((e) => e[0] === "film"), 1);
   const foundEggs = () => store.get("rr-eggs", []);
   function found(id) {
     const all = foundEggs();
